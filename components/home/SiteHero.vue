@@ -23,7 +23,7 @@
       </p>
       <div class="hero-cta hero-in hero-in--4">
         <a href="#about" class="btn-primary" @click.prevent="scrollToId('about')">了解我们</a>
-        <a href="#products" class="btn-outline" @click.prevent="scrollToId('products')">核心服务</a>
+        <a href="#cooperation" class="btn-outline" @click.prevent="scrollToId('cooperation')">合作模式</a>
       </div>
     </div>
     <!-- 向下探索指示器 -->

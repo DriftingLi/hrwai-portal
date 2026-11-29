@@ -3,7 +3,6 @@
     <SiteHero />
     <SectionAbout />
     <SectionFounder />
-    <SectionProducts />
     <SectionTech />
     <SectionCooperation />
     <SectionMilestones />

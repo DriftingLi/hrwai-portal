@@ -17,43 +17,6 @@ export const coopColors = [
   { fg: '#10B981', bg: '#ECFDF5' }  // 绿
 ]
 
-/* ---------- 核心服务 ---------- */
-export type ProductModule = 'training' | 'valuation' | 'ai-assistant' | 'trade'
-
-export interface ProductCard {
-  title: string
-  desc: string
-  icon: string
-  module: ProductModule
-}
-
-export const products: ProductCard[] = [
-  {
-    title: '叉车维修培训',
-    desc: '专业叉车维修技能培训与认证服务，涵盖电动叉车、内燃叉车全系列机型，理论+实操一体化教学，帮助学员快速掌握核心技术，提升职业竞争力。',
-    icon: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-    module: 'training'
-  },
-  {
-    title: '叉车残值评估',
-    desc: '基于AI多维度加权模型的智能残值评估系统，精准量化二手叉车价值，输出专业评估报告与置信区间，为交易定价提供科学依据。',
-    icon: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-    module: 'valuation'
-  },
-  {
-    title: '二手叉车交易',
-    desc: '一站式二手叉车信息撮合平台，整合车源信息与AI评估报告，消除信息不对称，让买卖双方高效对接、透明交易。',
-    icon: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-    module: 'trade'
-  },
-  {
-    title: 'AI叉车助手',
-    desc: '基于大语言模型的智能问答助手，随时解答叉车选购、维保、故障诊断等专业问题，降低行业知识门槛，提升决策效率。',
-    icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-    module: 'ai-assistant'
-  }
-]
-
 /* ---------- 合作模式 ---------- */
 export interface CooperationCard {
   title: string
@@ -100,12 +63,6 @@ export interface TechAdvantage {
 }
 
 export const techAdvantages: TechAdvantage[] = [
-  {
-    title: 'AI 残值评估算法',
-    desc: '自研多维度加权评估模型，融合车况、工时、维修记录与市场行情数据，输出带置信区间的残值测算。',
-    icon: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-    metric: '评估准确率行业领先'
-  },
   {
     title: '叉车行业大数据',
     desc: '沉淀多年垂直领域数据资产，覆盖主流品牌与机型，为模型训练与行业洞察提供高质量数据底座。',

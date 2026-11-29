@@ -77,7 +77,6 @@
           <div class="quick-links">
             <NuxtLink to="/" class="quick-link">首页</NuxtLink>
             <NuxtLink to="/#about" class="quick-link">公司介绍</NuxtLink>
-            <NuxtLink to="/#products" class="quick-link">核心服务</NuxtLink>
             <NuxtLink to="/#cooperation" class="quick-link">合作模式</NuxtLink>
             <NuxtLink to="/#service" class="quick-link">服务保障</NuxtLink>
             <NuxtLink to="/news" class="quick-link">内容精选</NuxtLink>

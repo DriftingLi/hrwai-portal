@@ -116,8 +116,6 @@ const openKey = ref<string | null>(null)
 // 内容精选区块：/news 归档页（含分类子页）+ /content 文章详情页。
 // 这两类页面的指示器都固定停在「内容精选」，不随滚动或具体文章变化。
 const NEWS_SECTION_PATH = /^\/(news|content)(\/|$)/
-// 三维展台：列表页 /showcase 与车型详情页 /showcase/<slug> 同属一个入口
-const SHOWCASE_PATH = /^\/showcase(\/|$)/
 const activeAnchor = ref(resolveRouteAnchor())
 let lastScrollY = 0
 // 导航点击触发的平滑滚动期间不隐藏导航条（避免锚点跳转后导航消失）
@@ -130,11 +128,10 @@ const isHome = computed(() => route.path === '/')
  * 导航指示器的锚点来源：
  * - 首页：随滚动位置实时切换（见 onScroll）
  * - 内容精选区块（/news 归档页及其分类子页、/content 文章详情页）：固定「内容精选」
- * - 其它页面（评估页等）：沿用原行为，停在「首页」
+ * - 其它页面：沿用原行为，停在「首页」
  */
 function resolveRouteAnchor(): string {
   if (route.path === '/') return 'home'
-  if (SHOWCASE_PATH.test(route.path)) return 'showcase'
   if (NEWS_SECTION_PATH.test(route.path)) return 'featured'
   return 'home'
 }
@@ -190,7 +187,7 @@ function onScroll() {
 
   // 更新当前活动锚点：仅首页按滚动位置判断；/news 等页面由路由固定，不被滚动覆盖
   if (route.path !== '/') return
-  const sections = ['hero', 'about', 'products', 'cooperation', 'service', 'featured', 'footer']
+  const sections = ['hero', 'about', 'cooperation', 'service', 'featured', 'footer']
   for (const id of sections) {
     const el = document.getElementById(id)
     if (el) {
@@ -530,7 +527,7 @@ onUnmounted(() => {
   transform: translateY(-8px);
 }
 
-/* 桌面导航在 1024px 起启用：8 个导航项（3D 展台固定在最右）在 768–1023 会挤在一起 */
+/* 桌面导航在 1024px 起启用：7 个导航项在 768–1023 会挤在一起 */
 @media (min-width: 1024px) {
   .desktop-nav {
     display: flex;

@@ -9,7 +9,7 @@
       <p class="cta-subtitle" v-reveal="100">加入和润天下，获取一整套成熟的叉车行业AI解决方案。</p>
       <div class="cta-actions" v-reveal="200">
         <a href="#footer" class="btn-cta" @click.prevent="scrollToId('footer')">联系我们</a>
-        <a href="#products" class="btn-cta-ghost" @click.prevent="scrollToId('products')">了解服务</a>
+        <a href="#cooperation" class="btn-cta-ghost" @click.prevent="scrollToId('cooperation')">了解合作</a>
       </div>
     </div>
   </section>

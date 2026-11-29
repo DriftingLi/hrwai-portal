@@ -7,20 +7,8 @@ import { buildSiteUrl } from './utils/siteUrl'
 // 此处归一化为 www 固定版（SEO 决策，见 utils/siteUrl.ts）。
 const siteUrl = buildSiteUrl('/', process.env.PORTAL_SITE_URL || '').replace(/\/$/, '')
 
-// 功能服务域根（training./valuation. 子域所在域）。门户换域名后功能服务可能仍在原域，
-// 故与站点地址分开配置：未配置时跟随站点地址（门户与功能同根域的旧行为）。
-// 不加 www 前缀亦可——buildSubdomainUrl 会自行剥离。
-const featureBase = (process.env.PORTAL_FEATURE_BASE || siteUrl).replace(/\/$/, '')
-
-// 功能入口分属两个域族（门户票 #32 后续 / FL 票 #1756 切换）：
-//   训练站 → training.gdyidao.cn（易道）；残值评估 → valuation.hrwai.cn/valuation（和润）。
-// 两者各自可配（PORTAL_TRAINING_URL / PORTAL_VALUATION_URL），代码里给的是**当前可用的缺省值**。
-// 残值域名证书于 2026-10-22 就绪（/、/valuation、/api 实测全 200），故缺省已指向子域。
+// 训练站入口（易道域族）。门户换域名后功能服务可能仍在原域，故与站点地址分开配置。
 const trainingBase = (process.env.PORTAL_TRAINING_URL || 'https://training.gdyidao.cn').replace(/\/+$/, '')
-const valuationBase = (process.env.PORTAL_VALUATION_URL || 'https://valuation.hrwai.cn/valuation').replace(/\/+$/, '')
-// 参考试算默认关闭；门户开关只决定是否发起请求，FL 的关闭策略仍是最终权威。
-const valuationTrialEnabled = process.env.NUXT_PUBLIC_VALUATION_TRIAL_ENABLED === 'true'
-const valuationTrialPolicy: 'demo' | 'pilot' = process.env.NUXT_PUBLIC_VALUATION_TRIAL_POLICY === 'pilot' ? 'pilot' : 'demo'
 
 // ICP 备案号随域名变化：当前为 hrwai.cn 的备案号（2026-10 完成备案）；
 // 需要临时切换域名时可经 PORTAL_ICP 覆盖，留空则不输出备案信息。
@@ -36,8 +24,6 @@ export default defineNuxtConfig({
   // ===== 组件自动导入（home/ 子目录关闭路径前缀，板块组件保持 SiteHero 等原名） =====
   components: [
     { path: '~/components/home', pathPrefix: false },
-    // 估值页组件同样关掉路径前缀：ValuationShell / WholeMachineForm 等按原名使用
-    { path: '~/components/valuation', pathPrefix: false },
     '~/components'
   ],
 
@@ -54,12 +40,9 @@ export default defineNuxtConfig({
   // ===== 运行时配置（部署时经环境变量覆盖） =====
   // NUXT_API_INTERNAL_BASE    SSR 直连后端的地址（dev 默认本机 8080）
   // PORTAL_SITE_URL           canonical/OG/sitemap 使用的站点地址（如 https://www.hrwai.cn）
-  // PORTAL_FEATURE_BASE       旧口径：功能服务域根（仅 buildSubdomainUrl 仍在用）
   // PORTAL_TRAINING_URL       训练站入口（缺省 https://training.gdyidao.cn）
-  // PORTAL_VALUATION_URL      残值评估入口（缺省 <siteUrl>/valuation；域名证书就绪后切子域）
   // PORTAL_ICP                页脚 ICP 备案号；缺省为当前站点备案号
   // NUXT_PUBLIC_BAIDU_VERIFICATION  百度站长验证码，留空则不输出验证 meta
-  // NUXT_PUBLIC_VALUATION_TRIAL_ENABLED  参考试算门户开关；仅精确 true 开启，默认 false
   runtimeConfig: {
     apiInternalBase: process.env.NUXT_API_INTERNAL_BASE || 'http://127.0.0.1:8080',
     // 回源鉴权 token（票 FL#1746）：/api 代理回源时带 X-Origin-Token，源站 nginx 只有
@@ -68,11 +51,7 @@ export default defineNuxtConfig({
     apiOriginToken: process.env.NUXT_API_ORIGIN_TOKEN || '',
     public: {
       siteUrl,
-      featureBase,
       trainingBase,
-      valuationBase,
-      valuationTrialEnabled,
-      valuationTrialPolicy,
       icp,
       baiduVerification: ''
     }
@@ -82,15 +61,10 @@ export default defineNuxtConfig({
   // sitemap 源路由位于 /__portal__/ 命名空间：/api/** 由代理中间件转发后端，避免劫持
   sitemap: {
     sources: ['/__portal__/sitemap-urls'],
-    autoLastmod: true,
-    // 估值工作区是登录后的动态页面，不进 sitemap（票 #32）；
-    // 保留模块默认的 /_** 排除项（Nuxt 内部路径），不要整体覆盖掉
-    exclude: ['/_**', '/valuation/**']
+    autoLastmod: true
   },
   robots: {
-    sitemap: '/sitemap.xml',
-    // 估值页面不抓取；索引层另有页面 meta 与 X-Robots-Tag 兜底
-    disallow: ['/valuation']
+    sitemap: '/sitemap.xml'
   },
 
   // ===== 全局样式（设计令牌 → 基础样式 → 文章正文） =====
@@ -122,12 +96,7 @@ export default defineNuxtConfig({
     '/robots.txt': { prerender: true },
     '/news': { swr: 60 },
     '/news/**': { swr: 60 },
-    '/content/**': { swr: 600 },
-    // 估值工作区（票 #32）：按服务端会话实时渲染，**不预渲染**；
-    // /valuation/** 一律 noindex——动态评估页不该进搜索索引
-    '/valuation/**': {
-      headers: { 'x-robots-tag': 'noindex, nofollow' }
-    }
+    '/content/**': { swr: 600 }
   },
 
   // ===== 类型检查 =====
@@ -137,21 +106,12 @@ export default defineNuxtConfig({
 
   // ===== 构建 =====
   vite: {
-    // Three.js 只在车型详情页挂载 3D 展台时才被动态 import；@vue/devtools-core、marked
-    // 也属于运行时才首次解析的依赖。Vite 在运行时发现新依赖会重新预构建并整页刷新，
-    // 因此把这些入口显式预打包。
+    // @vue/devtools-core、marked 属于运行时才首次解析的依赖。Vite 在运行时发现新依赖
+    // 会重新预构建并整页刷新，因此把这些入口显式预打包。
     optimizeDeps: {
       include: [
         '@vue/devtools-core',
-        'marked',
-        'three',
-        'three/addons/controls/OrbitControls.js',
-        'three/addons/environments/RoomEnvironment.js',
-        'three/addons/geometries/RoundedBoxGeometry.js',
-        'three/addons/libs/meshopt_decoder.module.js',
-        'three/addons/loaders/GLTFLoader.js',
-        'three/addons/lights/RectAreaLightUniformsLib.js',
-        'three/addons/utils/BufferGeometryUtils.js'
+        'marked'
       ]
     },
     build: {
