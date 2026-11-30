@@ -29,6 +29,8 @@ describe('language switch paths', () => {
     expect(languageSwitchPath('ru', '/en', '#featured')).toBe('/ru#featured')
     expect(languageSwitchPath('ru', '/en/content/45', '')).toBe('/ru/news')
     expect(languageSwitchPath('zh', '/ru/content/72', '')).toBe('/news')
+    expect(languageSwitchPath('ru', '/products/loaders', '')).toBe('/ru/products/loaders')
+    expect(languageSwitchPath('zh', '/en/products/drill-rigs/', '')).toBe('/products/drill-rigs')
     expect(languageSwitchPath('en', '/ru', '#products')).toBe('/en#products')
   })
 })

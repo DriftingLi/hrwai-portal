@@ -12,10 +12,11 @@
           <p>{{ labels.location }}</p>
           <p>{{ labels.hours }}</p>
           <div class="footer-phones">
-            <a href="tel:+8618024010891">{{ locale === 'zh' ? '18024010891' : '+86 180 2401 0891' }}</a>
-            <a href="tel:+8613352891859">{{ locale === 'zh' ? '13352891859' : '+86 133 5289 1859' }}</a>
+            <a v-for="phone in portalPhones" :key="phone.href" :href="phone.href">
+              {{ locale === 'zh' ? phone.local : phone.international }}
+            </a>
           </div>
-          <a href="mailto:HRWAI001@aidataexp.com">HRWAI001@aidataexp.com</a>
+          <a :href="'mailto:' + portalEmail">{{ portalEmail }}</a>
         </div>
 
         <div>
@@ -31,7 +32,7 @@
           <h2>{{ labels.wechat }}</h2>
           <div class="footer-qr">
             <figure>
-              <img src="/images/公众号.png" :alt="labels.accountQr" width="72" height="72" loading="lazy" />
+              <img :src="portalWechatQr" :alt="labels.accountQr" width="72" height="72" loading="lazy" />
               <figcaption>{{ labels.account }}</figcaption>
             </figure>
             <figure>
@@ -52,6 +53,7 @@
 
 <script setup lang="ts">
 import { externalMallUrl } from '~/config/links'
+import { portalEmail, portalPhones, portalWechatQr } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const { locale, identity, homePath, archivePath } = usePortalLocale()

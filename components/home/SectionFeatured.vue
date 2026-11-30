@@ -7,9 +7,7 @@
           {{ copy.viewAll }} <span aria-hidden="true">→</span>
         </NuxtLink>
       </header>
-      <div v-if="featuredData?.items.length" class="portal-news-grid">
-        <NewsCard v-for="item in featuredData.items" :key="item.content_id" :item="item" />
-      </div>
+      <FeaturedCarousel v-if="featuredData?.items.length" :items="featuredData.items" />
       <p v-else class="portal-empty">
         {{ featuredError ? copy.unavailable : copy.empty }}
       </p>
@@ -33,11 +31,15 @@ const { data: featuredData, error: featuredError } = await useAsyncData(
 
 <style scoped>
 .featured-section {
-  padding: clamp(40px, 5.6vw, 82px) 0;
+  padding: clamp(22px, 3vw, 42px) 0;
   border-top: 1px solid var(--color-border);
 }
 
 .portal-section-heading {
-  margin-bottom: 22px;
+  margin-bottom: 12px;
+}
+
+.portal-section-heading h2 {
+  font-size: clamp(21px, 2.4vw, 32px);
 }
 </style>

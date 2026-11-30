@@ -105,9 +105,10 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 | --- | --- | --- |
 | `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru` |
 | `/zh`、`/en`、`/ru` | SSR + SWR 60s | Hero、设备图册、内容精选和页尾 |
+| `/products/[category]`、`/en/products/[category]`、`/ru/products/[category]` | SSR + SWR 600s | 分类图册、型号与咨询联系方式 |
 | `/content/[id]`、`/en/content/[id]`、`/ru/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章语言选定路径。阅读量在浏览器水合后计数 |
 | `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + SWR 60s | 内容精选归档、排序和分页 |
-| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、资讯归档及已发布文章 |
+| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、设备类别、资讯归档及已发布文章 |
 | `/robots.txt` | 预渲染 | 搜索引擎规则及 sitemap 入口 |
 
 EdgeOne Pages 根目录中间件读取 `geo.countryCodeAlpha2`。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。

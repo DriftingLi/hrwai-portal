@@ -5,48 +5,47 @@
         <h1 id="hero-title">{{ copy.title }}</h1>
         <p>{{ copy.description }}</p>
         <a class="hero-action" href="#products">
-          {{ copy.action }}
-          <span aria-hidden="true">↓</span>
+          {{ copy.action }} <span aria-hidden="true">↓</span>
         </a>
       </div>
 
       <figure class="hero-equipment">
-        <div class="hero-image">
-          <img
-            :src="equipmentImage(heroEquipmentId)"
-            :alt="'NTE240 ' + copy.caption"
-            width="593"
-            height="446"
-            fetchpriority="high"
-          />
-        </div>
-        <figcaption>
-          <strong>NTE240</strong>
-          <span>{{ copy.caption }}</span>
-        </figcaption>
+        <img
+          :src="portalHeroImage"
+          :srcset="portalHeroSrcset"
+          :sizes="portalHeroSizes"
+          :alt="copy.image"
+          width="1280"
+          height="640"
+          fetchpriority="high"
+        />
+        <figcaption>{{ copy.caption }}</figcaption>
       </figure>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { equipmentImage, heroEquipmentId } from '~/config/equipment'
+import { portalHeroImage, portalHeroSizes, portalHeroSrcset } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const { locale } = usePortalLocale()
 const heroCopy = {
-  zh: { title: '矿山与工程设备', description: '按工序浏览设备，覆盖钻孔、采装、运输与选矿。', action: '浏览设备', caption: '电传动矿用自卸车' },
+  zh: {
+    title: '矿山与工程设备', description: '按设备类别查看实拍、型号和厂商信息。', action: '浏览设备',
+    image: '多种矿山和工程设备分布在露天矿山的作业台阶上', caption: '露天矿山作业场景示意'
+  },
   en: {
     title: 'Mining & Construction Equipment',
-    description: 'Browse equipment by application, from drilling and haulage to mineral processing.',
-    action: 'Browse equipment',
-    caption: 'Electric drive mining truck'
+    description: 'Browse equipment photos, models and manufacturers by category.',
+    action: 'Browse equipment', image: 'Mining and construction machines arranged on benches in an open-pit mine',
+    caption: 'Open-pit mine illustration'
   },
   ru: {
     title: 'Горная и строительная техника',
-    description: 'Подберите технику по назначению: от бурения и перевозки до обогащения полезных ископаемых.',
-    action: 'Смотреть каталог',
-    caption: 'Карьерный самосвал с электроприводом'
+    description: 'Фотографии, модели и производители техники по категориям.',
+    action: 'Смотреть каталог', image: 'Горная и строительная техника на уступах открытого карьера',
+    caption: 'Иллюстрация работ в карьере'
   }
 }
 const copy = computed(() => heroCopy[locale.value])
@@ -59,29 +58,20 @@ const copy = computed(() => heroCopy[locale.value])
 
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
-  gap: clamp(24px, 5.4vw, 86px);
-  padding-top: clamp(48px, 7vw, 118px);
-  padding-bottom: clamp(48px, 7vw, 118px);
-}
-
-.hero-copy::before {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 3px;
-  background: var(--color-primary-600);
-  margin-bottom: 23px;
+  gap: clamp(18px, 3.5vw, 52px);
+  padding-block: clamp(18px, 3.2vw, 48px);
 }
 
 .hero-copy h1 {
   font-family: 'Space Grotesk', var(--font-display);
-  font-size: clamp(38px, 5.3vw, 82px);
+  font-size: clamp(32px, 4vw, 63px);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.055em;
-  max-width: 12ch;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  max-width: 14ch;
+  overflow-wrap: anywhere;
 }
 
 .hero-copy h1:lang(zh-CN) {
@@ -93,25 +83,24 @@ const copy = computed(() => heroCopy[locale.value])
 .hero-copy h1:lang(ru) {
   font-family: var(--font-display);
   max-width: 14ch;
-  overflow-wrap: anywhere;
 }
 
 .hero-copy p {
   color: var(--color-text-secondary);
-  font-size: clamp(15px, 1.25vw, 19px);
-  line-height: 1.75;
-  max-width: 40ch;
-  margin-top: 21px;
+  font-size: clamp(14px, 1.25vw, 18px);
+  line-height: 1.5;
+  max-width: 42ch;
+  margin-top: 12px;
 }
 
 .hero-action {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 26px;
-  min-height: 49px;
-  padding: 0 18px;
-  margin-top: 29px;
+  gap: 18px;
+  min-height: 44px;
+  padding: 0 15px;
+  margin-top: 16px;
   background: var(--color-text-primary);
   color: white;
   font-size: 14px;
@@ -122,68 +111,37 @@ const copy = computed(() => heroCopy[locale.value])
   background: var(--color-primary-700);
 }
 
-.hero-action span {
-  font-size: 18px;
-}
-
 .hero-equipment {
-  background: white;
   border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  min-width: 0;
 }
 
-.hero-image {
-  aspect-ratio: 1.48;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.hero-image img {
+.hero-equipment img {
+  display: block;
   width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
+  height: auto;
 }
 
 .hero-equipment figcaption {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 13px;
-  padding: 13px 18px;
-  border-top: 1px solid var(--color-border);
+  padding: 5px 9px;
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: 11px;
 }
 
-.hero-equipment strong {
-  color: var(--color-primary-700);
-  font-family: var(--font-mono);
-  font-size: 14px;
-}
-
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .hero-inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: 31px;
-    padding-top: 32px;
-    padding-bottom: 32px;
+    gap: 13px;
   }
 
   .hero-copy h1 {
-    font-size: clamp(37px, 8.8vw, 60px);
+    font-size: clamp(28px, 6.2vw, 45px);
+    max-width: 19ch;
   }
 
-  .hero-copy::before {
-    margin-bottom: 16px;
-  }
-
-  .hero-copy p {
-    margin-top: 15px;
-  }
-
-  .hero-action {
-    margin-top: 20px;
+  .hero-copy h1:lang(ru) {
+    max-width: 19ch;
   }
 }
 </style>

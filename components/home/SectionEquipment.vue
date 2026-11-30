@@ -3,41 +3,29 @@
     <div class="portal-shell">
       <header class="portal-section-heading">
         <h2 id="equipment-title">{{ identity.products }}</h2>
-        <p class="equipment-count" role="status">
-          {{ equipmentCount }}
-        </p>
       </header>
 
-      <div class="equipment-filters" role="group" :aria-label="labels.filter">
-        <button type="button" :aria-pressed="activeGroup === 'all'" @click="activeGroup = 'all'">
-          {{ labels.all }}
-        </button>
-        <button
-          v-for="(labels, group) in equipmentGroups"
-          :key="group"
-          type="button"
-          :aria-pressed="activeGroup === group"
-          @click="activeGroup = group"
-        >
-          {{ labels[locale] }}
-        </button>
-      </div>
-
-      <ul class="equipment-grid">
-        <li v-for="item in visibleEquipment" :key="item.id" class="equipment-card">
-          <img
-            :src="equipmentImage(item.id)"
-            :alt="[item.model, item.name[locale]].filter(Boolean).join(' ')"
-            width="256"
-            height="184"
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="equipment-info">
-            <h3>{{ item.name[locale] }}</h3>
-            <p v-if="item.model" class="equipment-model">{{ item.model }}</p>
-            <p v-if="item.maker" class="equipment-maker">{{ item.maker[locale === 'ru' ? 'en' : locale] }}</p>
-          </div>
+      <ul class="category-grid">
+        <li v-for="category in categories" :key="category.key">
+          <NuxtLink
+            :to="productCategoryPath(locale, category.key)"
+            :aria-labelledby="'category-title-' + category.key"
+            :aria-describedby="'category-count-' + category.key"
+            class="category-card"
+          >
+            <div class="category-figure">
+              <EquipmentSilhouette :category="category.key" />
+            </div>
+            <span :id="'category-title-' + category.key" class="category-title">
+              {{ category.label[locale] }}
+            </span>
+            <div class="category-footer">
+              <span class="category-action" aria-hidden="true">{{ actions[locale] }} <span>→</span></span>
+              <span :id="'category-count-' + category.key" class="category-count">
+                <strong>{{ category.count }}</strong> {{ countLabel(category.count) }}
+              </span>
+            </div>
+          </NuxtLink>
         </li>
       </ul>
     </div>
@@ -45,125 +33,142 @@
 </template>
 
 <script setup lang="ts">
-import { equipment, equipmentGroups, equipmentImage, type EquipmentGroup } from '~/config/equipment'
+import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
+import { equipment, equipmentCategories, equipmentCategoryKeys } from '~/config/equipment'
 import { usePortalLocale } from '~/composables/usePortalLocale'
+import { productCategoryPath } from '~/utils/portalLocale'
 
 const { identity, locale } = usePortalLocale()
-const catalogLabels = {
-  zh: { all: '全部设备', filter: '按设备类别筛选' },
-  en: { all: 'All equipment', filter: 'Filter by equipment category' },
-  ru: { all: 'Вся техника', filter: 'Фильтр по категориям техники' }
+const categories = equipmentCategoryKeys.map(key => ({
+  key,
+  label: equipmentCategories[key].label,
+  count: equipment.filter(item => item.category === key).length
+}))
+const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
+const russianPlural = new Intl.PluralRules('ru')
+const russianCountLabels = { one: 'позиция', few: 'позиции', many: 'позиций', other: 'позиции' }
+
+function countLabel(count: number) {
+  if (locale.value === 'zh') return '款设备'
+  if (locale.value === 'en') return count === 1 ? 'listing' : 'listings'
+  return russianCountLabels[russianPlural.select(count) as keyof typeof russianCountLabels]
 }
-const labels = computed(() => catalogLabels[locale.value])
-const activeGroup = ref<EquipmentGroup | 'all'>('all')
-const visibleEquipment = computed(() => equipment.filter(
-  (item) => activeGroup.value === 'all' || item.group === activeGroup.value
-))
-const equipmentCount = computed(() => {
-  const count = visibleEquipment.value.length
-  if (locale.value === 'ru') return 'Моделей: ' + count
-  if (locale.value === 'en') return count + (count === 1 ? ' model' : ' models')
-  return '共 ' + count + ' 款设备'
-})
 </script>
 
 <style scoped>
 .equipment-section {
-  padding: clamp(40px, 5.6vw, 82px) 0;
-  background: var(--color-bg-card);
+  padding: clamp(24px, 4vw, 52px) 0;
+  background: var(--color-bg-page);
 }
 
-.equipment-count {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-
-.equipment-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 26px;
-}
-
-.equipment-filters button {
-  min-height: 40px;
-  padding: 7px 12px;
-  border: 1px solid var(--color-border);
-  background: white;
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.equipment-filters button:hover {
-  border-color: var(--color-primary-600);
-}
-
-.equipment-filters button[aria-pressed="true"] {
-  border-color: var(--color-text-primary);
-  background: var(--color-text-primary);
-  color: white;
-}
-
-.equipment-grid {
+.category-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(10px, 1.6vw, 22px);
   list-style: none;
+  margin-top: clamp(12px, 2vw, 24px);
 }
 
-.equipment-card {
-  border: 1px solid var(--color-border);
+.category-card {
+  --category-surface: var(--color-bg-card);
+  --category-ink: #303b42;
+  --category-count-opacity: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(9px, 1.4vw, 20px);
+  padding: clamp(10px, 1.7vw, 24px);
+  text-decoration: none;
+  text-align: center;
+  color: var(--category-ink);
+  background: var(--category-surface);
+  box-shadow: 0 3px 18px rgb(36 37 35 / 8%);
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 
-.equipment-card img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.47;
-  display: block;
-  padding: 8px;
-  object-fit: contain;
+.category-card:focus-visible {
+  --category-surface: #303b42;
+  --category-ink: #f4f6f7;
+  --category-count-opacity: 1;
+  box-shadow: 0 6px 20px rgb(36 37 35 / 15%);
 }
 
-.equipment-info {
-  padding: 13px 14px 14px;
-  border-top: 1px solid var(--color-border-light);
+@media (hover: hover) {
+  .category-card:hover {
+    --category-surface: #303b42;
+    --category-ink: #f4f6f7;
+    --category-count-opacity: 1;
+    box-shadow: 0 6px 20px rgb(36 37 35 / 15%);
+  }
 }
 
-.equipment-info h3 {
-  font-size: clamp(14px, 1.5vw, 17px);
+.category-figure {
+  display: grid;
+  place-items: center;
+  height: clamp(64px, 8.5vw, 120px);
+}
+
+.category-figure svg {
+  width: min(78%, 156px);
+  max-height: 100%;
+}
+
+.category-title {
+  align-self: center;
+  font-size: clamp(14px, 1.45vw, 21px);
+  line-height: 1.25;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.equipment-model,
-.equipment-maker {
-  margin-top: 5px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  overflow-wrap: anywhere;
+.category-footer {
+  display: grid;
+  min-height: clamp(44px, 4vw, 56px);
 }
 
-.equipment-model {
-  font-family: var(--font-mono);
-  color: var(--color-primary-700);
+.category-footer > span {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 7px;
+  font-size: clamp(12px, 1.05vw, 15px);
+  line-height: 1.2;
+  transition: opacity 180ms ease;
+}
+
+.category-action {
+  border: 1px solid var(--color-border-light);
+  padding: 4px;
+  opacity: calc(1 - var(--category-count-opacity));
+}
+
+.category-count {
+  opacity: var(--category-count-opacity);
+}
+
+.category-count strong {
+  color: #ffbf57;
+  font-size: clamp(25px, 3vw, 46px);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card, .category-footer > span {
+    transition: none;
+  }
 }
 
 @media (max-width: 920px) {
-  .equipment-grid {
+  .category-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 620px) {
-  .equipment-grid {
+  .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-
-  .equipment-info {
-    padding: 10px;
   }
 }
 </style>

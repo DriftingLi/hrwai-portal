@@ -16,6 +16,14 @@ export const localeRedirectHeaders = {
 export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en', ru: '/ru' }
 export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news', ru: '/ru/news' }
 
+export function productCategoryPath(locale: PortalLocale, category: string): string {
+  return (locale === 'zh' ? '' : '/' + locale) + '/products/' + category
+}
+
+export function productCategoryFromPath(path: string): string | undefined {
+  return path.match(/^\/(?:en\/|ru\/)?products\/([a-z-]+)\/?$/)?.[1]
+}
+
 export function localeForPath(path: string): PortalLocale {
   if (path === '/ru' || path.startsWith('/ru/')) return 'ru'
   return path === '/en' || path.startsWith('/en/') ? 'en' : 'zh'
@@ -48,5 +56,7 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
 export function languageSwitchPath(locale: PortalLocale, path: string, hash: string): string {
   const normalized = path.replace(/\/$/, '')
   const isHome = !normalized || Object.values(homePaths).includes(normalized)
+  const category = productCategoryFromPath(path)
+  if (category) return productCategoryPath(locale, category)
   return isHome ? homePaths[locale] + hash : archivePaths[locale]
 }

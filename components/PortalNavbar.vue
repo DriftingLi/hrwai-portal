@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, type PortalLocale } from '~/utils/portalLocale'
+import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, productCategoryFromPath, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
 const { archivePath, homePath, identity, locale } = usePortalLocale()
@@ -55,7 +55,8 @@ const preference = useCookie<PortalLocale | null>(localeCookie, {
   maxAge: 60 * 60 * 24 * 365
 })
 
-const onProducts = computed(() => route.path === homePath.value && route.hash === '#products')
+const onProducts = computed(() => Boolean(productCategoryFromPath(route.path)) ||
+  (route.path === homePath.value && route.hash === '#products'))
 const onNews = computed(() =>
   route.path === archivePath.value ||
   route.path.startsWith(archivePath.value + '/') ||

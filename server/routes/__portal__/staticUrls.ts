@@ -1,5 +1,6 @@
 import { featuredCategoryKeys } from '~/api/featured'
-import { archivePaths, homePaths } from '~/utils/portalLocale'
+import { equipmentCategoryKeys } from '~/config/equipment'
+import { archivePaths, homePaths, portalLocales, productCategoryPath } from '~/utils/portalLocale'
 
 export interface SitemapUrl {
   loc: string
@@ -13,5 +14,8 @@ export const STATIC_URLS: SitemapUrl[] = [
   { loc: archivePaths.zh },
   { loc: archivePaths.en },
   { loc: archivePaths.ru },
-  ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key }))
+  ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key })),
+  ...portalLocales.flatMap((locale) =>
+    equipmentCategoryKeys.map((key) => ({ loc: productCategoryPath(locale, key) }))
+  )
 ]
