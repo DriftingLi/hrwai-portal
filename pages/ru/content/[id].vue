@@ -1,0 +1,3 @@
+<template>
+  <ArticleDetailPage />
+</template>

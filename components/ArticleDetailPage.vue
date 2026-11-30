@@ -16,7 +16,7 @@
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                 <polyline points="22,6 12,13 2,6"/>
               </svg>
-              {{ isEnglish ? 'Source:' : '来源：' }} {{ detail.source }}
+              {{ copy.source }} {{ detail.source }}
             </span>
             <span v-if="detail.published_at" class="meta-item">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -30,7 +30,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-              {{ viewLabel }}
+              {{ copy.views(displayedViewCount) }}
             </span>
           </div>
         </header>
@@ -62,7 +62,7 @@
                   <line v-if="!copied" x1="12" y1="2" x2="12" y2="15" />
                   <polyline v-else points="20 6 9 17 4 12" />
                 </svg>
-                {{ copied ? (isEnglish ? 'Link copied' : '已复制') : (isEnglish ? 'Copy link' : '复制链接') }}
+                {{ copied ? copy.copied : copy.copyLink }}
               </button>
             </div>
 
@@ -72,26 +72,26 @@
                 <NuxtLink v-if="detail.prev" :to="featuredArticlePath(detail.prev)" class="nav-link">
                   <span class="nav-label">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                    {{ isEnglish ? 'Previous article' : '上一篇' }}
+                    {{ copy.previousArticle }}
                   </span>
                   <span class="nav-title">{{ detail.prev.title }}</span>
                 </NuxtLink>
                 <div v-else class="nav-empty">
-                  <span class="nav-label">{{ isEnglish ? 'Previous article' : '上一篇' }}</span>
-                  <span class="nav-title-empty">{{ isEnglish ? 'No newer articles' : '没有更新的文章了' }}</span>
+                  <span class="nav-label">{{ copy.previousArticle }}</span>
+                  <span class="nav-title-empty">{{ copy.noNewer }}</span>
                 </div>
               </div>
               <div class="nav-item nav-next">
                 <NuxtLink v-if="detail.next" :to="featuredArticlePath(detail.next)" class="nav-link">
                   <span class="nav-label">
-                    {{ isEnglish ? 'Next article' : '下一篇' }}
+                    {{ copy.nextArticle }}
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </span>
                   <span class="nav-title">{{ detail.next.title }}</span>
                 </NuxtLink>
                 <div v-else class="nav-empty">
-                  <span class="nav-label">{{ isEnglish ? 'Next article' : '下一篇' }}</span>
-                  <span class="nav-title-empty">{{ isEnglish ? 'No older articles' : '没有更早的文章了' }}</span>
+                  <span class="nav-label">{{ copy.nextArticle }}</span>
+                  <span class="nav-title-empty">{{ copy.noOlder }}</span>
                 </div>
               </div>
             </nav>
@@ -108,7 +108,7 @@
                 <line x1="16" y1="17" x2="8" y2="17"/>
                 <polyline points="10 9 9 9 8 9"/>
               </svg>
-              {{ isEnglish ? 'Related news' : '相关资讯' }}
+              {{ copy.related }}
             </h3>
             <ul class="related-list" v-if="detail.related && detail.related.length">
               <li v-for="item in detail.related" :key="item.content_id">
@@ -130,7 +130,7 @@
                 </NuxtLink>
               </li>
             </ul>
-            <div v-else class="related-empty">{{ isEnglish ? 'No related news' : '暂无相关资讯' }}</div>
+            <div v-else class="related-empty">{{ copy.noRelated }}</div>
           </aside>
         </div>
       </template>
@@ -153,10 +153,12 @@ import { seoDescription } from '~/utils/seo'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { useFeaturedApi } from '~/composables/useFeaturedApi'
 import { usePortalLocale } from '~/composables/usePortalLocale'
+import { useNewsCopy } from '~/composables/useNewsCopy'
 
 const route = useRoute()
 const { site } = useSiteLinks()
-const { isEnglish, identity } = usePortalLocale()
+const { identity, metadata } = usePortalLocale()
+const copy = useNewsCopy()
 const { getPublicDetail, incrementView } = useFeaturedApi()
 
 const id = Number(route.params.id)
@@ -186,11 +188,6 @@ const articleCategory = computed(() => detail.value ? featuredArticleCategoryLab
 
 // 阅读量：SSR 展示快照值；hydration 后由真实浏览器调用计数端点累加
 const displayedViewCount = ref(detail.value?.view_count ?? 0)
-const viewLabel = computed(() => {
-  const count = displayedViewCount.value
-  if (isEnglish.value) return count + (count === 1 ? ' view' : ' views')
-  return '阅读 ' + count
-})
 onMounted(async () => {
   if (!onCanonicalPath.value) return
   try {
@@ -287,7 +284,7 @@ useHead({
               description: articleSummary.value,
               image: articleImage.value,
               datePublished: articlePublished.value,
-              inLanguage: isEnglish.value ? 'en' : 'zh-CN',
+              inLanguage: metadata.value.language,
               author: { '@type': 'Organization', name: identity.value.company },
               publisher: {
                 '@type': 'Organization',

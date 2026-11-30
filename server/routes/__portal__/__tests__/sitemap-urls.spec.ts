@@ -12,9 +12,9 @@ describe('sitemap 静态路由', () => {
     expect(locs).not.toContain('/news/notice')
   })
 
-  it('收录两站的主页与内容精选总览', () => {
+  it('收录三个语言的主页与内容精选总览', () => {
     const locs = STATIC_URLS.map((u) => u.loc)
-    expect(locs).toEqual(expect.arrayContaining(['/zh', '/en', '/news', '/en/news']))
+    expect(locs).toEqual(expect.arrayContaining(['/zh', '/en', '/ru', '/news', '/en/news', '/ru/news']))
     expect(locs).not.toContain('/')
   })
 })

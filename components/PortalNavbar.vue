@@ -1,27 +1,36 @@
 <template>
   <header class="portal-header">
-    <a class="skip-link" href="#main-content">{{ isEnglish ? 'Skip to content' : '跳至主要内容' }}</a>
+    <a class="skip-link" href="#main-content">{{ navCopy.skip }}</a>
     <div class="portal-shell header-inner">
       <NuxtLink :to="homePath" class="header-brand">
         <img src="/images/HRWAIlogo.jpg" alt="" width="38" height="38" />
         <span>{{ identity.brand }}</span>
       </NuxtLink>
 
-      <nav class="header-nav" :aria-label="isEnglish ? 'Main navigation' : '主导航'">
+      <nav class="header-nav" :aria-label="navCopy.main">
         <NuxtLink :to="{ path: homePath, hash: '#products' }" :class="{ active: onProducts }">
           {{ identity.products }}
         </NuxtLink>
         <NuxtLink :to="archivePath" :class="{ active: onNews }">
-          {{ identity.featured }}
+          {{ locale === 'ru' ? 'Новости' : identity.featured }}
         </NuxtLink>
         <a href="#footer">{{ identity.contact }}</a>
       </nav>
 
-      <nav class="language-nav" :aria-label="isEnglish ? 'Site language' : '站点语言'">
-        <span v-if="!isEnglish" aria-current="true" lang="zh-CN">中文</span>
-        <NuxtLink v-else :to="switchPath" lang="zh-CN" hreflang="zh-CN" @click="selectLanguage('zh')">中文</NuxtLink>
-        <span v-if="isEnglish" aria-current="true" lang="en">EN</span>
-        <NuxtLink v-else :to="switchPath" lang="en" hreflang="en" aria-label="English" @click="selectLanguage('en')">EN</NuxtLink>
+      <nav class="language-nav" :aria-label="navCopy.language">
+        <template v-for="key in portalLocales" :key="key">
+          <span v-if="locale === key" aria-current="true" :lang="localeMetadata[key].language">
+            {{ localeMetadata[key].switchLabel }}
+          </span>
+          <NuxtLink
+            v-else
+            :to="languageSwitchPath(key, route.path, route.hash)"
+            :lang="localeMetadata[key].language"
+            :hreflang="localeMetadata[key].language"
+            :aria-label="localeMetadata[key].name"
+            @click="selectLanguage(key)"
+          >{{ localeMetadata[key].switchLabel }}</NuxtLink>
+        </template>
       </nav>
     </div>
   </header>
@@ -29,10 +38,16 @@
 
 <script setup lang="ts">
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { languageSwitchPath, localeCookie, type PortalLocale } from '~/utils/portalLocale'
+import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
-const { archivePath, homePath, identity, isEnglish } = usePortalLocale()
+const { archivePath, homePath, identity, locale } = usePortalLocale()
+const navLabels = {
+  zh: { skip: '跳至主要内容', main: '主导航', language: '站点语言' },
+  en: { skip: 'Skip to content', main: 'Main navigation', language: 'Site language' },
+  ru: { skip: 'К основному содержанию', main: 'Основная навигация', language: 'Язык сайта' }
+}
+const navCopy = computed(() => navLabels[locale.value])
 const preference = useCookie<PortalLocale | null>(localeCookie, {
   path: '/',
   sameSite: 'lax',
@@ -44,9 +59,8 @@ const onProducts = computed(() => route.path === homePath.value && route.hash ==
 const onNews = computed(() =>
   route.path === archivePath.value ||
   route.path.startsWith(archivePath.value + '/') ||
-  route.path.startsWith(isEnglish.value ? '/en/content/' : '/content/')
+  route.path.startsWith(locale.value === 'zh' ? '/content/' : homePath.value + '/content/')
 )
-const switchPath = computed(() => languageSwitchPath(isEnglish.value ? 'zh' : 'en', route.path, route.hash))
 
 function selectLanguage(locale: PortalLocale) {
   preference.value = locale

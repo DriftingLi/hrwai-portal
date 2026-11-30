@@ -1,22 +1,35 @@
 import { describe, expect, it, vi } from 'vitest'
 import { middleware } from '~/middleware'
-import { negotiateLocale } from '../portalLocale'
+import { languageSwitchPath, negotiateLocale } from '../portalLocale'
 
 describe('language negotiation', () => {
   it('prefers the remembered choice over browser language and country', () => {
     expect(negotiateLocale('other=x; portal_locale=zh', 'en-GB', 'US')).toBe('zh')
+    expect(negotiateLocale('portal_locale=ru', 'en-GB', 'US')).toBe('ru')
   })
 
   it('uses the highest weighted supported browser language ahead of country', () => {
-    expect(negotiateLocale(undefined, 'ru, zh-CN;q=0.6, en-US;q=0.9', 'CN')).toBe('en')
+    expect(negotiateLocale(undefined, 'ru-RU, zh-CN;q=0.6, en-US;q=0.9', 'CN')).toBe('ru')
+    expect(negotiateLocale(undefined, 'ru;q=0.4, en-US;q=0.9', 'RU')).toBe('en')
     expect(negotiateLocale(undefined, 'en;q=0, zh-Hant;q=0.3', 'US')).toBe('zh')
   })
 
   it('uses the country when the browser has no supported preference', () => {
-    expect(negotiateLocale(undefined, 'ru', 'RU')).toBe('en')
+    expect(negotiateLocale(undefined, 'fr', 'RU')).toBe('ru')
+    expect(negotiateLocale(undefined, 'fr', 'DE')).toBe('en')
     expect(negotiateLocale(undefined, '*', 'MO')).toBe('zh')
     expect(negotiateLocale(undefined, 'fr', 'ZZ')).toBe('zh')
     expect(negotiateLocale(undefined, undefined)).toBe('zh')
+  })
+})
+
+describe('language switch paths', () => {
+  it('keeps home anchors and sends articles to the target language archive', () => {
+    expect(languageSwitchPath('ru', '/en', '#products')).toBe('/ru#products')
+    expect(languageSwitchPath('ru', '/en', '#featured')).toBe('/ru#featured')
+    expect(languageSwitchPath('ru', '/en/content/45', '')).toBe('/ru/news')
+    expect(languageSwitchPath('zh', '/ru/content/72', '')).toBe('/news')
+    expect(languageSwitchPath('en', '/ru', '#products')).toBe('/en#products')
   })
 })
 
@@ -26,10 +39,12 @@ describe('EdgeOne locale entry point', () => {
     const next = vi.fn()
     const english = await middleware({ request, next, geo: { countryCodeAlpha2: 'US' } })
     const chinese = await middleware({ request, next, geo: { countryCodeAlpha2: 'CN' } })
+    const russian = await middleware({ request, next, geo: { countryCodeAlpha2: 'RU' } })
     expect(english.status).toBe(302)
     expect(english.headers.get('location')).toBe('/en?ref=trade-show')
     expect(english.headers.get('cache-control')).toBe('private, no-store')
     expect(chinese.headers.get('location')).toBe('/zh?ref=trade-show')
+    expect(russian.headers.get('location')).toBe('/ru?ref=trade-show')
     expect(next).not.toHaveBeenCalled()
   })
 

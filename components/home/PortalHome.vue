@@ -1,19 +1,17 @@
 <template>
   <SiteHero />
   <SectionEquipment />
-  <SectionFeatured :items="featuredData?.items ?? []" :unavailable="Boolean(featuredError)" />
+  <SectionFeatured />
 </template>
 
 <script setup lang="ts">
-import { useFeaturedApi } from '~/composables/useFeaturedApi'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { usePortalAlternates } from '~/composables/usePortalAlternates'
 import { equipmentImage, heroEquipmentId } from '~/config/equipment'
 import { heroTitleFontUrls } from '~/config/heroTitleFonts'
 import { homePaths } from '~/utils/portalLocale'
 
-const { getPublicList } = useFeaturedApi()
-const { locale, isEnglish, identity, homePath } = usePortalLocale()
+const { locale, identity, homePath } = usePortalLocale()
 const { site } = useSiteLinks()
 const photo = equipmentImage(heroEquipmentId)
 
@@ -31,14 +29,10 @@ usePortalAlternates(homePaths, '/')
 useHead(() => ({
   link: [
     { rel: 'preload', as: 'image', href: photo, fetchpriority: 'high' },
-    ...heroTitleFontUrls[locale.value].map((href) => ({
+    ...(locale.value === 'ru' ? [] : heroTitleFontUrls[locale.value]).map((href) => ({
       rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: 'anonymous'
     } as const))
   ]
 }))
 
-const { data: featuredData, error: featuredError } = await useAsyncData(
-  () => 'featured-home-' + locale.value,
-  () => getPublicList({ page: 1, page_size: 6, language: locale.value })
-)
 </script>

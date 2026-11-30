@@ -14,16 +14,15 @@ import { equipmentImage, heroEquipmentId } from '~/config/equipment'
 import { usePortalAlternates } from '~/composables/usePortalAlternates'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useSiteLinks } from '~/composables/useSiteLinks'
+import { useNewsCopy } from '~/composables/useNewsCopy'
 import { archivePaths } from '~/utils/portalLocale'
 
 const props = defineProps<{ category?: string }>()
 const { site } = useSiteLinks()
-const { archivePath, homePath, identity, isEnglish } = usePortalLocale()
+const { archivePath, homePath, identity } = usePortalLocale()
+const copy = useNewsCopy()
 const title = computed(() => props.category ? categoryLabel(props.category) : identity.value.featured)
-const description = computed(() => isEnglish.value
-  ? 'Company updates and industry news.'
-  : '公司动态、行业新闻与产品资讯。'
-)
+const description = computed(() => copy.value.archiveDescription)
 const pagePath = computed(() => props.category ? archivePath.value + '/' + props.category : archivePath.value)
 
 useSeoMeta({

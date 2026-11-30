@@ -3,25 +3,27 @@
     <p class="error-code">{{ error.statusCode }}</p>
     <h1>{{ title }}</h1>
     <div class="error-actions">
-      <a class="portal-text-link" :href="homePaths[locale]">{{ locale === 'en' ? 'Back to home' : '返回首页' }}</a>
-      <a class="portal-text-link" :href="archivePaths[locale]">{{ locale === 'en' ? 'Browse news' : '浏览内容精选' }}</a>
+      <a class="portal-text-link" :href="homePaths[locale]">{{ errorCopy[locale].home }}</a>
+      <a class="portal-text-link" :href="archivePaths[locale]">{{ errorCopy[locale].news }}</a>
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import type { NuxtError } from '#app'
-import { archivePaths, homePaths, localeForPath } from '~/utils/portalLocale'
+import { archivePaths, homePaths, localeForPath, localeMetadata } from '~/utils/portalLocale'
 
 const props = defineProps<{ error: NuxtError & { url?: string } }>()
 const requestUrl = useRequestURL()
 const locale = computed(() => localeForPath(new URL(props.error.url || requestUrl.href, requestUrl).pathname))
-const title = computed(() => {
-  if (locale.value === 'en') return props.error.statusCode === 404 ? 'Page not found' : 'Service temporarily unavailable'
-  return props.error.statusCode === 404 ? '页面不存在' : '服务暂时不可用'
-})
+const errorCopy = {
+  zh: { home: '返回首页', news: '浏览内容精选', missing: '页面不存在', unavailable: '服务暂时不可用' },
+  en: { home: 'Back to home', news: 'Browse news', missing: 'Page not found', unavailable: 'Service temporarily unavailable' },
+  ru: { home: 'На главную', news: 'К новостям', missing: 'Страница не найдена', unavailable: 'Сервис временно недоступен' }
+}
+const title = computed(() => errorCopy[locale.value][props.error.statusCode === 404 ? 'missing' : 'unavailable'])
 
-useHead(() => ({ htmlAttrs: { lang: locale.value === 'en' ? 'en' : 'zh-CN' }, title: title.value }))
+useHead(() => ({ htmlAttrs: { lang: localeMetadata[locale.value].language }, title: title.value }))
 </script>
 
 <style scoped>

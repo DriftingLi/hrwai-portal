@@ -2,14 +2,10 @@
   <section id="hero" class="site-hero" aria-labelledby="hero-title">
     <div class="portal-shell hero-inner">
       <div class="hero-copy">
-        <h1 id="hero-title">{{ isEnglish ? 'Mining & Construction Equipment' : '矿山与工程设备' }}</h1>
-        <p>
-          {{ isEnglish
-            ? 'Browse equipment by application, from drilling and haulage to mineral processing.'
-            : '按工序浏览设备，覆盖钻孔、采装、运输与选矿。' }}
-        </p>
+        <h1 id="hero-title">{{ copy.title }}</h1>
+        <p>{{ copy.description }}</p>
         <a class="hero-action" href="#products">
-          {{ isEnglish ? 'Browse equipment' : '浏览设备' }}
+          {{ copy.action }}
           <span aria-hidden="true">↓</span>
         </a>
       </div>
@@ -18,7 +14,7 @@
         <div class="hero-image">
           <img
             :src="equipmentImage(heroEquipmentId)"
-            :alt="isEnglish ? 'NTE240 electric drive mining truck' : 'NTE240 电传动矿用自卸车'"
+            :alt="'NTE240 ' + copy.caption"
             width="593"
             height="446"
             fetchpriority="high"
@@ -26,7 +22,7 @@
         </div>
         <figcaption>
           <strong>NTE240</strong>
-          <span>{{ isEnglish ? 'Electric drive mining truck' : '电传动矿用自卸车' }}</span>
+          <span>{{ copy.caption }}</span>
         </figcaption>
       </figure>
     </div>
@@ -37,7 +33,23 @@
 import { equipmentImage, heroEquipmentId } from '~/config/equipment'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
-const { isEnglish } = usePortalLocale()
+const { locale } = usePortalLocale()
+const heroCopy = {
+  zh: { title: '矿山与工程设备', description: '按工序浏览设备，覆盖钻孔、采装、运输与选矿。', action: '浏览设备', caption: '电传动矿用自卸车' },
+  en: {
+    title: 'Mining & Construction Equipment',
+    description: 'Browse equipment by application, from drilling and haulage to mineral processing.',
+    action: 'Browse equipment',
+    caption: 'Electric drive mining truck'
+  },
+  ru: {
+    title: 'Горная и строительная техника',
+    description: 'Подберите технику по назначению: от бурения и перевозки до обогащения полезных ископаемых.',
+    action: 'Смотреть каталог',
+    caption: 'Карьерный самосвал с электроприводом'
+  }
+}
+const copy = computed(() => heroCopy[locale.value])
 </script>
 
 <style scoped>
@@ -76,6 +88,12 @@ const { isEnglish } = usePortalLocale()
   font-family: 'MiSans', var(--font-display);
   max-width: 9em;
   letter-spacing: -0.041em;
+}
+
+.hero-copy h1:lang(ru) {
+  font-family: var(--font-display);
+  max-width: 14ch;
+  overflow-wrap: anywhere;
 }
 
 .hero-copy p {

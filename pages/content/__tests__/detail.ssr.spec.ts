@@ -95,6 +95,28 @@ describe('内容详情页 SSR 输出', () => {
   })
 })
 
+it('renders Russian article text, category and next-article link', async () => {
+  useFeaturedApiMock.getPublicDetail.mockResolvedValue({
+    ...detailFixture,
+    content_id: 71,
+    language: 'ru',
+    title: 'Русская статья',
+    category_label: 'Новости компании',
+    content: '## Оборудование\n\nТекст статьи',
+    prev: null,
+    next: { ...detailFixture.next, content_id: 72, title: 'Следующая новость', language: 'ru' },
+    related: []
+  })
+  const page = await import('~/pages/ru/content/[id].vue')
+  const wrapper = await mountSuspended(page.default, { route: '/ru/content/71' })
+  expect(wrapper.text()).toContain('Русская статья')
+  expect(wrapper.text()).toContain('Новости компании')
+  expect(wrapper.text()).toContain('Скопировать ссылку')
+  expect(wrapper.get('.markdown-body').text()).toContain('Текст статьи')
+  expect(wrapper.get('.nav-next a').attributes('href')).toBe('/ru/content/72')
+  wrapper.unmount()
+})
+
 // docx 正文（2026-11）：作者选「导入 Word」后，门户不再渲染 content，改在浏览器里
 // 用 docx-preview 还原原始 Word。守两件：SSR 期不能崩（只认 DOM 的库不许在服务端跑）、
 // 正文也不能两者都渲染（否则读者会看到一段空 content + 一份文档）。

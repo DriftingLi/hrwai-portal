@@ -15,10 +15,10 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const config = useRuntimeConfig()
 const { site } = useSiteLinks()
-const { identity, isEnglish, homePath } = usePortalLocale()
+const { identity, metadata, homePath } = usePortalLocale()
 
 useHead(() => ({
-  htmlAttrs: { lang: isEnglish.value ? 'en' : 'zh-CN' },
+  htmlAttrs: { lang: metadata.value.language },
   titleTemplate: (title) => title ? title + ' | ' + identity.value.name : identity.value.name,
   meta: [
     { name: 'format-detection', content: 'telephone=no' },
@@ -47,7 +47,7 @@ useHead(() => ({
 
 useSeoMeta({
   ogSiteName: () => identity.value.name,
-  ogLocale: () => isEnglish.value ? 'en_US' : 'zh_CN'
+  ogLocale: () => metadata.value.ogLocale
 })
 
 </script>

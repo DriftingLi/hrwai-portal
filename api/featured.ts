@@ -37,12 +37,13 @@ type FeaturedArticleRef = { content_id: number; category: string; language?: Por
 
 export function featuredArticlePath(item: FeaturedArticleRef): string {
   const language = item.language ?? (item.category === legacyEnglishCategory ? 'en' : 'zh')
-  const prefix = language === 'en' ? '/en' : ''
+  const prefix = language === 'zh' ? '' : '/' + language
   return `${prefix}/content/${item.content_id}`
 }
 
 export function featuredArticleCategoryLabel(item: Pick<FeaturedContent, 'category' | 'category_label' | 'language'>): string {
   if (isHiddenFeaturedCategory(item.category)) return ''
+  if (item.language === 'ru') return item.category_label || 'Новости'
   if (item.language === 'en') return item.category_label || 'News'
   return categoryLabel(item.category)
 }

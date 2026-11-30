@@ -1,4 +1,11 @@
-export type PortalLocale = 'zh' | 'en'
+export const portalLocales = ['zh', 'en', 'ru'] as const
+export type PortalLocale = typeof portalLocales[number]
+
+export const localeMetadata = {
+  zh: { language: 'zh-CN', ogLocale: 'zh_CN', switchLabel: '中文', name: '中文' },
+  en: { language: 'en', ogLocale: 'en_US', switchLabel: 'EN', name: 'English' },
+  ru: { language: 'ru', ogLocale: 'ru_RU', switchLabel: 'RU', name: 'Русский' }
+} as const
 
 export const localeCookie = 'portal_locale'
 export const localeRedirectHeaders = {
@@ -6,23 +13,24 @@ export const localeRedirectHeaders = {
   Vary: 'Accept-Language, Cookie'
 }
 
-export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en' }
-export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news' }
+export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en', ru: '/ru' }
+export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news', ru: '/ru/news' }
 
 export function localeForPath(path: string): PortalLocale {
+  if (path === '/ru' || path.startsWith('/ru/')) return 'ru'
   return path === '/en' || path.startsWith('/en/') ? 'en' : 'zh'
 }
 
 export function negotiateLocale(cookie: string | undefined, language: string | undefined, country?: string): PortalLocale {
-  const preference = cookie?.match(/(?:^|;)[\t ]*portal_locale=(zh|en)(?:;|$)/)?.[1]
-  if (preference === 'zh' || preference === 'en') return preference
+  const preference = cookie?.match(/(?:^|;)[\t ]*portal_locale=(zh|en|ru)(?:;|$)/)?.[1]
+  if (preference === 'zh' || preference === 'en' || preference === 'ru') return preference
 
   let browserLocale: PortalLocale | undefined
   let bestQuality = 0
   for (const entry of language?.split(',') ?? []) {
     const [tag, weight] = entry.trim().toLowerCase().split(';').map((part) => part.trim())
-    const primary = tag?.match(/^(zh|en)(?:-[a-z0-9]{1,8})*$/)?.[1]
-    if (primary !== 'zh' && primary !== 'en') continue
+    const primary = tag?.match(/^(zh|en|ru)(?:-[a-z0-9]{1,8})*$/)?.[1]
+    if (primary !== 'zh' && primary !== 'en' && primary !== 'ru') continue
     const quality = weight === undefined ? 1 : Number(weight.match(/^q=([01](?:\.\d{0,3})?|\.\d{1,3})$/)?.[1])
     if (quality > bestQuality && quality <= 1) {
       browserLocale = primary
@@ -32,13 +40,13 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
   if (browserLocale) return browserLocale
 
   const region = country?.toUpperCase() ?? ''
+  if (region === 'RU') return 'ru'
   if (!/^[A-Z]{2}$/.test(region) || ['XX', 'ZZ', 'CN', 'HK', 'MO', 'TW'].includes(region)) return 'zh'
   return 'en'
 }
 
 export function languageSwitchPath(locale: PortalLocale, path: string, hash: string): string {
-  if (path === '/' || path === '/zh' || path === '/en' || path === '/zh/' || path === '/en/') {
-    return homePaths[locale] + hash
-  }
-  return archivePaths[locale]
+  const normalized = path.replace(/\/$/, '')
+  const isHome = !normalized || Object.values(homePaths).includes(normalized)
+  return isHome ? homePaths[locale] + hash : archivePaths[locale]
 }

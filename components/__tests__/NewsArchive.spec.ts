@@ -105,4 +105,18 @@ describe('NewsArchive 客户端 query / prop 变化', () => {
     expect(w.get('.news-card').text()).toContain('Industry News')
     expect(w.get('.news-pagination a[aria-label="Page 3"]').attributes('href')).toBe('/en/news?sort=hot&page=3')
   })
+
+  it('uses the Russian feed and localizes article and pagination links', async () => {
+    apiMock.getPublicList.mockResolvedValueOnce({
+      items: [{ ...item(72), language: 'ru', category_label: 'Новости компании', title: 'Тестовая статья' }],
+      page: 1,
+      pages: 2,
+      total: 10
+    })
+    const w = await mountArchive('/ru/news')
+    expect(apiMock.getPublicList).toHaveBeenCalledWith({ page: 1, page_size: 9, language: 'ru', sort: 'latest' })
+    expect(w.get('.news-card__link').attributes('href')).toBe('/ru/content/72')
+    expect(w.get('.news-card').text()).toContain('Новости компании')
+    expect(w.get('.news-pagination a[aria-label="Страница 2"]').attributes('href')).toBe('/ru/news?page=2')
+  })
 })

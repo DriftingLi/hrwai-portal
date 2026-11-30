@@ -1,6 +1,6 @@
 # 工程车之家官网（HRWAI Portal）
 
-独立 Nuxt 4 应用，提供中英文首页、矿山与工程设备展示、内容精选归档及文章详情。门户从 `../FL` 对应服务读取公开资讯，通过 `language` 参数选择中英文。
+独立 Nuxt 4 应用，提供中、英、俄文首页、设备图册、内容精选归档及文章详情。门户从 `../FL` 对应服务读取公开资讯，通过 `language` 参数选择语言。
 
 ## 技术栈
 
@@ -84,7 +84,7 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 | `/_nuxt/builds/*` | `public, max-age=0, must-revalidate` | Nuxt 的构建版本清单，**必须**实时（否则整站会指到旧 chunk） |
 | `/fonts/hero/*` `/images/*` | `public, max-age=86400, stale-while-revalidate=604800` | URL 固定、内容会被替换，用一天缓存 + 一周 SWR 兜住更新 |
 | `/` | `private, no-store` | 首次语言跳转依赖访客的 Cookie、浏览器语言和 IP 地区 |
-| 语言首页、归档和详情 | 交给 Nuxt SWR 路由规则 | 中英文路径独立缓存 |
+| 语言首页、归档和详情 | 交给 Nuxt SWR 路由规则 | 各语言路径独立缓存 |
 
 规则顺序敏感：`/_nuxt/builds/*` 必须排在 `/_nuxt/*` 之前（先匹配先生效）。`caches` 段同步声明
 边缘缓存时长，避免只改下发头、边缘仍按默认 TTL 回源。
@@ -103,11 +103,11 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 
 | 路由 | 策略 | 说明 |
 | --- | --- | --- |
-| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh` 或 `/en` |
-| `/zh`、`/en` | SSR + SWR 60s | Hero、设备图册、内容精选和页尾 |
-| `/content/[id]`、`/en/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章分类选定语言路径。阅读量在浏览器水合后计数 |
-| `/news`、`/news/[category]`、`/en/news` | SSR + SWR 60s | 内容精选归档、排序和分页 |
-| `/sitemap.xml` | 运行时缓存 60s | 收录两站及已发布的中英文文章 |
+| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru` |
+| `/zh`、`/en`、`/ru` | SSR + SWR 60s | Hero、设备图册、内容精选和页尾 |
+| `/content/[id]`、`/en/content/[id]`、`/ru/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章语言选定路径。阅读量在浏览器水合后计数 |
+| `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + SWR 60s | 内容精选归档、排序和分页 |
+| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、资讯归档及已发布文章 |
 | `/robots.txt` | 预渲染 | 搜索引擎规则及 sitemap 入口 |
 
 EdgeOne Pages 根目录中间件读取 `geo.countryCodeAlpha2`。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。

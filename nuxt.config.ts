@@ -75,12 +75,15 @@ export default defineNuxtConfig({
   routeRules: {
     '/zh': { swr: 60 },
     '/en': { swr: 60 },
+    '/ru': { swr: 60 },
     '/robots.txt': { prerender: true },
     '/news': { swr: 60 },
     '/news/**': { swr: 60 },
     '/en/news': { swr: 60 },
+    '/ru/news': { swr: 60 },
     '/content/**': { swr: 600 },
-    '/en/content/**': { swr: 600 }
+    '/en/content/**': { swr: 600 },
+    '/ru/content/**': { swr: 600 }
   },
 
   // ===== 类型检查 =====

@@ -8,9 +8,9 @@
         </p>
       </header>
 
-      <div class="equipment-filters" role="group" :aria-label="isEnglish ? 'Filter by equipment category' : '按设备类别筛选'">
+      <div class="equipment-filters" role="group" :aria-label="labels.filter">
         <button type="button" :aria-pressed="activeGroup === 'all'" @click="activeGroup = 'all'">
-          {{ isEnglish ? 'All equipment' : '全部设备' }}
+          {{ labels.all }}
         </button>
         <button
           v-for="(labels, group) in equipmentGroups"
@@ -36,7 +36,7 @@
           <div class="equipment-info">
             <h3>{{ item.name[locale] }}</h3>
             <p v-if="item.model" class="equipment-model">{{ item.model }}</p>
-            <p v-if="item.maker" class="equipment-maker">{{ item.maker[locale] }}</p>
+            <p v-if="item.maker" class="equipment-maker">{{ item.maker[locale === 'ru' ? 'en' : locale] }}</p>
           </div>
         </li>
       </ul>
@@ -48,14 +48,21 @@
 import { equipment, equipmentGroups, equipmentImage, type EquipmentGroup } from '~/config/equipment'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
-const { identity, isEnglish, locale } = usePortalLocale()
+const { identity, locale } = usePortalLocale()
+const catalogLabels = {
+  zh: { all: '全部设备', filter: '按设备类别筛选' },
+  en: { all: 'All equipment', filter: 'Filter by equipment category' },
+  ru: { all: 'Вся техника', filter: 'Фильтр по категориям техники' }
+}
+const labels = computed(() => catalogLabels[locale.value])
 const activeGroup = ref<EquipmentGroup | 'all'>('all')
 const visibleEquipment = computed(() => equipment.filter(
   (item) => activeGroup.value === 'all' || item.group === activeGroup.value
 ))
 const equipmentCount = computed(() => {
   const count = visibleEquipment.value.length
-  if (isEnglish.value) return count + (count === 1 ? ' model' : ' models')
+  if (locale.value === 'ru') return 'Моделей: ' + count
+  if (locale.value === 'en') return count + (count === 1 ? ' model' : ' models')
   return '共 ' + count + ' 款设备'
 })
 </script>

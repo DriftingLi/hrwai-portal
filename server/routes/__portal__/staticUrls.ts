@@ -9,7 +9,9 @@ export interface SitemapUrl {
 export const STATIC_URLS: SitemapUrl[] = [
   { loc: homePaths.zh },
   { loc: homePaths.en },
+  { loc: homePaths.ru },
   { loc: archivePaths.zh },
   { loc: archivePaths.en },
+  { loc: archivePaths.ru },
   ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key }))
 ]

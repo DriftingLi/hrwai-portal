@@ -1,13 +1,13 @@
 <template>
   <div class="news-archive">
-    <NewsTabs v-if="!isEnglish" :active-key="category || 'all'" />
+    <NewsTabs v-if="locale === 'zh'" :active-key="category || 'all'" />
 
-    <nav class="sort-tabs" :aria-label="isEnglish ? 'Sort news' : '资讯排序'">
+    <nav class="sort-tabs" :aria-label="copy.sort">
       <NuxtLink :to="archiveUrl(1, 'latest')" :aria-current-value="sort === 'latest' ? 'true' : 'false'">
-        {{ isEnglish ? 'Latest' : '最新资讯' }}
+        {{ copy.latest }}
       </NuxtLink>
       <NuxtLink :to="archiveUrl(1, 'hot')" :aria-current-value="sort === 'hot' ? 'true' : 'false'">
-        {{ isEnglish ? 'Most read' : '热点资讯' }}
+        {{ copy.popular }}
       </NuxtLink>
     </nav>
 
@@ -15,39 +15,39 @@
       <NewsCard v-for="item in list.items" :key="item.content_id" :item="item" />
     </div>
     <p v-else class="portal-empty">
-      {{ loadError
-        ? (isEnglish ? 'News is temporarily unavailable.' : '资讯暂时无法加载。')
-        : (isEnglish ? 'No news has been published yet.' : '暂无已发布资讯。') }}
+      {{ loadError ? copy.unavailable : copy.empty }}
     </p>
 
-    <nav v-if="list.pages > 1" class="news-pagination" :aria-label="isEnglish ? 'Pagination' : '分页'">
-      <NuxtLink v-if="page > 1" :to="archiveUrl(page - 1, sort)" aria-current-value="false">{{ isEnglish ? 'Previous' : '上一页' }}</NuxtLink>
+    <nav v-if="list.pages > 1" class="news-pagination" :aria-label="copy.pagination">
+      <NuxtLink v-if="page > 1" :to="archiveUrl(page - 1, sort)" aria-current-value="false">{{ copy.previousPage }}</NuxtLink>
       <template v-for="(p, index) in paginationItems" :key="index">
         <span v-if="p === '…'" aria-hidden="true">…</span>
         <NuxtLink
           v-else
           :to="archiveUrl(p, sort)"
           :aria-current-value="p === page ? 'page' : 'false'"
-          :aria-label="isEnglish ? 'Page ' + p : '第 ' + p + ' 页'"
+          :aria-label="copy.page(p)"
         >{{ p }}</NuxtLink>
       </template>
-      <NuxtLink v-if="page < list.pages" :to="archiveUrl(page + 1, sort)" aria-current-value="false">{{ isEnglish ? 'Next' : '下一页' }}</NuxtLink>
+      <NuxtLink v-if="page < list.pages" :to="archiveUrl(page + 1, sort)" aria-current-value="false">{{ copy.nextPage }}</NuxtLink>
     </nav>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useFeaturedApi } from '~/composables/useFeaturedApi'
+import { useNewsCopy } from '~/composables/useNewsCopy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 type Sort = 'latest' | 'hot'
 const props = defineProps<{ category?: string }>()
 
 const route = useRoute()
-const { archivePath, isEnglish, locale } = usePortalLocale()
+const { archivePath, locale } = usePortalLocale()
+const copy = useNewsCopy()
 const { getPublicList } = useFeaturedApi()
 
-const category = computed(() => isEnglish.value ? undefined : props.category)
+const category = computed(() => locale.value === 'zh' ? props.category : undefined)
 const page = computed(() => {
   const value = Number(route.query.page)
   return Number.isSafeInteger(value) && value > 0 ? value : 1
@@ -77,7 +77,7 @@ const paginationItems = computed<(number | '…')[]>(() => {
 
 function archiveUrl(pageNumber: number, sortOrder: Sort) {
   return {
-    path: props.category && !isEnglish.value ? archivePath.value + '/' + props.category : archivePath.value,
+    path: category.value ? archivePath.value + '/' + category.value : archivePath.value,
     query: {
       ...(sortOrder === 'hot' ? { sort: 'hot' } : {}),
       ...(pageNumber > 1 ? { page: String(pageNumber) } : {})

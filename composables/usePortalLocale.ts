@@ -1,4 +1,4 @@
-import { archivePaths, homePaths, localeForPath } from '~/utils/portalLocale'
+import { archivePaths, homePaths, localeForPath, localeMetadata } from '~/utils/portalLocale'
 
 const identity = {
   zh: {
@@ -18,6 +18,15 @@ const identity = {
     products: 'Equipment',
     featured: 'Featured News',
     contact: 'Contact'
+  },
+  ru: {
+    name: 'Центр спецтехники',
+    brand: 'HRWAI / Центр спецтехники',
+    company: 'HRWAI (Гуанчжоу), компания по технологиям искусственного интеллекта',
+    description: 'Каталог горной и строительной техники с фотографиями, моделями и производителями.',
+    products: 'Каталог техники',
+    featured: 'Избранные новости',
+    contact: 'Контакты'
   }
 } as const
 
@@ -26,9 +35,9 @@ export function usePortalLocale() {
   const locale = computed(() => localeForPath(route.path))
   return {
     locale,
-    isEnglish: computed(() => locale.value === 'en'),
     identity: computed(() => identity[locale.value]),
     homePath: computed(() => homePaths[locale.value]),
-    archivePath: computed(() => archivePaths[locale.value])
+    archivePath: computed(() => archivePaths[locale.value]),
+    metadata: computed(() => localeMetadata[locale.value])
   }
 }

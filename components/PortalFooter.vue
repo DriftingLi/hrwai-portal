@@ -9,17 +9,17 @@
 
         <div>
           <h2>{{ identity.contact }}</h2>
-          <p>{{ isEnglish ? 'Guangzhou, China' : '中国 · 广州' }}</p>
-          <p>{{ isEnglish ? 'Service hours 09:00–18:00 (China time)' : '服务热线 09:00–18:00' }}</p>
+          <p>{{ labels.location }}</p>
+          <p>{{ labels.hours }}</p>
           <div class="footer-phones">
-            <a href="tel:+8618024010891">{{ isEnglish ? '+86 180 2401 0891' : '18024010891' }}</a>
-            <a href="tel:+8613352891859">{{ isEnglish ? '+86 133 5289 1859' : '13352891859' }}</a>
+            <a href="tel:+8618024010891">{{ locale === 'zh' ? '18024010891' : '+86 180 2401 0891' }}</a>
+            <a href="tel:+8613352891859">{{ locale === 'zh' ? '13352891859' : '+86 133 5289 1859' }}</a>
           </div>
           <a href="mailto:HRWAI001@aidataexp.com">HRWAI001@aidataexp.com</a>
         </div>
 
         <div>
-          <h2>{{ isEnglish ? 'Explore' : '快速链接' }}</h2>
+          <h2>{{ labels.links }}</h2>
           <NuxtLink :to="{ path: homePath, hash: '#products' }">{{ identity.products }}</NuxtLink>
           <NuxtLink :to="archivePath">{{ identity.featured }}</NuxtLink>
           <a :href="externalMallUrl" target="_blank" rel="noopener noreferrer">
@@ -28,15 +28,15 @@
         </div>
 
         <div>
-          <h2>{{ isEnglish ? 'Find us on WeChat' : '扫码关注' }}</h2>
+          <h2>{{ labels.wechat }}</h2>
           <div class="footer-qr">
             <figure>
-              <img src="/images/公众号.png" :alt="isEnglish ? 'WeChat official account QR code' : '公众号二维码'" width="72" height="72" loading="lazy" />
-              <figcaption>{{ isEnglish ? 'Official account' : '公众号' }}</figcaption>
+              <img src="/images/公众号.png" :alt="labels.accountQr" width="72" height="72" loading="lazy" />
+              <figcaption>{{ labels.account }}</figcaption>
             </figure>
             <figure>
-              <img src="/images/小程序.png" :alt="isEnglish ? 'WeChat mini program QR code' : '小程序二维码'" width="72" height="72" loading="lazy" />
-              <figcaption>{{ isEnglish ? 'Mini program' : '小程序' }}</figcaption>
+              <img src="/images/小程序.png" :alt="labels.miniQr" width="72" height="72" loading="lazy" />
+              <figcaption>{{ labels.mini }}</figcaption>
             </figure>
           </div>
         </div>
@@ -54,7 +54,23 @@
 import { externalMallUrl } from '~/config/links'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
-const { isEnglish, identity, homePath, archivePath } = usePortalLocale()
+const { locale, identity, homePath, archivePath } = usePortalLocale()
+const footerLabels = {
+  zh: {
+    location: '中国 · 广州', hours: '服务热线 09:00–18:00', links: '快速链接', wechat: '扫码关注',
+    account: '公众号', accountQr: '公众号二维码', mini: '小程序', miniQr: '小程序二维码'
+  },
+  en: {
+    location: 'Guangzhou, China', hours: 'Service hours 09:00–18:00 (China time)', links: 'Explore', wechat: 'Find us on WeChat',
+    account: 'Official account', accountQr: 'WeChat official account QR code', mini: 'Mini program', miniQr: 'WeChat mini program QR code'
+  },
+  ru: {
+    location: 'Гуанчжоу, Китай', hours: 'Часы работы: 09:00–18:00 (UTC+8)', links: 'Полезные ссылки', wechat: 'Мы в WeChat',
+    account: 'Официальный аккаунт', accountQr: 'QR-код официального аккаунта WeChat',
+    mini: 'Мини-приложение', miniQr: 'QR-код мини-приложения WeChat'
+  }
+}
+const labels = computed(() => footerLabels[locale.value])
 const { public: { icp } } = useRuntimeConfig()
 </script>
 

@@ -1,11 +1,11 @@
 import { featuredApi, featuredArticlePath } from '~/api/featured'
-import type { PortalLocale } from '~/utils/portalLocale'
+import { portalLocales, type PortalLocale } from '~/utils/portalLocale'
 import type { SitemapUrl } from './staticUrls'
 import { STATIC_URLS } from './staticUrls'
 
 export default defineEventHandler(async (event) => {
   const base = useRuntimeConfig(event).apiInternalBase
-  const sections = await Promise.all([getArticleUrls(base, 'zh'), getArticleUrls(base, 'en')])
+  const sections = await Promise.all(portalLocales.map((language) => getArticleUrls(base, language)))
   return [...STATIC_URLS, ...sections.flat()]
 })
 

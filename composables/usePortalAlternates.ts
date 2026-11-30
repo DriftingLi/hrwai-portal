@@ -1,15 +1,17 @@
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useSiteLinks } from '~/composables/useSiteLinks'
-import type { PortalLocale } from '~/utils/portalLocale'
+import { localeMetadata, portalLocales, type PortalLocale } from '~/utils/portalLocale'
 
-export function usePortalAlternates(paths: Record<PortalLocale, string>, defaultPath: string) {
+export function usePortalAlternates(paths: Partial<Record<PortalLocale, string>>, defaultPath: string) {
   const { locale } = usePortalLocale()
   const { site } = useSiteLinks()
   useHead(() => ({
     link: [
-      { rel: 'canonical', href: site(paths[locale.value]) },
-      { rel: 'alternate', hreflang: 'zh-CN', href: site(paths.zh) },
-      { rel: 'alternate', hreflang: 'en', href: site(paths.en) },
+      { rel: 'canonical', href: site(paths[locale.value] ?? defaultPath) },
+      ...portalLocales.flatMap((key) => {
+        const path = paths[key]
+        return path ? [{ rel: 'alternate', hreflang: localeMetadata[key].language, href: site(path) } as const] : []
+      }),
       { rel: 'alternate', hreflang: 'x-default', href: site(defaultPath) }
     ]
   }))

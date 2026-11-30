@@ -10,7 +10,7 @@
         <line x1="3" y1="12" x2="3.01" y2="12" />
         <line x1="3" y1="18" x2="3.01" y2="18" />
       </svg>
-      {{ isEnglish ? 'Contents' : '目录' }}
+      {{ copy.contents }}
     </summary>
     <ul class="toc-list toc-list--mobile">
       <li v-for="item in items" :key="item.id" :class="`depth-${item.depth}`">
@@ -20,8 +20,8 @@
   </details>
 
   <!-- 桌面端：目录列表（sticky 由父级布局控制），当前小节高亮 -->
-  <nav v-if="variant === 'desktop' && items.length" class="toc-desktop" :aria-label="isEnglish ? 'Article contents' : '文章目录'">
-    <p class="toc-heading">{{ isEnglish ? 'Contents' : '目录' }}</p>
+  <nav v-if="variant === 'desktop' && items.length" class="toc-desktop" :aria-label="copy.articleContents">
+    <p class="toc-heading">{{ copy.contents }}</p>
     <ul class="toc-list">
       <li v-for="item in items" :key="item.id" :class="`depth-${item.depth}`">
         <a
@@ -38,9 +38,9 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import type { TocItem } from '~/utils/markdown'
-import { usePortalLocale } from '~/composables/usePortalLocale'
+import { useNewsCopy } from '~/composables/useNewsCopy'
 
-const { isEnglish } = usePortalLocale()
+const copy = useNewsCopy()
 
 /**
  * 文章目录：variant="mobile" 折叠面板 / variant="desktop" 列表（当前小节高亮）。
