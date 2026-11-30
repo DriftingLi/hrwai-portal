@@ -31,15 +31,12 @@ describe('criticalCss', () => {
     }
   })
 
-  it('只覆盖首屏必需的两个变量（hero 底色 / 页面底色）', () => {
-    expect([...inline.keys()].sort()).toEqual(['--color-bg-page', '--surface-hero'])
+  it('只内联共享页面底色', () => {
+    expect([...inline.keys()]).toEqual(['--color-bg-page'])
   })
 
-  it('html/body 用页面底色（浅），hero 用深色表面并撑满一屏', () => {
-    // 底色不能刷成 hero 的深色：/news 等页面首帧会先黑一下
+  it('html/body 使用同一个底色', () => {
     expect(criticalCss).toMatch(/html,body\{[^}]*background:var\(--color-bg-page\)/)
-    expect(criticalCss).toMatch(/\.hero\{[^}]*background:var\(--surface-hero\)/)
-    expect(criticalCss).toMatch(/\.hero\{[^}]*min-height:100vh/)
   })
 
   it('选择器不压过组件样式：不能出现 ID 选择器', () => {

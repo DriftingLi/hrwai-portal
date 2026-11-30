@@ -7,17 +7,17 @@
         class="lightbox-mask"
         role="dialog"
         aria-modal="true"
-        aria-label="图片查看"
+        :aria-label="isEnglish ? 'Image viewer' : '图片查看'"
         @click.self="close"
       >
-        <button v-if="images.length > 1" class="lb-nav lb-prev" aria-label="上一张" @click.stop="step(-1)">
+        <button v-if="images.length > 1" class="lb-nav lb-prev" :aria-label="isEnglish ? 'Previous image' : '上一张'" @click.stop="step(-1)">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
-        <img :src="images[index]" alt="图片放大查看" class="lb-img" />
-        <button v-if="images.length > 1" class="lb-nav lb-next" aria-label="下一张" @click.stop="step(1)">
+        <img :src="images[index]" :alt="isEnglish ? 'Enlarged article image' : '图片放大查看'" class="lb-img" />
+        <button v-if="images.length > 1" class="lb-nav lb-next" :aria-label="isEnglish ? 'Next image' : '下一张'" @click.stop="step(1)">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
         </button>
-        <button ref="closeBtnRef" class="lb-close" aria-label="关闭" @click.stop="close">
+        <button ref="closeBtnRef" class="lb-close" :aria-label="isEnglish ? 'Close' : '关闭'" @click.stop="close">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
         <span v-if="images.length > 1" class="lb-counter">{{ index + 1 }} / {{ images.length }}</span>
@@ -28,6 +28,9 @@
 
 <script setup lang="ts">
 import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { usePortalLocale } from '~/composables/usePortalLocale'
+
+const { isEnglish } = usePortalLocale()
 
 /**
  * 正文图片灯箱：收集 .markdown-body img，点击放大；ESC / 遮罩 / 关闭按钮退出，

@@ -1,16 +1,11 @@
 <template>
-  <nav class="news-tabs">
-    <NuxtLink
-      to="/news"
-      class="news-tab"
-      :class="{ active: activeKey === 'all' }"
-    >全部</NuxtLink>
+  <nav class="news-tabs" aria-label="资讯分类">
+    <NuxtLink to="/news" :aria-current="activeKey === 'all' ? 'page' : undefined">全部</NuxtLink>
     <NuxtLink
       v-for="key in featuredCategoryKeys"
       :key="key"
-      :to="`/news/${key}`"
-      class="news-tab"
-      :class="{ active: activeKey === key }"
+      :to="'/news/' + key"
+      :aria-current="activeKey === key ? 'page' : undefined"
     >{{ categoryLabel(key) }}</NuxtLink>
   </nav>
 </template>
@@ -25,29 +20,22 @@ defineProps<{ activeKey: string }>()
 .news-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-10);
+  gap: 6px 19px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
 }
-.news-tab {
+
+.news-tabs a {
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
-  padding: 8px 20px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-card);
-  font-size: var(--text-base);
-  font-weight: var(--font-medium);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  transition: all var(--duration-fast);
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
 }
-.news-tab:hover {
-  border-color: var(--color-primary-300);
-  color: var(--color-primary-600);
-}
-.news-tab.active {
-  background: var(--gradient-brand);
-  border-color: transparent;
-  color: #fff;
+
+.news-tabs a[aria-current] {
+  color: var(--color-primary-700);
+  font-weight: 700;
+  border-bottom-color: currentColor;
 }
 </style>

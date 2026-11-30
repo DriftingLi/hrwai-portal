@@ -1,15 +1,15 @@
 :root {
-  /* 主色 - Sky 蓝绿 */
-  --color-primary-50: #F0F9FF;
-  --color-primary-100: #E0F2FE;
-  --color-primary-200: #BAE6FD;
-  --color-primary-300: #7DD3FC;
-  --color-primary-400: #38BDF8;
-  --color-primary-500: #0EA5E9;
-  --color-primary-600: #0284C7;
-  --color-primary-700: #0369A1;
-  --color-primary-800: #075985;
-  --color-primary-900: #0C4A6E;
+  /* 强调色 - 暖棕 */
+  --color-primary-50: #faf1e8;
+  --color-primary-100: #f4e4d5;
+  --color-primary-200: #e8c6a8;
+  --color-primary-300: #d9a37e;
+  --color-primary-400: #c58357;
+  --color-primary-500: #b76a3e;
+  --color-primary-600: #a55226;
+  --color-primary-700: #88401b;
+  --color-primary-800: #713616;
+  --color-primary-900: #51250f;
 
   /* 强调色 - Teal 青 */
   --color-accent-50: #F0FDFA;
@@ -30,42 +30,42 @@
   --color-info: #6B7280;
   --color-info-light: #F3F4F6;
 
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-tertiary: #64748B;
-  --color-text-muted: #94A3B8;
-  --color-text-disabled: #CBD5E1;
+  --color-text-primary: #242523;
+  --color-text-secondary: #575650;
+  --color-text-tertiary: #645f57;
+  --color-text-muted: #6b665e;
+  --color-text-disabled: #c5c0b8;
   --color-text-inverse: #FFFFFF;
-  --color-text-on-dark: #F1F5F9;
+  --color-text-on-dark: #ece8df;
 
-  --color-bg-page: #F8FAFC;
+  --color-bg-page: #faf8f4;
   --color-bg-card: #FFFFFF;
   --color-bg-elevated: #FFFFFF;
-  --color-bg-sidebar: #0F172A;
-  --color-bg-sidebar-hover: #1E293B;
+  --color-bg-sidebar: #242523;
+  --color-bg-sidebar-hover: #31322e;
   --color-bg-sidebar-active: rgba(14, 165, 233, 0.15);
 
-  --color-border: #E2E8F0;
-  --color-border-light: #F1F5F9;
-  --color-border-dark: #CBD5E1;
-  --color-border-darker: #334155;
+  --color-border: #ddd8cf;
+  --color-border-light: #ece8df;
+  --color-border-dark: #c5c0b8;
+  --color-border-darker: #484741;
 
   /* 官网专用表面 */
-  --surface-dark: #0F172A;
-  --surface-dark-alt: #1E293B;
-  --surface-card-alt: #F8FAFC;
+  --surface-dark: #242523;
+  --surface-dark-alt: #31322e;
+  --surface-card-alt: #faf8f4;
 
   /* 渐变 */
-  --gradient-brand: linear-gradient(135deg, #0EA5E9 0%, #14B8A6 100%);
-  --gradient-hero: linear-gradient(135deg, #0F172A 0%, #075985 50%, #0284C7 100%);
+  --gradient-brand: linear-gradient(135deg, #a55226 0%, #713616 100%);
+  --gradient-hero: linear-gradient(135deg, #242523 0%, #713616 50%, #a55226 100%);
   --gradient-accent: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%);
   --gradient-card: linear-gradient(180deg, rgba(14, 165, 233, 0.04) 0%, rgba(255, 255, 255, 0) 100%);
-  --gradient-sidebar: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+  --gradient-sidebar: linear-gradient(180deg, #242523 0%, #31322e 100%);
 
   /* 官网专用渐变 */
   --gradient-hero-overlay: linear-gradient(135deg, rgba(14, 165, 233, 0.85) 0%, rgba(20, 184, 166, 0.75) 100%);
-  --gradient-dark-section: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
-  --gradient-cta-banner: linear-gradient(180deg, #0EA5E9 0%, #14B8A6 60%, #0D9488 100%);
+  --gradient-dark-section: linear-gradient(180deg, #242523 0%, #31322e 100%);
+  --gradient-cta-banner: linear-gradient(180deg, #b76a3e 0%, #14B8A6 60%, #0D9488 100%);
 
   /* 自托管字体：Space Grotesk（西文展示）+ MiSans（简中，切片子集）+ JetBrains Mono（点缀） */
   --font-display: 'Space Grotesk', 'MiSans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -151,8 +151,8 @@
 
   --navbar-bg: rgba(255, 255, 255, 0.92);
   --navbar-border: rgba(226, 232, 240, 0.8);
-  --footer-bg: #F1F5F9;
-  --ticker-border: #E2E8F0;
+  --footer-bg: #ece8df;
+  --ticker-border: #ddd8cf;
 
   /* ===== 升级：玻璃拟态 ===== */
   --glass-bg: rgba(255, 255, 255, 0.72);

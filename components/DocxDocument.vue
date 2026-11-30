@@ -1,8 +1,8 @@
 <template>
   <div class="docx-document">
     <div v-if="failed" class="docx-error" role="alert">
-      <strong>文档加载失败</strong>
-      <span>文件可能已被移除，或网络异常。请刷新重试。</span>
+      <strong>{{ isEnglish ? 'Unable to load the document' : '文档加载失败' }}</strong>
+      <span>{{ isEnglish ? 'Refresh the page to try again.' : '文件可能已被移除，或网络异常。请刷新重试。' }}</span>
     </div>
     <div v-else-if="loading" class="docx-skeleton" aria-hidden="true">
       <span v-for="n in 2" :key="n" class="docx-skeleton__block" />
@@ -15,6 +15,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { usePortalLocale } from '~/composables/usePortalLocale'
+
+const { isEnglish } = usePortalLocale()
 
 /**
  * docx 正文渲染（2026-11）：内容精选 `content_type = docx` 的门户读者面。
