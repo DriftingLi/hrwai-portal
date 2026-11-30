@@ -19,7 +19,9 @@ describe('featuredApi', () => {
     mockedFetch.mockResolvedValue(wrapped({ items: [], page: 1, pages: 1, total: 0 }))
     const res = await featuredApi.getPublicList({ page: 2, page_size: 10, category: 'company' })
     expect(mockedFetch).toHaveBeenCalledWith('/api/featured-contents', {
-      query: { page: 2, page_size: 10, category: 'company' }
+      query: { page: 2, page_size: 10, category: 'company' },
+      retry: 0,
+      timeout: 4000
     })
     expect(res.total).toBe(0)
   })
@@ -52,13 +54,17 @@ describe('featuredApi', () => {
 })
 
 describe('categoryLabel', () => {
-  it('六类映射正确（含考情 / 公告）', () => {
+  it('展示四个中文分类和英文资讯标签', () => {
     expect(categoryLabel('company')).toBe('公司动态')
     expect(categoryLabel('industry')).toBe('行业新闻')
     expect(categoryLabel('product')).toBe('产品资讯')
     expect(categoryLabel('news')).toBe('政策法规')
-    expect(categoryLabel('exam')).toBe('考情')
-    expect(categoryLabel('notice')).toBe('公告')
+    expect(categoryLabel('english')).toBe('News')
+  })
+
+  it('考情和公告没有官网分类标签', () => {
+    expect(categoryLabel('exam')).toBe('')
+    expect(categoryLabel('notice')).toBe('')
   })
 
   it('未知分类回退「政策法规」', () => {

@@ -1,92 +1,50 @@
 <template>
   <footer id="footer" class="portal-footer">
-    <div class="footer-container">
+    <div class="portal-shell">
       <div class="footer-grid">
-        <!-- Column 1: Brand -->
-        <div class="footer-brand">
-          <div class="brand-logo">
-            <img src="/images/HRWAIlogo.jpg" alt="和润天下" class="brand-logo-img" />
-            <span class="brand-name text-gradient">和润天下</span>
+        <div>
+          <NuxtLink :to="homePath" class="footer-brand">{{ identity.brand }}</NuxtLink>
+          <p class="footer-description">{{ identity.description }}</p>
+        </div>
+
+        <div>
+          <h2>{{ identity.contact }}</h2>
+          <p>{{ isEnglish ? 'Guangzhou, China' : '中国 · 广州' }}</p>
+          <p>{{ isEnglish ? 'Service hours 09:00–18:00 (China time)' : '服务热线 09:00–18:00' }}</p>
+          <div class="footer-phones">
+            <a href="tel:+8618024010891">{{ isEnglish ? '+86 180 2401 0891' : '18024010891' }}</a>
+            <a href="tel:+8613352891859">{{ isEnglish ? '+86 133 5289 1859' : '13352891859' }}</a>
           </div>
-          <p class="brand-desc">
-            和润天下（广州）人工智能科技有限公司，致力于用AI赋能叉车行业，推动残值评估与智能运维的数字化转型。
-          </p>
+          <a href="mailto:HRWAI001@aidataexp.com">HRWAI001@aidataexp.com</a>
         </div>
 
-        <!-- Column 2: Contact -->
-        <div class="footer-col">
-          <h4 class="footer-title">联系我们</h4>
-          <ul class="footer-list">
-            <li class="contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-              <span>
-                服务热线（9:00-18:00）<br />
-                <a href="tel:18024010891" class="contact-phone">18024010891</a> /
-                <a href="tel:13352891859" class="contact-phone">13352891859</a>
-              </span>
-            </li>
-            <li class="contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-              <a href="mailto:HRWAI001@aidataexp.com" class="contact-link">HRWAI001@aidataexp.com</a>
-            </li>
-            <li class="contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="21" r="1"/>
-                <circle cx="20" cy="21" r="1"/>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-              </svg>
-              <a :href="externalMallUrl" target="_blank" rel="noopener noreferrer" class="contact-link">二手叉车交易平台 →</a>
-            </li>
-            <li class="contact-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
-              <span>中国 · 广州</span>
-            </li>
-          </ul>
+        <div>
+          <h2>{{ isEnglish ? 'Explore' : '快速链接' }}</h2>
+          <NuxtLink :to="{ path: homePath, hash: '#products' }">{{ identity.products }}</NuxtLink>
+          <NuxtLink :to="archivePath">{{ identity.featured }}</NuxtLink>
+          <a :href="externalMallUrl" target="_blank" rel="noopener noreferrer">
+            {{ identity.name }} <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
-        <!-- Column 3: QR Code -->
-        <div class="footer-col">
-          <h4 class="footer-title">扫码关注</h4>
-          <div class="qr-group">
-            <div class="qr-item">
-              <div class="qr-box">
-                <img src="/images/公众号.png" alt="公众号二维码" class="qr-img" />
-              </div>
-              <p class="qr-label">公众号</p>
-            </div>
-            <div class="qr-item">
-              <div class="qr-box">
-                <img src="/images/小程序.png" alt="小程序二维码" class="qr-img" />
-              </div>
-              <p class="qr-label">小程序</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Column 4: Quick Links -->
-        <div class="footer-col">
-          <h4 class="footer-title">快速链接</h4>
-          <div class="quick-links">
-            <NuxtLink to="/" class="quick-link">首页</NuxtLink>
-            <NuxtLink to="/#about" class="quick-link">公司介绍</NuxtLink>
-            <NuxtLink to="/#cooperation" class="quick-link">合作模式</NuxtLink>
-            <NuxtLink to="/#service" class="quick-link">服务保障</NuxtLink>
-            <NuxtLink to="/news" class="quick-link">内容精选</NuxtLink>
-            <NuxtLink to="/#footer" class="quick-link">加入我们</NuxtLink>
+        <div>
+          <h2>{{ isEnglish ? 'Find us on WeChat' : '扫码关注' }}</h2>
+          <div class="footer-qr">
+            <figure>
+              <img src="/images/公众号.png" :alt="isEnglish ? 'WeChat official account QR code' : '公众号二维码'" width="72" height="72" loading="lazy" />
+              <figcaption>{{ isEnglish ? 'Official account' : '公众号' }}</figcaption>
+            </figure>
+            <figure>
+              <img src="/images/小程序.png" :alt="isEnglish ? 'WeChat mini program QR code' : '小程序二维码'" width="72" height="72" loading="lazy" />
+              <figcaption>{{ isEnglish ? 'Mini program' : '小程序' }}</figcaption>
+            </figure>
           </div>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <p>© 2026 和润天下（广州）人工智能科技有限公司 版权所有<template v-if="icp"> | <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener noreferrer" class="beian-link">{{ icp }}</a></template></p>
+      <div class="footer-legal">
+        <span>© 2026 {{ identity.company }}</span>
+        <a v-if="icp" href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener noreferrer" lang="zh-CN">{{ icp }}</a>
       </div>
     </div>
   </footer>
@@ -94,183 +52,98 @@
 
 <script setup lang="ts">
 import { externalMallUrl } from '~/config/links'
+import { usePortalLocale } from '~/composables/usePortalLocale'
 
-// ICP 备案号随域名变化，由 PORTAL_ICP 提供（见 nuxt.config.ts）；留空则不输出备案信息
+const { isEnglish, identity, homePath, archivePath } = usePortalLocale()
 const { public: { icp } } = useRuntimeConfig()
 </script>
 
 <style scoped>
 .portal-footer {
   background: var(--surface-dark);
-  padding: var(--space-16) var(--space-6) 0;
-  color: var(--color-text-on-dark);
+  color: #d6d3cd;
+  font-size: 14px;
+  line-height: 1.6;
 }
-.footer-container {
-  max-width: var(--container-page);
-  margin: 0 auto;
-}
+
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-12);
-  padding-bottom: var(--space-12);
-  border-bottom: 1px solid var(--color-border-darker);
+  grid-template-columns: 1.25fr 1.15fr 1fr 1fr;
+  gap: 32px;
+  padding: 48px 0 32px;
+}
+
+.footer-grid > div {
+  min-width: 0;
 }
 
 .footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-.brand-logo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.brand-logo-img {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-}
-.brand-name {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--font-bold);
-  color: var(--color-text-on-dark);
-}
-.brand-desc {
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-  max-width: 320px;
-  margin: 0;
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
 }
 
-.footer-title {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: var(--font-semibold);
-  color: var(--color-text-on-dark);
-  margin: 0 0 var(--space-6);
-}
-.footer-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.contact-item {
-  display: flex;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  align-items: flex-start;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  line-height: var(--leading-normal);
-}
-.contact-item:last-child {
-  margin-bottom: 0;
-}
-.contact-item svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-text-muted);
-}
-.contact-phone,
-.contact-link {
-  color: var(--color-text-muted);
-  text-decoration: none;
-  transition: color var(--duration-fast);
-}
-.contact-phone:hover,
-.contact-link:hover {
-  color: var(--color-text-on-dark);
+.footer-description {
+  margin-top: 12px;
+  max-width: 29ch;
 }
 
-.qr-group {
-  display: flex;
-  gap: var(--space-4);
+.footer-grid h2 {
+  color: white;
+  font-size: 15px;
+  margin-bottom: 10px;
 }
-.qr-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
+
+.footer-grid a:not(.footer-brand) {
+  display: block;
+  width: fit-content;
+  overflow-wrap: anywhere;
 }
-.qr-box {
-  width: 110px;
-  height: 110px;
-  border-radius: var(--radius-lg);
-  background: #fff;
-  border: 1px solid var(--color-border-darker);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+
+.footer-grid a:hover,
+.footer-legal a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.qr-img {
-  width: 100%;
-  height: 100%;
+
+.footer-phones {
+  margin: 3px 0;
+}
+
+.footer-qr,
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.footer-qr img {
   object-fit: contain;
-}
-.qr-label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  margin: 0;
+  background: white;
+  display: block;
 }
 
-.quick-links {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-3);
-}
-.quick-link {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  line-height: var(--leading-relaxed);
-  transition: color var(--duration-fast);
-}
-.quick-link:hover {
-  color: var(--color-text-on-dark);
+.footer-qr figcaption {
+  margin-top: 5px;
+  font-size: 12px;
 }
 
-.footer-bottom {
-  padding: var(--space-6) 0;
-  text-align: center;
-}
-.footer-bottom p {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  margin: 0;
+.footer-legal {
+  border-top: 1px solid #4b4942;
+  padding: 17px 0 20px;
+  font-size: 12px;
 }
 
-.beian-link {
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--duration-fast);
-}
-
-.beian-link:hover {
-  color: var(--color-primary-400);
-}
-
-@media (max-width: 768px) {
+@media (max-width: 880px) {
   .footer-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-6);
-  }
-  .footer-brand {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 20px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   .footer-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .quick-links {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 </style>

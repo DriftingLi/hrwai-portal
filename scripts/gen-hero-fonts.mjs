@@ -1,29 +1,25 @@
 // 生成 hero 首屏关键字体切片（子集化）：
 //   1. 解析 misans / @fontsource 包的 unicode-range，找出覆盖 hero 文案的 woff2 切片
 //   2. 逐切片子集化（subset-font），只保留 hero 实际用到的字符（每片 ~1-2KB）
-//   3. 复制到 public/fonts/hero/（稳定 URL，不随构建 hash 变化）
+//   3. 将字形子集按内容哈希命名后写入 public/fonts/hero/
 //   4. 生成 assets/css/hero-fonts.css —— @font-face 按精确码点覆盖（声明在包字体
 //      之后：同码点后声明者生效；其余码点仍由包字体按需加载，不会出现缺字形）
-//   5. 生成 config/heroFonts.ts —— preload href 列表（SiteHero useHead 引用）
 //
 // hero 文案变更后需重跑：npm run gen:hero-fonts
 import { readFileSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs'
-import { join, dirname, basename } from 'node:path'
+import { createHash } from 'node:crypto'
+import { join, dirname, basename, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import subsetFont from 'subset-font'
 import { applyWeightOverride } from './font-weights.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-// ==== 与 components/home/SiteHero.vue 模板文案保持同步（含 CTA 按钮与滚动提示） ====
-// 按渲染字重分组：400→MiSans Regular(330) / 500→MiSans Demibold(450) / 700 标题 CJK→MiSans Heavy(630)
+// 与 components/home/SiteHero.vue 的首屏文案保持同步。
 const HERO_TEXT = {
-  regular:
-    '和润天下（广州）人工智能科技有限公司 —— 深耕工程车辆垂直领域，以 AI 驱动叉车全生命周期智能化升级。向下探索',
-  demibold: 'AI × 叉车全生命周期了解我们核心服务',
-  heavy: '和润天下',
-  // --font-display 栈中西文优先命中 Space Grotesk（hero 标题 + 导航 logo）
-  grotesk: 'HRWAI '
+  regular: '按工序浏览设备，覆盖钻孔、采装、运输与选矿。电传动矿用自卸车Browse equipment by application, from drilling and haulage to mineral processing. Electric drive mining truck',
+  heavy: '矿山与工程设备浏览设备Browse equipment',
+  grotesk: 'Mining & Construction Equipment'
 }
 
 /** 解析 @font-face 列表（weight / src url / unicode-range） */
@@ -87,7 +83,6 @@ mkdirSync(OUT_DIR, { recursive: true })
 
 const jobs = [
   { family: 'MiSans', css: 'node_modules/misans/lib/Normal/MiSans-Regular.min.css', text: HERO_TEXT.regular },
-  { family: 'MiSans', css: 'node_modules/misans/lib/Normal/MiSans-Demibold.min.css', text: HERO_TEXT.demibold },
   { family: 'MiSans', css: 'node_modules/misans/lib/Normal/MiSans-Heavy.min.css', text: HERO_TEXT.heavy },
   {
     family: 'Space Grotesk',
@@ -97,7 +92,6 @@ const jobs = [
 ]
 
 const cssBlocks = []
-const preloadHrefs = []
 let totalBytes = 0
 
 for (const job of jobs) {
@@ -116,11 +110,11 @@ for (const job of jobs) {
     const keep = hit.map((cp) => String.fromCodePoint(cp)).join('')
     const subset = await subsetFont(readFileSync(srcPath), keep, { targetFormat: 'woff2' })
 
-    const name = basename(face.url)
+    const hash = createHash('sha1').update(subset).digest('hex').slice(0, 8)
+    const name = `${basename(face.url, extname(face.url))}.${hash}.woff2`
     const dest = join(OUT_DIR, name)
     writeFileSync(dest, subset)
     totalBytes += subset.length
-    preloadHrefs.push(`/fonts/hero/${name}`)
     cssBlocks.push(
       `@font-face{font-family:'${job.family}';font-style:normal;` +
         `font-weight:${applyWeightOverride(cssPath, face.weight)};` +
@@ -149,14 +143,4 @@ const header =
   ' * 未覆盖码点仍由包字体（unicode-range 按需加载）提供，不会缺字形。 */\n'
 writeFileSync(join(root, 'assets', 'css', 'hero-fonts.css'), header + cssBlocks.join('\n') + '\n')
 
-const tsHeader =
-  '// 自动生成：scripts/gen-hero-fonts.mjs —— hero 首屏关键字体 preload 列表（SiteHero useHead 引用）。\n' +
-  '// hero 文案变更后重跑 npm run gen:hero-fonts。\n'
-writeFileSync(
-  join(root, 'config', 'heroFonts.ts'),
-  tsHeader + 'export const heroFontPreloads: string[] = [\n' +
-    preloadHrefs.map((h) => `  '${h}'`).join(',\n') +
-    '\n]\n'
-)
-
-console.log(`\n✅ ${preloadHrefs.length} 个子集共 ${(totalBytes / 1024).toFixed(1)}KB → public/fonts/hero/`)
+console.log(`\n✅ ${cssBlocks.length} 个子集共 ${(totalBytes / 1024).toFixed(1)}KB → public/fonts/hero/`)

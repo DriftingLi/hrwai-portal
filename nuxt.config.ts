@@ -21,16 +21,11 @@ export default defineNuxtConfig({
 
   ssr: true,
 
-  // ===== 组件自动导入（home/ 子目录关闭路径前缀，板块组件保持 SiteHero 等原名） =====
+  // 首页区块按原组件名自动导入。
   components: [
     { path: '~/components/home', pathPrefix: false },
     '~/components'
   ],
-
-  // ===== 页面切换过渡（过渡类定义在 global.css；prefers-reduced-motion 下禁用） =====
-  app: {
-    pageTransition: { name: 'page', mode: 'out-in' }
-  },
 
   // ===== 站点 URL（site-config：sitemap/robots/canonical 解析统一来源） =====
   site: {
@@ -61,6 +56,7 @@ export default defineNuxtConfig({
   // sitemap 源路由位于 /__portal__/ 命名空间：/api/** 由代理中间件转发后端，避免劫持
   sitemap: {
     sources: ['/__portal__/sitemap-urls'],
+    cacheMaxAgeSeconds: 60,
     autoLastmod: true
   },
   robots: {
@@ -80,9 +76,7 @@ export default defineNuxtConfig({
   // 它们的 @font-face 由 scripts/gen-site-fonts.mjs 汇总成 public/fonts/site.<hash>.css，
   // app.vue 以 preload + 异步 stylesheet 加载，不阻塞首屏（见该文件注释）。
   css: [
-    // hero 首屏关键字体子集（scripts/gen-hero-fonts.mjs 生成）：这条**必须**留在阻塞样式里，
-    // 否则首屏 hero 文案会先用系统字体渲染再跳成 MiSans（swap 二次闪变）。
-    // 24 个 @font-face 只有 4.9KB，代价可接受；其余 427 条走异步。
+    // Hero 首屏使用小体积字形子集，其余字体走异步加载。
     '~/assets/css/hero-fonts.css',
     '~/assets/css/design-tokens.css',
     '~/assets/css/global.css',
@@ -91,12 +85,14 @@ export default defineNuxtConfig({
 
   // ===== 混合渲染策略 =====
   routeRules: {
-    '/': { swr: 60 },
-    '/sitemap.xml': { prerender: true },
+    '/zh': { swr: 60 },
+    '/en': { swr: 60 },
     '/robots.txt': { prerender: true },
     '/news': { swr: 60 },
     '/news/**': { swr: 60 },
-    '/content/**': { swr: 600 }
+    '/en/news': { swr: 60 },
+    '/content/**': { swr: 600 },
+    '/en/content/**': { swr: 600 }
   },
 
   // ===== 类型检查 =====

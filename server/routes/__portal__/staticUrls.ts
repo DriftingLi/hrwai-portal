@@ -1,6 +1,5 @@
-// sitemap 静态路由清单（纯数据，便于单测；不含后端动态文章）。
-// 分类归档页从登记表生成，新增条目不用再改这里。
 import { featuredCategoryKeys } from '~/api/featured'
+import { archivePaths, homePaths } from '~/utils/portalLocale'
 
 export interface SitemapUrl {
   loc: string
@@ -8,7 +7,9 @@ export interface SitemapUrl {
 }
 
 export const STATIC_URLS: SitemapUrl[] = [
-  { loc: '/' },
-  { loc: '/news' },
-  ...featuredCategoryKeys.map((key) => ({ loc: `/news/${key}` }))
+  { loc: homePaths.zh },
+  { loc: homePaths.en },
+  { loc: archivePaths.zh },
+  { loc: archivePaths.en },
+  ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key }))
 ]
