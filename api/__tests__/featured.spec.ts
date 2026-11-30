@@ -1,7 +1,7 @@
 // 数据访问层单元测试：mock $fetch，断言请求 URL/参数与响应转换（契约唯一边界）。
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { $fetch } from 'ofetch'
-import { featuredApi, categoryLabel, featuredCategoryKeys, featuredCategoryOptions } from '../featured'
+import { featuredApi, categoryLabel, featuredArticlePath, featuredCategoryKeys, featuredCategoryOptions } from '../featured'
 
 vi.mock('ofetch', () => ({ $fetch: vi.fn() }))
 
@@ -74,5 +74,13 @@ describe('categoryLabel', () => {
 
   it('分类 key 与选项结构一致', () => {
     expect(featuredCategoryOptions.map((o) => o.value)).toEqual([...featuredCategoryKeys])
+  })
+})
+
+describe('featuredArticlePath', () => {
+  it('uses article language when the category is shared across languages', () => {
+    expect(featuredArticlePath({ content_id: 45, category: 'industry', language: 'en' })).toBe('/en/content/45')
+    expect(featuredArticlePath({ content_id: 19, category: 'industry', language: 'zh' })).toBe('/content/19')
+    expect(featuredArticlePath({ content_id: 7, category: 'english' })).toBe('/en/content/7')
   })
 })

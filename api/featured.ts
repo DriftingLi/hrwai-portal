@@ -1,8 +1,9 @@
 // 精选内容公开接口客户端（门户唯一数据访问 seam）。
 // 页面组件不直接调用 $fetch，统一经本层取数；契约变更只影响本层测试。
 import { $fetch } from 'ofetch'
+import type { PortalLocale } from '~/utils/portalLocale'
 
-export const englishFeaturedCategory = 'english'
+const legacyEnglishCategory = 'english'
 
 /** 精选内容分类中文标签 */
 export const featuredCategoryLabels: Record<string, string> = {
@@ -28,13 +29,22 @@ export const featuredCategoryOptions = featuredCategoryKeys.map((key) => ({
 /** 分类中文标签（未知分类回退「政策法规」，兼容旧 news 别名） */
 export function categoryLabel(category: string): string {
   if (isHiddenFeaturedCategory(category)) return ''
-  if (category === englishFeaturedCategory) return 'News'
+  if (category === legacyEnglishCategory) return 'News'
   return featuredCategoryLabels[category] || '政策法规'
 }
 
-export function featuredArticlePath(item: { content_id: number; category: string }): string {
-  const prefix = item.category === englishFeaturedCategory ? '/en' : ''
+type FeaturedArticleRef = { content_id: number; category: string; language?: PortalLocale }
+
+export function featuredArticlePath(item: FeaturedArticleRef): string {
+  const language = item.language ?? (item.category === legacyEnglishCategory ? 'en' : 'zh')
+  const prefix = language === 'en' ? '/en' : ''
   return `${prefix}/content/${item.content_id}`
+}
+
+export function featuredArticleCategoryLabel(item: Pick<FeaturedContent, 'category' | 'category_label' | 'language'>): string {
+  if (isHiddenFeaturedCategory(item.category)) return ''
+  if (item.language === 'en') return item.category_label || 'News'
+  return categoryLabel(item.category)
 }
 
 /** 列表项（不含 content 正文，与后端 featuredToListDict 口径一致） */
@@ -45,6 +55,7 @@ export interface FeaturedContent {
   cover_image: string
   category: string
   category_label: string
+  language?: PortalLocale
   source: string
   status: number
   view_count: number
@@ -70,8 +81,8 @@ export interface FeaturedDetail extends FeaturedContent {
   /** docx 正文的文件地址（仅 content_type=docx 时有值） */
   docx_url?: string
   related?: FeaturedContent[]
-  prev?: { content_id: number; title: string; category: string; published_at?: string | null } | null
-  next?: { content_id: number; title: string; category: string; published_at?: string | null } | null
+  prev?: FeaturedArticleRef & { title: string; published_at?: string | null } | null
+  next?: FeaturedArticleRef & { title: string; published_at?: string | null } | null
 }
 
 /** 列表参数 */
@@ -79,6 +90,7 @@ export interface FeaturedListParams {
   page?: number
   page_size?: number
   category?: string
+  language?: PortalLocale
   sort?: 'latest' | 'hot'
 }
 

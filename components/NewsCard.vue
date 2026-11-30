@@ -1,8 +1,8 @@
 <template>
   <article class="news-card">
     <NuxtLink :to="featuredArticlePath(item)" class="news-card__link">
-      <div v-if="item.cover_image" class="news-card__media">
-        <img :src="resolveFileUrl(item.cover_image)" alt="" loading="lazy" decoding="async" />
+      <div class="news-card__media" aria-hidden="true">
+        <img v-if="item.cover_image" :src="resolveFileUrl(item.cover_image)" alt="" loading="lazy" decoding="async" />
       </div>
       <div class="news-card__body">
         <div v-if="label || item.published_at" class="news-card__meta">
@@ -17,12 +17,12 @@
 </template>
 
 <script setup lang="ts">
-import { categoryLabel, featuredArticlePath, type FeaturedContent } from '~/api/featured'
+import { featuredArticleCategoryLabel, featuredArticlePath, type FeaturedContent } from '~/api/featured'
 import { resolveFileUrl } from '~/utils/fileUrl'
 import { formatDate } from '~/utils/formatDate'
 
 const props = defineProps<{ item: FeaturedContent }>()
-const label = computed(() => categoryLabel(props.item.category))
+const label = computed(() => featuredArticleCategoryLabel(props.item))
 </script>
 
 <style scoped>
@@ -42,11 +42,16 @@ const label = computed(() => categoryLabel(props.item.category))
 }
 
 .news-card__media {
+  position: relative;
+  flex: none;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: var(--surface-card-alt);
 }
 
 .news-card__media img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -67,7 +72,14 @@ const label = computed(() => categoryLabel(props.item.category))
 
 .news-card__title {
   font-size: 19px;
+  line-height: 1.25;
   -webkit-line-clamp: 2;
+}
+
+@media (min-width: 521px) {
+  .news-card__title {
+    min-height: 2.5em;
+  }
 }
 
 .news-card__summary {

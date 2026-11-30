@@ -1,14 +1,15 @@
-import { englishFeaturedCategory, featuredApi, featuredArticlePath } from '~/api/featured'
+import { featuredApi, featuredArticlePath } from '~/api/featured'
+import type { PortalLocale } from '~/utils/portalLocale'
 import type { SitemapUrl } from './staticUrls'
 import { STATIC_URLS } from './staticUrls'
 
 export default defineEventHandler(async (event) => {
   const base = useRuntimeConfig(event).apiInternalBase
-  const sections = await Promise.all([getArticleUrls(base), getArticleUrls(base, englishFeaturedCategory)])
+  const sections = await Promise.all([getArticleUrls(base, 'zh'), getArticleUrls(base, 'en')])
   return [...STATIC_URLS, ...sections.flat()]
 })
 
-async function getArticleUrls(base: string, category?: string): Promise<SitemapUrl[]> {
+async function getArticleUrls(base: string, language: PortalLocale): Promise<SitemapUrl[]> {
   const urls: SitemapUrl[] = []
   let pages = 1
   try {
@@ -16,7 +17,7 @@ async function getArticleUrls(base: string, category?: string): Promise<SitemapU
       const data = await featuredApi.getPublicList({
         page,
         page_size: 100,
-        ...(category ? { category } : {})
+        language
       }, base)
       pages = data.pages
       for (const item of data.items) {

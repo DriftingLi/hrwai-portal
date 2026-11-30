@@ -5,7 +5,6 @@
 </template>
 
 <script setup lang="ts">
-import { englishFeaturedCategory } from '~/api/featured'
 import { useFeaturedApi } from '~/composables/useFeaturedApi'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { usePortalAlternates } from '~/composables/usePortalAlternates'
@@ -40,6 +39,6 @@ useHead(() => ({
 
 const { data: featuredData, error: featuredError } = await useAsyncData(
   () => 'featured-home-' + locale.value,
-  () => getPublicList({ page: 1, page_size: 6, ...(isEnglish.value ? { category: englishFeaturedCategory } : {}) })
+  () => getPublicList({ page: 1, page_size: 6, language: locale.value })
 )
 </script>

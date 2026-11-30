@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-import { englishFeaturedCategory } from '~/api/featured'
 import { useFeaturedApi } from '~/composables/useFeaturedApi'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -48,7 +47,7 @@ const route = useRoute()
 const { archivePath, isEnglish, locale } = usePortalLocale()
 const { getPublicList } = useFeaturedApi()
 
-const category = computed(() => isEnglish.value ? englishFeaturedCategory : props.category)
+const category = computed(() => isEnglish.value ? undefined : props.category)
 const page = computed(() => {
   const value = Number(route.query.page)
   return Number.isSafeInteger(value) && value > 0 ? value : 1
@@ -60,6 +59,7 @@ const { data: list, error: loadError } = await useAsyncData(
   () => getPublicList({
     page: page.value,
     page_size: 9,
+    language: locale.value,
     sort: sort.value,
     ...(category.value ? { category: category.value } : {})
   }),

@@ -89,11 +89,20 @@ describe('NewsArchive 客户端 query / prop 变化', () => {
   })
 
   it('英文列表、排序与翻页使用英文分区及英文路由', async () => {
+    apiMock.getPublicList.mockResolvedValueOnce({
+      items: [{ ...item(45), language: 'en', category: 'industry', category_label: 'Industry News', title: 'English news' }],
+      page: 2,
+      pages: 3,
+      total: 30
+    })
     const w = await mountArchive('/en/news?page=2&sort=hot')
     expect(apiMock.getPublicList).toHaveBeenCalledWith(expect.objectContaining({
-      category: 'english', page: 2, sort: 'hot'
+      language: 'en', page: 2, sort: 'hot'
     }))
+    expect(apiMock.getPublicList.mock.calls[0]?.[0]).not.toHaveProperty('category')
     expect(w.find('.news-tabs').exists()).toBe(false)
+    expect(w.get('.news-card__link').attributes('href')).toBe('/en/content/45')
+    expect(w.get('.news-card').text()).toContain('Industry News')
     expect(w.get('.news-pagination a[aria-label="Page 3"]').attributes('href')).toBe('/en/news?sort=hot&page=3')
   })
 })

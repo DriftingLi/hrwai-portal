@@ -144,7 +144,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { categoryLabel, featuredArticlePath } from '~/api/featured'
+import { featuredArticleCategoryLabel, featuredArticlePath } from '~/api/featured'
 import { equipmentImage, heroEquipmentId } from '~/config/equipment'
 import { resolveFileUrl } from '~/utils/fileUrl'
 import { renderMarkdown, extractToc } from '~/utils/markdown'
@@ -176,18 +176,13 @@ if (!detail.value) {
   throw createError({ statusCode: 404, statusMessage: 'Article not found' })
 }
 
-const canonicalPath = featuredArticlePath({ content_id: id, category: detail.value.category })
+const canonicalPath = featuredArticlePath({ ...detail.value, content_id: id })
 const onCanonicalPath = computed(() => route.path.replace(/\/$/, '') === canonicalPath)
 if (!onCanonicalPath.value) {
   await navigateTo({ path: canonicalPath, query: route.query, hash: route.hash }, { redirectCode: 302, replace: true })
 }
 
-const articleCategory = computed(() => {
-  const item = detail.value
-  if (!item) return ''
-  const label = categoryLabel(item.category)
-  return label && (isEnglish.value ? label : item.category_label || label)
-})
+const articleCategory = computed(() => detail.value ? featuredArticleCategoryLabel(detail.value) : '')
 
 // 阅读量：SSR 展示快照值；hydration 后由真实浏览器调用计数端点累加
 const displayedViewCount = ref(detail.value?.view_count ?? 0)
