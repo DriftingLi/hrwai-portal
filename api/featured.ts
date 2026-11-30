@@ -2,18 +2,22 @@
 // 页面组件不直接调用 $fetch，统一经本层取数；契约变更只影响本层测试。
 import { $fetch } from 'ofetch'
 
+export const englishFeaturedCategory = 'english'
+
 /** 精选内容分类中文标签 */
 export const featuredCategoryLabels: Record<string, string> = {
   company: '公司动态',
   industry: '行业新闻',
   product: '产品资讯',
-  news: '政策法规',
-  exam: '考情',
-  notice: '公告'
+  news: '政策法规'
 }
 
-/** 分类 key 列表（归档页路由 /news/[category] 用） */
-export const featuredCategoryKeys = ['company', 'industry', 'product', 'news', 'exam', 'notice'] as const
+/** 官网展示的中文分类（归档页路由 /news/[category] 用） */
+export const featuredCategoryKeys = ['company', 'industry', 'product', 'news'] as const
+
+export function isHiddenFeaturedCategory(category: string): boolean {
+  return category === 'exam' || category === 'notice'
+}
 
 /** 分类下拉选项（表单/页签用） */
 export const featuredCategoryOptions = featuredCategoryKeys.map((key) => ({
@@ -23,8 +27,14 @@ export const featuredCategoryOptions = featuredCategoryKeys.map((key) => ({
 
 /** 分类中文标签（未知分类回退「政策法规」，兼容旧 news 别名） */
 export function categoryLabel(category: string): string {
-  if (category === 'news') return '政策法规'
+  if (isHiddenFeaturedCategory(category)) return ''
+  if (category === englishFeaturedCategory) return 'News'
   return featuredCategoryLabels[category] || '政策法规'
+}
+
+export function featuredArticlePath(item: { content_id: number; category: string }): string {
+  const prefix = item.category === englishFeaturedCategory ? '/en' : ''
+  return `${prefix}/content/${item.content_id}`
 }
 
 /** 列表项（不含 content 正文，与后端 featuredToListDict 口径一致） */
@@ -82,6 +92,7 @@ export interface Wrapped<T> {
 /** 解包后端统一响应结构（code=200 成功） */
 async function unwrap<T>(promise: Promise<Wrapped<T>>): Promise<T> {
   const res = await promise
+  if (res.code !== 200 || res.data == null) throw new Error('Featured content request failed')
   return res.data
 }
 
@@ -96,6 +107,8 @@ export const featuredApi = {
     return unwrap(
       $fetch<Wrapped<FeaturedPage>>('/api/featured-contents', {
         query: params,
+        timeout: 4000,
+        retry: 0,
         ...(baseURL ? { baseURL } : {})
       })
     )

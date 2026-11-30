@@ -72,4 +72,28 @@ describe('NewsArchive 客户端 query / prop 变化', () => {
     await new Promise((r) => setTimeout(r, 100))
     expect(apiMock.getPublicList).toHaveBeenCalledWith(expect.objectContaining({ category: 'industry' }))
   })
+
+  it('中文归档移除考情和公告入口及列表标签', async () => {
+    apiMock.getPublicList.mockResolvedValueOnce({
+      items: [{ ...item(21), category: 'exam', category_label: '考情' }],
+      page: 1,
+      pages: 1,
+      total: 1
+    })
+    const w = await mountArchive('/news')
+    expect(w.findAll('.news-tabs a').map((link) => link.text())).toEqual([
+      '全部', '公司动态', '行业新闻', '产品资讯', '政策法规'
+    ])
+    expect(w.get('.news-card__link').attributes('href')).toBe('/content/21')
+    expect(w.get('.news-card').text()).not.toContain('考情')
+  })
+
+  it('英文列表、排序与翻页使用英文分区及英文路由', async () => {
+    const w = await mountArchive('/en/news?page=2&sort=hot')
+    expect(apiMock.getPublicList).toHaveBeenCalledWith(expect.objectContaining({
+      category: 'english', page: 2, sort: 'hot'
+    }))
+    expect(w.find('.news-tabs').exists()).toBe(false)
+    expect(w.get('.news-pagination a[aria-label="Page 3"]').attributes('href')).toBe('/en/news?sort=hot&page=3')
+  })
 })

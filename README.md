@@ -1,10 +1,6 @@
-# 和润天下官网门户（HRWAI Portal）
+# 工程车之家官网（HRWAI Portal）
 
-独立 Nuxt 4 应用，承载官网（首页 / 内容精选归档 / 内容详情），面向访客与搜索引擎爬虫。
-
-- **SSR 混合渲染**：`/` 构建时预渲染；`/content/**` SWR 600s；`/news` SWR 60s（后台发布内容自动生效，无需 webhook）
-- **SEO**：全量 SSR HTML、sitemap.xml（构建时含全部已发布文章）、robots.txt、JSON-LD（Organization / Article / BreadcrumbList）、OG/Twitter Card、canonical（www 固定版）、百度验证 meta（可配置）
-- **与其它模块解耦**：门户只读消费后端公开 API；功能入口（培训 / AI 助手）整页跳转到对应子域名（跳转协议跟随访问者当前页协议——生产 HTTPS 下自动使用 https 子域，不依赖构建期 PORTAL_SITE_URL 的协议值）
+独立 Nuxt 4 应用，提供中英文首页、矿山与工程设备展示、内容精选归档及文章详情。门户从 `../FL` 对应服务读取公开资讯，英文文章使用 `category=english` 分区。
 
 ## 技术栈
 
@@ -31,7 +27,7 @@ npm run typecheck    # vue-tsc
 ## 构建与部署
 
 ```bash
-# 构建（预渲染首页 + 生成 sitemap；后端公开接口需可达，不可达时降级为空数据不阻断）
+# 构建 SSR 门户（资讯与 sitemap 运行时读取后端）
 NUXT_API_INTERNAL_BASE=http://backend:8080 \
 PORTAL_SITE_URL=https://www.example.com \
 npm run build
@@ -89,7 +85,8 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 | `/_nuxt/builds/*` | `public, max-age=0, must-revalidate` | Nuxt 的构建版本清单，**必须**实时（否则整站会指到旧 chunk） |
 | `/fonts/site/*` | `public, max-age=31536000, immutable` | 生成时按内容哈希命名（`scripts/gen-site-fonts.mjs`） |
 | `/fonts/hero/*` `/images/*` | `public, max-age=86400, stale-while-revalidate=604800` | URL 固定、内容会被替换，用一天缓存 + 一周 SWR 兜住更新 |
-| 其余（HTML） | 交给 SWR 路由规则：`s-maxage=60, stale-while-revalidate=31536000` | 见 `nuxt.config.ts` `routeRules`；**不要**在 `edgeone.json` 里覆盖，否则首页更新会滞后 |
+| `/` | `private, no-store` | 首次语言跳转依赖访客的 Cookie、浏览器语言和 IP 地区 |
+| 语言首页、归档和详情 | 交给 Nuxt SWR 路由规则 | 中英文路径独立缓存 |
 
 规则顺序敏感：`/_nuxt/builds/*` 必须排在 `/_nuxt/*` 之前（先匹配先生效）。`caches` 段同步声明
 边缘缓存时长，避免只改下发头、边缘仍按默认 TTL 回源。
@@ -100,42 +97,22 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 > 排障：若线上某个 `/_nuxt/*` 资源仍返回 `max-age=0`，多半是命中了**部署前**的边缘缓存。
 > 在控制台「缓存刷新」里按 URL 刷一次即可；新部署的产物 URL 本身就变了，正常访问不受影响。
 
-### 首屏性能（为什么字体要异步加载）
+### 首屏性能
 
-决策记录见 ADR-0003（`docs/adr/ADR-0003-first-paint-path.md`）。
-
-首页首帧曾经要先等一份 527KB 的入口样式表——其中 95% 是 `@font-face`（4 个 MiSans 字重 × 100 个
-`unicode-range` 切片 + 三个 @fontsource 包）。样式表是**渲染阻塞**资源，于是首屏白屏长达数秒。
-现在拆成三层：
-
-| 层 | 内容 | 加载方式 | 体量 |
-| --- | --- | --- | --- |
-| 内联关键 CSS | `:root` 两个颜色变量 + `html,body` 底色 + `.hero` 底色与满屏高度 | 内联进 `<head>`，随 HTML 首字节到达 | < 0.5KB |
-| 阻塞样式表 | 设计令牌 + 基础样式 + 文章正文 + hero 首屏字体子集 | `entry.*.css`，常规 `<link>` | ~29KB |
-| 异步字体样式表 | 其余 427 条 `@font-face` | SSR 只发 `preload`；水合后由 `onMounted` 插入 `<link rel="stylesheet">`；`<noscript>` 兜底 | ~360KB（gzip 125KB），**不阻塞渲染** |
-
-hero 首屏字体子集（`assets/css/hero-fonts.css`，24 条 / 4.9KB）刻意留在阻塞样式表里：它覆盖
-首屏文案的全部码点，去掉它 hero 标题会先用系统字体渲染再跳成 MiSans（swap 二次闪变）。
-其余字体异步到位，正文区在字体就绪前用系统字体，视觉上无感。
-
-实测（同机 A/B、同一份构建产物，150ms RTT / 1.6Mbps / 4× CPU 节流）：FCP **7432 / 7328ms → 2368 / 2524ms**；
-把全部样式表拦下时，改前首帧 `html/body` 是 `rgba(0,0,0,0)`（白屏），改后是 `rgb(248,250,252)`。
-
-改字体相关代码时的四条注意：
-
-1. 改 `nuxt.config.ts` 的 `css` 数组**不要**再把字体包加回去——那会把 360KB 重新塞进阻塞路径
-2. 改 hero 文案后重跑 `npm run gen:hero-fonts`（`scripts/gen-hero-fonts.mjs` 里的 `HERO_TEXT` 需同步）
-3. 改 `config/criticalCss.ts` 的颜色值时，必须同步 `assets/css/design-tokens.css`——`config/__tests__/criticalCss.spec.ts` 会校验两者一致
-4. 内联关键 CSS 里**不要用 ID 选择器**（写 `.hero` 而不是 `#hero`）：它先于入口样式表解析，但必须让 `.hero[data-v-xxx]` 能覆盖它（`100vh`/`100dvh` 双写就靠这条）
+页面内联底色和 Hero 图片预加载，首屏字形使用随入口 CSS 加载的子集，其余字体异步加载。Hero 文案变更时，同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入，并运行 `npm run gen:hero-fonts` 和 `npm run gen:site-fonts`。底色由 `config/criticalCss.ts` 和设计令牌共同使用。
 
 ## 页面与路由
 
 | 路由 | 策略 | 说明 |
 | --- | --- | --- |
-| `/` | 预渲染 | 官网首页（Hero/公司介绍/创始人/合作模式/服务保障/内容精选轮播/CTA） |
-| `/content/[id]` | SSR + SWR 600s | 文章详情（Markdown 服务端渲染、上/下一篇、相关资讯）；不存在/未发布返回真实 404；阅读量由 hydration 后客户端端点计数（SSR/爬虫不计） |
-| `/news`、`/news/[category]` | SSR + SWR 60s | 内容精选归档页（全部 + 公司动态/行业新闻/产品资讯/资讯），分页 |
-| `/sitemap.xml`、`/robots.txt` | 预渲染 | 构建时生成 |
+| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh` 或 `/en` |
+| `/zh`、`/en` | SSR + SWR 60s | Hero、设备图册、内容精选和页尾 |
+| `/content/[id]`、`/en/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章分类选定语言路径。阅读量在浏览器水合后计数 |
+| `/news`、`/news/[category]`、`/en/news` | SSR + SWR 60s | 内容精选归档、排序和分页 |
+| `/sitemap.xml` | 运行时缓存 60s | 收录两站及已发布的中英文文章 |
+| `/robots.txt` | 预渲染 | 搜索引擎规则及 sitemap 入口 |
+
+EdgeOne Pages 根目录中间件读取 `geo.countryCodeAlpha2`。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。
 
 ## 目录结构
 
@@ -143,11 +120,10 @@ hero 首屏字体子集（`assets/css/hero-fonts.css`，24 条 / 4.9KB）刻意�
 api/          数据访问层（页面唯一 seam，页面不直接 $fetch）：featured
 assets/css/   设计令牌（design-tokens/global/markdown，自 monorepo 移植）
 components/   导航/页脚/归档页组件
-composables/  useFeaturedApi（SSR 直连后端）/ useSiteLinks（跨子域链接）
-config/       官网导航
+composables/  公开资讯接口、站点语言与链接
+config/       双语设备数据、链接与字体配置
 pages/        路由页面
-plugins/      v-reveal 滚动动画指令
-server/       Nitro 代理中间件（/api、/static）+ sitemap 数据源
+server/       Nitro 语言入口、API 和静态资源代理、sitemap
 utils/        纯函数（fileUrl / markdown / siteUrl），单测覆盖
 ```
 

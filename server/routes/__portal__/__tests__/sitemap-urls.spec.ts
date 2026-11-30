@@ -3,16 +3,18 @@ import { featuredCategoryKeys } from '~/api/featured'
 import { STATIC_URLS } from '../staticUrls'
 
 describe('sitemap 静态路由', () => {
-  it('收录全部内容分类归档页（含考情/公告，新增分类自动带上）', () => {
+  it('收录官网展示的四个分类归档页', () => {
     const locs = STATIC_URLS.map((u) => u.loc)
     for (const key of featuredCategoryKeys) {
       expect(locs).toContain(`/news/${key}`)
     }
+    expect(locs).not.toContain('/news/exam')
+    expect(locs).not.toContain('/news/notice')
   })
 
-  it('包含门户主页与内容精选总览', () => {
+  it('收录两站的主页与内容精选总览', () => {
     const locs = STATIC_URLS.map((u) => u.loc)
-    expect(locs).toContain('/')
-    expect(locs).toContain('/news')
+    expect(locs).toEqual(expect.arrayContaining(['/zh', '/en', '/news', '/en/news']))
+    expect(locs).not.toContain('/')
   })
 })
