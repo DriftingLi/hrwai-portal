@@ -50,7 +50,7 @@ jobs:
       - name: 构建
         run: npm run build
 
-      # config/siteFonts.ts、assets/css/hero-fonts.css、public/fonts/hero/* 都是入库的生成物
+      # config/heroTitleFonts.ts、assets/css/hero-fonts.css、public/fonts/hero/* 都是入库的生成物
       # （prebuild 会重写）。字体包或脚本改了却忘了提交生成结果时，构建产物和仓库内容会分叉，
       # 这里直接拦下来。
       - name: 生成物未漂移

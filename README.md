@@ -37,8 +37,7 @@ node .output/server/index.mjs
 ```
 
 - `edgeone.json`：EdgeOne Pages 构建配置（构建命令 / 安装命令 / Node 版本 / 缓存头），见下节
-- `npm run gen:site-fonts`：从 `@fontsource/*` 与 `misans` 汇总 `@font-face` 到 `public/fonts/site.<hash>.css`
-  （`prebuild` / `predev` 自动执行，产物不入库）。字体包升级后重建即可，详见「首屏性能」一节
+- `npm run gen:hero-fonts`：生成首页标题的字体子集和各语言的预加载清单。
 
 ### 部署（腾讯云 EdgeOne Pages）
 
@@ -83,7 +82,6 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 | --- | --- | --- |
 | `/_nuxt/*` | `public, max-age=31536000, immutable` | 文件名含内容哈希，内容变则 URL 变 |
 | `/_nuxt/builds/*` | `public, max-age=0, must-revalidate` | Nuxt 的构建版本清单，**必须**实时（否则整站会指到旧 chunk） |
-| `/fonts/site/*` | `public, max-age=31536000, immutable` | 生成时按内容哈希命名（`scripts/gen-site-fonts.mjs`） |
 | `/fonts/hero/*` `/images/*` | `public, max-age=86400, stale-while-revalidate=604800` | URL 固定、内容会被替换，用一天缓存 + 一周 SWR 兜住更新 |
 | `/` | `private, no-store` | 首次语言跳转依赖访客的 Cookie、浏览器语言和 IP 地区 |
 | 语言首页、归档和详情 | 交给 Nuxt SWR 路由规则 | 中英文路径独立缓存 |
@@ -99,7 +97,7 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 
 ### 首屏性能
 
-页面内联底色和 Hero 图片预加载，首屏字形使用随入口 CSS 加载的子集，其余字体异步加载。Hero 文案变更时，同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入，并运行 `npm run gen:hero-fonts` 和 `npm run gen:site-fonts`。底色由 `config/criticalCss.ts` 和设计令牌共同使用。
+页面内联底色并预加载 Hero 图片。导航、正文和按钮使用系统字体。Hero 标题按语言预加载品牌字体子集，并通过 `font-display: optional` 在慢速连接下沿用首帧的系统字形。标题变更时同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入并运行 `npm run gen:hero-fonts`。
 
 ## 页面与路由
 

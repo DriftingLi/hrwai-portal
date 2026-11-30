@@ -10,7 +10,6 @@
 
 <script setup lang="ts">
 import { criticalCss } from '~/config/criticalCss'
-import { siteFontsHref } from '~/config/siteFonts'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -29,10 +28,8 @@ useHead(() => ({
   ],
   link: [
     { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-    { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-    { rel: 'preload', as: 'style', href: siteFontsHref }
+    { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }
   ],
-  noscript: [{ innerHTML: '<link rel="stylesheet" href="' + siteFontsHref + '">' }],
   style: [{ key: 'critical-css', textContent: criticalCss, tagPriority: 'critical' }],
   script: config.public.siteUrl ? [{
     key: 'portal-organization',
@@ -53,13 +50,6 @@ useSeoMeta({
   ogLocale: () => isEnglish.value ? 'en_US' : 'zh_CN'
 })
 
-// The self-hosted fonts load after the first paint.
-onMounted(() => {
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = siteFontsHref
-  document.head.appendChild(link)
-})
 </script>
 
 <style scoped>

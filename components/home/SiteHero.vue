@@ -64,6 +64,7 @@ const { isEnglish } = usePortalLocale()
 }
 
 .hero-copy h1 {
+  font-family: 'Space Grotesk', var(--font-display);
   font-size: clamp(38px, 5.3vw, 82px);
   font-weight: 700;
   line-height: 1.06;
@@ -72,6 +73,7 @@ const { isEnglish } = usePortalLocale()
 }
 
 .hero-copy h1:lang(zh-CN) {
+  font-family: 'MiSans', var(--font-display);
   max-width: 9em;
   letter-spacing: -0.041em;
 }

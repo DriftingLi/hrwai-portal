@@ -63,20 +63,8 @@ export default defineNuxtConfig({
     sitemap: '/sitemap.xml'
   },
 
-  // ===== 全局样式（设计令牌 → 基础样式 → 文章正文） =====
-  // 这里只放**布局样式**：它们进入 Vite 的入口样式表 entry.*.css，而入口样式表是渲染
-  // 阻塞资源——首屏 paint 必须等它下载+解析完。字体声明（@font-face，含 400+ 条
-  // unicode-range 切片）体量是布局样式的几十倍，放进来会把这笔等待放大到秒级。
-  //
-  // 字体（自托管，替代 Google Fonts：大陆访问 fonts.googleapis 不稳定）：
-  // - MiSans（小米，免费商用）：简中切片子集（unicode-range 按需加载）。misans 5 起包内按
-  //   标准 Web 标度声明（400/600/700/900），scripts/font-weights.mjs 在生成时重标注为本站
-  //   四档（400/500/600/700），令牌到字面的映射与升级前逐档一致
-  // - Space Grotesk（OFL）：西文/数字展示字体；JetBrains Mono（OFL）：序号/年份等 mono 点缀
-  // 它们的 @font-face 由 scripts/gen-site-fonts.mjs 汇总成 public/fonts/site.<hash>.css，
-  // app.vue 以 preload + 异步 stylesheet 加载，不阻塞首屏（见该文件注释）。
+  // 全站使用系统字体。首页标题按语言预加载精简的自托管字形。
   css: [
-    // Hero 首屏使用小体积字形子集，其余字体走异步加载。
     '~/assets/css/hero-fonts.css',
     '~/assets/css/design-tokens.css',
     '~/assets/css/global.css',

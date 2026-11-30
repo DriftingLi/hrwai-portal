@@ -11,9 +11,7 @@
     "test:watch": "vitest",
     "typecheck": "nuxt typecheck",
     "gen:hero-fonts": "node scripts/gen-hero-fonts.mjs",
-    "gen:site-fonts": "node scripts/gen-site-fonts.mjs",
-    "prebuild": "node scripts/gen-site-fonts.mjs",
-    "predev": "node scripts/gen-site-fonts.mjs"
+    "prebuild": "npm run gen:hero-fonts"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",

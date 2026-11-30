@@ -67,10 +67,9 @@
   --gradient-dark-section: linear-gradient(180deg, #242523 0%, #31322e 100%);
   --gradient-cta-banner: linear-gradient(180deg, #b76a3e 0%, #14B8A6 60%, #0D9488 100%);
 
-  /* 自托管字体：Space Grotesk（西文展示）+ MiSans（简中，切片子集）+ JetBrains Mono（点缀） */
-  --font-display: 'Space Grotesk', 'MiSans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-body: 'MiSans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-body: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   --text-xs: 12px;
   --text-sm: 14px;

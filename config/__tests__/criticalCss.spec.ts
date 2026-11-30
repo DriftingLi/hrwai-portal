@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { criticalCss } from '../criticalCss'
-import { siteFontsHref } from '../siteFonts'
+import { heroTitleFontUrls } from '../heroTitleFonts'
 
 const repoRoot = join(__dirname, '..', '..')
 
@@ -50,24 +50,18 @@ describe('criticalCss', () => {
   })
 })
 
-// 字体样式表由 scripts/gen-site-fonts.mjs 生成（prebuild / predev 自动重建，不入库），
-// 所以这里只校验「引用的形状」和「生成后文件确实在」，不要求构建前就存在。
-describe('siteFontsHref', () => {
-  it('指向内容哈希命名的生成文件', () => {
-    expect(siteFontsHref).toMatch(/^\/fonts\/site\.[0-9a-f]{8}\.css$/)
-  })
-
-  it('生成后文件存在，且含四档 MiSans 字面与自托管 woff2 引用', () => {
-    const file = join(repoRoot, 'public', siteFontsHref.replace(/^\//, ''))
-    if (!existsSync(file)) return // 未跑 prebuild：跳过，不误报
-    const css = readFileSync(file, 'utf8')
-    // 切片条数随 misans 版本变化（4.x 约每字面 100 片，5.x 为官方 56 片），
-    // 所以校验「四档字面都在」这个真正的契约（见 scripts/font-weights.mjs），
-    // 条数只做兜底冒烟，防止生成物退化成空壳。
-    for (const weight of [400, 500, 600, 700]) {
-      expect(css).toContain(`font-family:'MiSans';font-style:normal;font-weight:${weight};`)
+describe('hero title fonts', () => {
+  it('preloads only the font files used by the locale-specific titles', () => {
+    expect(heroTitleFontUrls.zh.every((url) => url.includes('MiSans-Heavy'))).toBe(true)
+    expect(heroTitleFontUrls.en).toHaveLength(1)
+    expect(heroTitleFontUrls.en[0]).toContain('space-grotesk')
+    const css = readFileSync(join(repoRoot, 'assets/css/hero-fonts.css'), 'utf8')
+    const faces = [...css.matchAll(/@font-face\{[^}]+\}/g)].map((match) => match[0])
+    const urls = [...heroTitleFontUrls.zh, ...heroTitleFontUrls.en]
+    expect(faces).toHaveLength(urls.length)
+    for (const url of urls) {
+      expect(existsSync(join(repoRoot, 'public', url.slice(1)))).toBe(true)
+      expect(faces.some((face) => face.includes(url) && face.includes('font-display:optional'))).toBe(true)
     }
-    expect(css.match(/@font-face/g)?.length ?? 0).toBeGreaterThan(150)
-    expect(css).toContain("url('/fonts/site/")
   })
 })
