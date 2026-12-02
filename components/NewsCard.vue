@@ -44,7 +44,7 @@ const label = computed(() => featuredArticleCategoryLabel(props.item))
 .news-card__media {
   position: relative;
   flex: none;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   background: var(--surface-card-alt);
 }

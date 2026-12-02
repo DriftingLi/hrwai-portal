@@ -559,8 +559,8 @@ useHead({
 }
 
 .related-cover-wrap {
-  width: 80px;
-  height: 60px;
+  width: 84px;
+  height: 56px;
   border-radius: var(--radius-md, 8px);
   overflow: hidden;
   flex-shrink: 0;
@@ -568,6 +568,7 @@ useHead({
 }
 
 .related-cover {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

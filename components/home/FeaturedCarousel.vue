@@ -161,7 +161,7 @@ onMounted(() => {
 
 .slide-link {
   display: grid;
-  grid-template-columns: clamp(150px, 24vw, 290px) minmax(0, 1fr);
+  grid-template-columns: clamp(150px, 24vw, 240px) minmax(0, 1fr);
   height: 100%;
   text-decoration: none;
 }
@@ -173,7 +173,8 @@ onMounted(() => {
 .slide-media {
   position: relative;
   background: var(--color-bg-page);
-  min-height: 150px;
+  aspect-ratio: 3 / 2;
+  align-self: stretch;
 }
 
 .slide-media img {
@@ -257,11 +258,7 @@ onMounted(() => {
 
 @media (max-width: 620px) {
   .slide-link {
-    grid-template-columns: minmax(84px, 29%) minmax(0, 1fr);
-  }
-
-  .slide-media {
-    min-height: 100px;
+    grid-template-columns: 43% minmax(0, 1fr);
   }
 
   .slide-body p {
