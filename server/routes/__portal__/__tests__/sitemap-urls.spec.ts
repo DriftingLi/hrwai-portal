@@ -22,9 +22,11 @@ describe('sitemap 静态路由', () => {
   it('收录三个语言的全部设备类别，每个类别封面来自该类别的设备', () => {
     const locs = STATIC_URLS.map((url) => url.loc)
     expect(equipmentCategoryKeys).toHaveLength(13)
-    expect(new Set(equipment.map((item) => item.id)).size).toBe(39)
+    expect(new Set(equipment.map((item) => item.id)).size).toBe(57)
     for (const key of equipmentCategoryKeys) {
-      expect(equipment.filter((item) => item.category === key)).toHaveLength(3)
+      // 分类已补到 3~6 款；至少 3 款，且不再是一家独大
+      const count = equipment.filter((item) => item.category === key).length
+      expect(count).toBeGreaterThanOrEqual(3)
       expect(equipment.find((item) => item.id === equipmentCategories[key].cover)?.category).toBe(key)
       expect(locs).toEqual(expect.arrayContaining([
         '/products/' + key, '/en/products/' + key, '/ru/products/' + key

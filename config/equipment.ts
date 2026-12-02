@@ -50,6 +50,18 @@ export const equipment: Equipment[] = [
     name: { zh: '小型一体式露天潜孔钻机', en: 'Compact Integrated DTH Drill Rig', ru: 'Компактная буровая установка погружного бурения' },
   },
   {
+    id: 'zega-uj21', category: 'drill-rigs', model: 'ZEGA UJ21',
+    name: { zh: '轮式掘进台车', en: 'Wheeled Drilling Jumbo', ru: 'Колёсная буровая каретка' },
+  },
+  {
+    id: 'zega-uj33', category: 'drill-rigs', model: 'ZEGA UJ33',
+    name: { zh: '三臂掘进台车', en: 'Three-boom Tunnelling Jumbo', ru: 'Трёхстреловая проходческая каретка' },
+  },
+  {
+    id: 'zega-up45', category: 'drill-rigs', model: 'ZEGA UP45',
+    name: { zh: '履带式潜孔采矿钻机', en: 'Crawler DTH Mining Drill Rig', ru: 'Гусеничная буровая установка для горных работ' },
+  },
+  {
     id: 'sy75c', category: 'excavators', model: 'SY75C',
     name: { zh: '小型液压挖掘机', en: 'Compact Hydraulic Excavator', ru: 'Компактный гидравлический экскаватор' },
   },
@@ -60,6 +72,18 @@ export const equipment: Equipment[] = [
   {
     id: 'sy305h-s', category: 'excavators', model: 'SY305H-S',
     name: { zh: '大型矿山型挖掘机', en: 'Heavy-duty Mining Excavator', ru: 'Карьерный гидравлический экскаватор' },
+  },
+  {
+    id: 'sy205c-s', category: 'excavators', model: 'SY205C-S',
+    name: { zh: '中型液压挖掘机', en: 'Medium Hydraulic Excavator', ru: 'Средний гидравлический экскаватор' },
+  },
+  {
+    id: 'sy265c-s', category: 'excavators', model: 'SY265C-S',
+    name: { zh: '中大型液压挖掘机', en: 'Upper-medium Hydraulic Excavator', ru: 'Гидравлический экскаватор повышенного класса' },
+  },
+  {
+    id: 'sy485h-s', category: 'excavators', model: 'SY485H-S',
+    name: { zh: '重型矿山挖掘机', en: 'Heavy Mining Excavator', ru: 'Тяжёлый карьерный экскаватор' },
   },
   {
     id: 'sw955k-s', category: 'loaders', model: 'SW955K-S',
@@ -74,6 +98,18 @@ export const equipment: Equipment[] = [
     name: { zh: '5吨级轮式装载机', en: '5-tonne Wheel Loader', ru: 'Колёсный погрузчик 5 т' },
   },
   {
+    id: '955t', category: 'loaders', model: '955T',
+    name: { zh: '5吨级轮式装载机', en: '5-tonne Wheel Loader', ru: 'Колёсный погрузчик 5 т' },
+  },
+  {
+    id: '956t', category: 'loaders', model: '956T',
+    name: { zh: '6吨级轮式装载机', en: '6-tonne Wheel Loader', ru: 'Колёсный погрузчик 6 т' },
+  },
+  {
+    id: '955gf', category: 'loaders', model: '955GF',
+    name: { zh: '5吨级重载装载机', en: '5-tonne Heavy-duty Loader', ru: 'Погрузчик повышенной грузоподъёмности' },
+  },
+  {
     id: heroEquipmentId, category: 'mining-trucks', model: 'NTE240',
     name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
   },
@@ -84,6 +120,18 @@ export const equipment: Equipment[] = [
   {
     id: 'nte260', category: 'mining-trucks', model: 'NTE260',
     name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
+  },
+  {
+    id: 'nte150', category: 'mining-trucks', model: 'NTE150',
+    name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
+  },
+  {
+    id: 'nte330', category: 'mining-trucks', model: 'NTE330',
+    name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
+  },
+  {
+    id: 'tr100e', category: 'mining-trucks', model: 'TR100E',
+    name: { zh: '机械传动矿用自卸车', en: 'Mechanical Drive Mining Truck', ru: 'Карьерный самосвал с механическим приводом' },
   },
   {
     id: 'sd17t-g', category: 'bulldozers', model: 'SD17T-G',
@@ -110,6 +158,18 @@ export const equipment: Equipment[] = [
     name: { zh: '平地机', en: 'Motor Grader', ru: 'Автогрейдер' },
   },
   {
+    id: '722gf', category: 'motor-graders', model: '722GF',
+    name: { zh: '平地机', en: 'Motor Grader', ru: 'Автогрейдер' },
+  },
+  {
+    id: '732gf', category: 'motor-graders', model: '732GF',
+    name: { zh: '大功率平地机', en: 'High-power Motor Grader', ru: 'Автогрейдер высокой мощности' },
+  },
+  {
+    id: 'stg335c-10', category: 'motor-graders', model: 'STG335C-10',
+    name: { zh: '矿用平地机', en: 'Mining Motor Grader', ru: 'Карьерный автогрейдер' },
+  },
+  {
     id: 'clw5251gsscdp', category: 'specialty-trucks', model: 'CLW5251GSSCDP',
     name: { zh: '洒水车', en: 'Water Sprinkler Truck', ru: 'Поливомоечная машина' },
   },
@@ -132,6 +192,18 @@ export const equipment: Equipment[] = [
   {
     id: 'ykr-vibrating-screen', category: 'crushing-screening', model: 'YKR-H/SK',
     name: { zh: '圆振动筛', en: 'Circular Vibrating Screen', ru: 'Грохот с круговыми колебаниями' },
+  },
+  {
+    id: 'mc-cone-crusher', category: 'crushing-screening', model: 'MC',
+    name: { zh: '多缸圆锥破碎机', en: 'Multi-cylinder Cone Crusher', ru: 'Многогидроцилиндровая конусная дробилка' },
+  },
+  {
+    id: 'gc-gyratory-crusher', category: 'crushing-screening', model: 'GC',
+    name: { zh: '旋回破碎机', en: 'Gyratory Crusher', ru: 'Конусная дробилка крупного дробления' },
+  },
+  {
+    id: 'hfs-v-screen', category: 'crushing-screening', model: 'HFS/V',
+    name: { zh: '液压高频振动筛', en: 'Hydraulic High-frequency Screen', ru: 'Высокочастотный гидравлический грохот' },
   },
   {
     id: 'gzg-vibrating-feeder', category: 'feeding-conveying', model: 'GZG',
