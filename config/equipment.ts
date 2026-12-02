@@ -22,14 +22,11 @@ export const equipmentCategoryKeys = Object.keys(equipmentCategories) as Equipme
 export function isEquipmentCategory(value: string): value is EquipmentCategory {
   return Object.hasOwn(equipmentCategories, value)
 }
-type Bilingual = { zh: string; en: string }
-
 export interface Equipment {
   id: string
   category: EquipmentCategory
   name: Record<PortalLocale, string>
   model?: string
-  maker?: Bilingual
 }
 
 export const heroEquipmentId = 'nte240'
@@ -38,77 +35,115 @@ export function equipmentImage(id: string) {
   return '/images/equipment/' + id + '.webp'
 }
 
-// Worksheet image rows 2–25, in the original order. Row 26 has no photo.
+// Three listings per category, one machine per model.
 export const equipment: Equipment[] = [
   {
     id: 'zgyx-420ta-1', category: 'drill-rigs', model: 'ZGYX 420TA-1',
     name: { zh: '分体式露天潜孔钻机', en: 'Surface DTH Drill Rig', ru: 'Станок погружного бурения для открытых работ' },
-    maker: { zh: '浙江志高机械', en: 'Zhigao Machinery' }
+  },
+  {
+    id: 'zega-d345a', category: 'drill-rigs', model: 'ZEGA D345A',
+    name: { zh: '整体式露天潜孔钻机', en: 'Integrated Surface DTH Drill Rig', ru: 'Самоходная буровая установка погружного бурения' },
+  },
+  {
+    id: 'zega-d535t', category: 'drill-rigs', model: 'ZEGA D535T+',
+    name: { zh: '小型一体式露天潜孔钻机', en: 'Compact Integrated DTH Drill Rig', ru: 'Компактная буровая установка погружного бурения' },
   },
   {
     id: 'sy75c', category: 'excavators', model: 'SY75C',
     name: { zh: '小型液压挖掘机', en: 'Compact Hydraulic Excavator', ru: 'Компактный гидравлический экскаватор' },
-    maker: { zh: '三一重工', en: 'SANY' }
+  },
+  {
+    id: 'sy215c-s', category: 'excavators', model: 'SY215C-S',
+    name: { zh: '中型液压挖掘机', en: 'Medium Hydraulic Excavator', ru: 'Средний гидравлический экскаватор' },
+  },
+  {
+    id: 'sy305h-s', category: 'excavators', model: 'SY305H-S',
+    name: { zh: '大型矿山型挖掘机', en: 'Heavy-duty Mining Excavator', ru: 'Карьерный гидравлический экскаватор' },
   },
   {
     id: 'sw955k-s', category: 'loaders', model: 'SW955K-S',
     name: { zh: '轮式装载机', en: 'Wheel Loader', ru: 'Колёсный погрузчик' },
-    maker: { zh: '三一重工', en: 'SANY' }
   },
   {
     id: 'lg855t-e', category: 'loaders', model: 'LG855T-E',
     name: { zh: '电动轮式装载机', en: 'Electric Wheel Loader', ru: 'Электрический колёсный погрузчик' },
-    maker: { zh: '龙工', en: 'Lonking' }
+  },
+  {
+    id: '956gf', category: 'loaders', model: '956GF',
+    name: { zh: '5吨级轮式装载机', en: '5-tonne Wheel Loader', ru: 'Колёсный погрузчик 5 т' },
   },
   {
     id: heroEquipmentId, category: 'mining-trucks', model: 'NTE240',
     name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
-    maker: { zh: '北方股份', en: 'NHL' }
+  },
+  {
+    id: 'nte200', category: 'mining-trucks', model: 'NTE200',
+    name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
+  },
+  {
+    id: 'nte260', category: 'mining-trucks', model: 'NTE260',
+    name: { zh: '电传动矿用自卸车', en: 'Electric Drive Mining Truck', ru: 'Карьерный самосвал с электроприводом' },
   },
   {
     id: 'sd17t-g', category: 'bulldozers', model: 'SD17T-G',
     name: { zh: '推土机', en: 'Bulldozer', ru: 'Бульдозер' },
-    maker: { zh: '山推', en: 'Shantui' }
+  },
+  {
+    id: 'dh17-g', category: 'bulldozers', model: 'DH17-G',
+    name: { zh: '全液压推土机', en: 'Hydrostatic Bulldozer', ru: 'Гидростатический бульдозер' },
+  },
+  {
+    id: 'sd34-g', category: 'bulldozers', model: 'SD34-G',
+    name: { zh: '大型推土机', en: 'Heavy Bulldozer', ru: 'Тяжёлый бульдозер' },
   },
   {
     id: '717gf', category: 'motor-graders', model: '717GF',
     name: { zh: '平地机', en: 'Motor Grader', ru: 'Автогрейдер' },
-    maker: { zh: '国机常林', en: 'SINOMACH Changlin' }
+  },
+  {
+    id: '719gf', category: 'motor-graders', model: '719GF',
+    name: { zh: '平地机', en: 'Motor Grader', ru: 'Автогрейдер' },
+  },
+  {
+    id: '726gf', category: 'motor-graders', model: '726GF',
+    name: { zh: '平地机', en: 'Motor Grader', ru: 'Автогрейдер' },
   },
   {
     id: 'clw5251gsscdp', category: 'specialty-trucks', model: 'CLW5251GSSCDP',
     name: { zh: '洒水车', en: 'Water Sprinkler Truck', ru: 'Поливомоечная машина' },
-    maker: { zh: '程力专汽', en: 'Chengli Special Automobile' }
   },
   {
     id: 'csc5180gjyb6', category: 'specialty-trucks', model: 'CSC5180GJYB6',
     name: { zh: '加油车', en: 'Refueling Truck', ru: 'Автотопливозаправщик' },
-    maker: { zh: '楚胜汽车', en: 'Chusheng Vehicle Group' }
+  },
+  {
+    id: 'dust-suppression-truck', category: 'specialty-trucks', model: 'CL5185TDYZ6YC',
+    name: { zh: '多功能抑尘车', en: 'Dust Suppression Truck', ru: 'Пылеподавляющая машина' },
   },
   {
     id: 'jc-jaw-crusher', category: 'crushing-screening', model: 'JC',
     name: { zh: '颚式破碎机', en: 'Jaw Crusher', ru: 'Щёковая дробилка' },
-    maker: { zh: '南昌矿机', en: 'Nanchang Mineral Systems' }
   },
   {
     id: 'hs-impact-crusher', category: 'crushing-screening', model: 'HS',
     name: { zh: '反击式破碎机', en: 'Impact Crusher', ru: 'Роторная дробилка' },
-    maker: { zh: '南昌矿机', en: 'Nanchang Mineral Systems' }
   },
   {
     id: 'ykr-vibrating-screen', category: 'crushing-screening', model: 'YKR-H/SK',
     name: { zh: '圆振动筛', en: 'Circular Vibrating Screen', ru: 'Грохот с круговыми колебаниями' },
-    maker: { zh: '南昌矿机', en: 'Nanchang Mineral Systems' }
   },
   {
     id: 'gzg-vibrating-feeder', category: 'feeding-conveying', model: 'GZG',
     name: { zh: '电机振动给料机', en: 'Motor-driven Vibrating Feeder', ru: 'Вибрационный питатель с электроприводом' },
-    maker: { zh: '河南威猛', en: 'Winner Group' }
   },
   {
     id: 'dt-belt-conveyor', category: 'feeding-conveying', model: 'DT75 / DTⅡ / DTⅡ(A)',
     name: { zh: '固定带式输送机', en: 'Fixed Belt Conveyor', ru: 'Стационарный ленточный конвейер' },
-    maker: { zh: '衡阳运输机械', en: 'Hengyang Conveying Machinery' }
+  },
+  {
+    id: 'dg-pipe-belt-conveyor', category: 'feeding-conveying', model: 'DG',
+    name: { zh: '圆管带式输送机', en: 'Pipe Belt Conveyor', ru: 'Трубчатый ленточный конвейер' },
   },
   {
     id: 'ball-mill', category: 'mineral-processing',
@@ -117,46 +152,45 @@ export const equipment: Equipment[] = [
   {
     id: 'kyf-flotation-cell', category: 'mineral-processing', model: 'KYF',
     name: { zh: '浮选机', en: 'Flotation Cell', ru: 'Флотационная машина' },
-    maker: { zh: '北矿机电', en: 'BGRIMM Machinery' }
   },
   {
     id: 'magnetic-separator', category: 'mineral-processing',
     name: { zh: '上吸式磁选机', en: 'Top-pick Magnetic Separator', ru: 'Магнитный сепаратор верхнего съёма' },
-    maker: { zh: '山东华特磁电', en: 'Huate Magnet' }
-  },
-  {
-    id: 'bk-conditioning-tank', category: 'mineral-processing', model: 'BK',
-    name: { zh: '矿浆调浆搅拌槽', en: 'Slurry Conditioning Tank', ru: 'Контактный чан для пульпы' },
-    maker: { zh: '北矿机电', en: 'BGRIMM Machinery' }
   },
   {
     id: 'center-drive-thickener', category: 'dewatering-drying',
     name: { zh: '中心传动式浓缩机', en: 'Center-drive Thickener', ru: 'Сгуститель с центральным приводом' },
-    maker: { zh: '浙江黄金机械厂', en: 'Zhejiang Gold Machinery' }
   },
   {
     id: 'filter-press', category: 'dewatering-drying',
     name: { zh: '智能压滤机', en: 'Intelligent Filter Press', ru: 'Автоматизированный фильтр-пресс' },
-    maker: { zh: '景津装备', en: 'Jingjin Equipment' }
   },
   {
     id: 'rotary-dryer', category: 'dewatering-drying',
     name: { zh: '回转式烘干机', en: 'Rotary Dryer', ru: 'Барабанная сушилка' },
-    maker: { zh: '江苏鹏飞', en: 'Jiangsu Pengfei Group' }
   },
   {
     id: 'weichai-generator', category: 'power-air', model: '2812–4125 kVA',
     name: { zh: '柴油发电机组', en: 'Diesel Generator Set', ru: 'Дизельная генераторная установка' },
-    maker: { zh: '潍柴动力', en: 'Weichai Power' }
   },
   {
     id: 'screw-air-compressor', category: 'power-air',
     name: { zh: '螺杆式空气压缩机', en: 'Screw Air Compressor', ru: 'Винтовой воздушный компрессор' },
-    maker: { zh: '开山集团', en: 'Kaishan Group' }
+  },
+  {
+    id: 'portable-screw-compressor', category: 'power-air', model: 'LGCY-17/17T',
+    name: { zh: '移动式柴油螺杆空压机', en: 'Portable Diesel Screw Air Compressor', ru: 'Передвижной дизельный винтовой компрессор' },
   },
   {
     id: 'multistage-mine-pump', category: 'mining-pumps',
     name: { zh: '矿用多级泵', en: 'Multistage Mine Pump', ru: 'Многоступенчатый шахтный насос' },
-    maker: { zh: '凯泉泵业', en: 'Kaiquan Pump' }
+  },
+  {
+    id: 'dp-self-balancing-multistage-pump', category: 'mining-pumps', model: 'DP',
+    name: { zh: '自平衡多级离心泵', en: 'Self-balancing Multistage Centrifugal Pump', ru: 'Самобалансирующийся многоступенчатый центробежный насос' },
+  },
+  {
+    id: 'kaiquan-zhajiang', category: 'mining-pumps',
+    name: { zh: '渣浆泵', en: 'Slurry Pump', ru: 'Шламовый насос' },
   }
 ]

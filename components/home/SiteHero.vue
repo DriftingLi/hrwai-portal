@@ -2,7 +2,7 @@
   <section id="hero" class="site-hero" aria-labelledby="hero-title">
     <div class="portal-shell hero-inner">
       <div class="hero-copy">
-        <h1 id="hero-title">{{ copy.title }}</h1>
+        <h1 id="hero-title">{{ title }}</h1>
         <p>{{ copy.description }}</p>
         <a class="hero-action" href="#products">
           {{ copy.action }} <span aria-hidden="true">↓</span>
@@ -29,26 +29,26 @@
 import { portalHeroImage, portalHeroSizes, portalHeroSrcset } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
-const { locale } = usePortalLocale()
+const { locale, identity } = usePortalLocale()
 const heroCopy = {
   zh: {
-    title: '矿山与工程设备', description: '按设备类别查看实拍、型号和厂商信息。', action: '浏览设备',
+    description: '按设备类别查看实拍和型号。', action: '浏览设备',
     image: '多种矿山和工程设备分布在露天矿山的作业台阶上', caption: '露天矿山作业场景示意'
   },
   en: {
-    title: 'Mining & Construction Equipment',
-    description: 'Browse equipment photos, models and manufacturers by category.',
+    description: 'Browse equipment photos and models by category.',
     action: 'Browse equipment', image: 'Mining and construction machines arranged on benches in an open-pit mine',
     caption: 'Open-pit mine illustration'
   },
   ru: {
-    title: 'Горная и строительная техника',
-    description: 'Фотографии, модели и производители техники по категориям.',
+    description: 'Фотографии и модели техники по категориям.',
     action: 'Смотреть каталог', image: 'Горная и строительная техника на уступах открытого карьера',
     caption: 'Иллюстрация работ в карьере'
   }
 }
 const copy = computed(() => heroCopy[locale.value])
+// The hero headline is the site name, so it stays in sync with the rest of the portal.
+const title = computed(() => identity.value.name)
 </script>
 
 <style scoped>

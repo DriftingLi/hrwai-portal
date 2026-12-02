@@ -16,7 +16,6 @@
           <div class="model-details">
             <h2>{{ item.name[locale] }}</h2>
             <p v-if="item.model" class="model-code">{{ item.model }}</p>
-            <p v-if="item.maker" class="model-maker">{{ item.maker[locale === 'ru' ? 'en' : locale] }}</p>
           </div>
           <button
             type="button"
@@ -220,11 +219,6 @@ function onInquiryClosed() {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--color-primary-700);
-}
-
-.model-maker {
-  font-size: 14px;
-  color: var(--color-text-secondary);
 }
 
 .inquiry-button {
