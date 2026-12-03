@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import type { TocItem } from '~/utils/markdown'
 import { useNewsCopy } from '~/composables/useNewsCopy'
 
@@ -56,7 +56,6 @@ const props = withDefaults(
 )
 
 const activeId = ref('')
-let observer: IntersectionObserver | null = null
 
 function jump(id: string) {
   const reduced =
@@ -68,24 +67,24 @@ function jump(id: string) {
 }
 
 onMounted(() => {
-  if (props.variant !== 'desktop') return
-  const headings = Array.from(document.querySelectorAll<HTMLHeadingElement>('.markdown-body h2[id], .markdown-body h3[id]'))
-  if (headings.length === 0 || typeof IntersectionObserver === 'undefined') return
-  observer = new IntersectionObserver(
-    (entries) => {
-      // 取视口最上方的可见标题为当前小节
-      const visible = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-      if (visible?.target.id) activeId.value = visible.target.id
-    },
-    { rootMargin: '-80px 0px -65% 0px', threshold: 0 }
-  )
-  headings.forEach((h) => observer!.observe(h))
-})
-
-onBeforeUnmount(() => {
-  observer?.disconnect()
+  if (props.variant !== 'desktop' || typeof IntersectionObserver === 'undefined') return
+  watch(() => props.items, (items, _, onCleanup) => {
+    activeId.value = ''
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(entry => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+        if (visible?.target.id) activeId.value = visible.target.id
+      },
+      { rootMargin: '-80px 0px -65% 0px', threshold: 0 }
+    )
+    for (const { id } of items) {
+      const heading = document.getElementById(id)
+      if (heading) observer.observe(heading)
+    }
+    onCleanup(() => observer.disconnect())
+  }, { immediate: true, flush: 'post' })
 })
 </script>
 

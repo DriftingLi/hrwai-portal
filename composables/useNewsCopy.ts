@@ -9,7 +9,7 @@ const labels = {
     source: '来源：', views: (count: number) => '阅读 ' + count,
     copyLink: '复制链接', copied: '已复制', previousArticle: '上一篇', nextArticle: '下一篇',
     noNewer: '没有更新的文章了', noOlder: '没有更早的文章了', related: '相关资讯', noRelated: '暂无相关资讯',
-    contents: '目录', articleContents: '文章目录', imageViewer: '图片查看', previousImage: '上一张',
+    contents: '目录', articleContents: '文章目录', darkReading: '深色模式', imageViewer: '图片查看', previousImage: '上一张',
     nextImage: '下一张', enlargedImage: '图片放大查看', close: '关闭',
     documentError: '文档加载失败', documentRetry: '文件可能已被移除，或网络异常。请刷新重试。'
   },
@@ -21,7 +21,7 @@ const labels = {
     source: 'Source:', views: (count: number) => count + (count === 1 ? ' view' : ' views'),
     copyLink: 'Copy link', copied: 'Link copied', previousArticle: 'Previous article', nextArticle: 'Next article',
     noNewer: 'No newer articles', noOlder: 'No older articles', related: 'Related news', noRelated: 'No related news',
-    contents: 'Contents', articleContents: 'Article contents', imageViewer: 'Image viewer', previousImage: 'Previous image',
+    contents: 'Contents', articleContents: 'Article contents', darkReading: 'Dark mode', imageViewer: 'Image viewer', previousImage: 'Previous image',
     nextImage: 'Next image', enlargedImage: 'Enlarged article image', close: 'Close',
     documentError: 'Unable to load the document', documentRetry: 'Refresh the page to try again.'
   },
@@ -33,7 +33,7 @@ const labels = {
     source: 'Источник:', views: (count: number) => 'Просмотров: ' + count,
     copyLink: 'Скопировать ссылку', copied: 'Ссылка скопирована', previousArticle: 'Предыдущая статья', nextArticle: 'Следующая статья',
     noNewer: 'Более новых статей нет', noOlder: 'Более ранних статей нет', related: 'Похожие новости', noRelated: 'Похожих новостей нет',
-    contents: 'Оглавление', articleContents: 'Оглавление статьи', imageViewer: 'Просмотр изображений', previousImage: 'Предыдущее изображение',
+    contents: 'Оглавление', articleContents: 'Оглавление статьи', darkReading: 'Тёмный режим', imageViewer: 'Просмотр изображений', previousImage: 'Предыдущее изображение',
     nextImage: 'Следующее изображение', enlargedImage: 'Увеличенное изображение', close: 'Закрыть',
     documentError: 'Не удалось загрузить документ', documentRetry: 'Обновите страницу и попробуйте снова.'
   }

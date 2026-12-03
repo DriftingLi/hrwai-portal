@@ -16,6 +16,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNewsCopy } from '~/composables/useNewsCopy'
+import { collectDocxToc } from '~/utils/docxToc'
+import type { TocItem } from '~/utils/markdown'
 
 const copy = useNewsCopy()
 
@@ -32,6 +34,7 @@ const copy = useNewsCopy()
  *   3. 换文件/卸载先清容器，否则旧节点残留。
  */
 const props = withDefaults(defineProps<{ src?: string }>(), { src: '' })
+const emit = defineEmits<{ toc: [items: TocItem[]] }>()
 
 const bodyRef = ref<HTMLElement | null>(null)
 const styleRef = ref<HTMLElement | null>(null)
@@ -39,7 +42,6 @@ const loading = ref(false)
 const failed = ref(false)
 /** 竞态守卫：换文件/卸载时作废在飞渲染 */
 let renderToken = 0
-let unmounted = false
 
 function clearContainers() {
   if (bodyRef.value) bodyRef.value.innerHTML = ''
@@ -49,6 +51,7 @@ function clearContainers() {
 async function renderDocx(url: string) {
   const token = ++renderToken
   clearContainers()
+  emit('toc', [])
   failed.value = false
   if (!url || !bodyRef.value) {
     loading.value = false
@@ -63,7 +66,9 @@ async function renderDocx(url: string) {
     if (!res.ok) throw new Error(`下载文档失败：${res.status}`)
     const blob = await res.blob()
     if (token !== renderToken) return
-    await renderAsync(blob, bodyRef.value, styleRef.value ?? undefined, {
+    const body = document.createElement('div')
+    const styles = document.createElement('div')
+    const word = await renderAsync(blob, body, styles, {
       inWrapper: true,
       breakPages: false,
       ignoreWidth: true,
@@ -72,10 +77,10 @@ async function renderDocx(url: string) {
       renderFooters: true,
       useBase64URL: false
     })
-    if (token !== renderToken) {
-      clearContainers()
-      return
-    }
+    if (token !== renderToken || !bodyRef.value || !styleRef.value) return
+    styleRef.value.replaceChildren(...styles.childNodes)
+    bodyRef.value.replaceChildren(...body.childNodes)
+    emit('toc', collectDocxToc(bodyRef.value, word.stylesPart?.styles))
   } catch {
     if (token === renderToken) failed.value = true
   } finally {
@@ -96,7 +101,6 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  unmounted = true
   renderToken++
   clearContainers()
 })
@@ -114,7 +118,9 @@ onBeforeUnmount(() => {
 
 .docx-document__body :deep(.docx-wrapper > section.docx) {
   width: 100%;
-  padding: clamp(0px, calc((100% - 680px) / 2), 24px) !important;
+  padding: 0 !important;
+  background: transparent;
+  box-shadow: none;
   overflow-wrap: anywhere;
   margin-bottom: 16px;
 }

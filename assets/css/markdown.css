@@ -184,6 +184,34 @@
   margin-right: 6px;
 }
 
+.reading-dark .markdown-body {
+  color: var(--color-text-primary);
+}
+
+.reading-dark .markdown-body :is(h1, h2, h3, h4, h5, h6, strong, pre code) {
+  color: inherit;
+}
+
+.reading-dark .markdown-body :is(h2, hr, th, td, pre) {
+  border-color: var(--color-border);
+}
+
+.reading-dark .markdown-body :is(th, td, blockquote) {
+  color: var(--color-text-secondary);
+}
+
+.reading-dark .markdown-body :is(th, tbody tr:hover, blockquote, pre, :not(pre) > code) {
+  background-color: var(--surface-card-alt);
+}
+
+.reading-dark .markdown-body :is(h1, blockquote) {
+  border-color: var(--color-primary-500);
+}
+
+.reading-dark .markdown-body :is(a, :not(pre) > code) {
+  color: var(--color-primary-400);
+}
+
 @media screen and (max-width: 768px) {
   .markdown-body {
     font-size: 14px;

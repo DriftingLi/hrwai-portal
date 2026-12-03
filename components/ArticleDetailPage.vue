@@ -1,5 +1,5 @@
 <template>
-  <div class="content-detail-page">
+  <div class="content-detail-page" :class="{ 'reading-dark': darkReading }">
     <!-- 阅读进度条 -->
     <div class="reading-progress" aria-hidden="true">
       <div class="reading-progress-bar" :style="{ transform: `scaleX(${progress})` }"></div>
@@ -8,7 +8,15 @@
       <template v-if="detail && onCanonicalPath">
         <!-- 文章头部 -->
         <header class="article-header">
-          <span v-if="articleCategory" class="article-tag">{{ articleCategory }}</span>
+          <div class="article-header-tools">
+            <span v-if="articleCategory" class="article-tag">{{ articleCategory }}</span>
+            <button type="button" class="reading-theme-button" :aria-pressed="darkReading" @click="toggleReadingTheme">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z" />
+              </svg>
+              {{ copy.darkReading }}
+            </button>
+          </div>
           <h1 class="article-title">{{ detail.title }}</h1>
           <div class="article-meta">
             <span v-if="detail.source" class="meta-item">
@@ -46,7 +54,7 @@
               故套 ClientOnly：SSR 期出的是加载骨架，正文体积不进首屏 HTML。
             -->
             <ClientOnly v-if="isDocx">
-              <DocxDocument :src="resolveFileUrl(detail.docx_url)" />
+              <DocxDocument :src="resolveFileUrl(detail.docx_url)" @toc="docxToc = $event" />
               <template #fallback>
                 <div class="docx-fallback" aria-hidden="true" />
               </template>
@@ -147,7 +155,7 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { featuredArticleCategoryLabel, featuredArticlePath } from '~/api/featured'
 import { equipmentImage, heroEquipmentId } from '~/config/equipment'
 import { resolveFileUrl } from '~/utils/fileUrl'
-import { renderMarkdown, extractToc } from '~/utils/markdown'
+import { renderMarkdown, extractToc, type TocItem } from '~/utils/markdown'
 import { formatDate } from '~/utils/formatDate'
 import { seoDescription } from '~/utils/seo'
 import { useSiteLinks } from '~/composables/useSiteLinks'
@@ -160,6 +168,25 @@ const { site } = useSiteLinks()
 const { identity, metadata } = usePortalLocale()
 const copy = useNewsCopy()
 const { getPublicDetail, incrementView } = useFeaturedApi()
+const darkReading = useState('article-dark-reading', () => false)
+const readingThemeStorageKey = 'portal-reading-theme'
+
+onMounted(() => {
+  try {
+    darkReading.value = localStorage.getItem(readingThemeStorageKey) === 'dark'
+  } catch {
+    // 阅读模式仍可切换，存储不可用时仅在当前会话生效。
+  }
+})
+
+function toggleReadingTheme() {
+  darkReading.value = !darkReading.value
+  try {
+    localStorage.setItem(readingThemeStorageKey, darkReading.value ? 'dark' : 'light')
+  } catch {
+    // 阅读模式不依赖存储。
+  }
+}
 
 const id = Number(route.params.id)
 if (!/^\d+$/.test(String(route.params.id)) || !Number.isSafeInteger(id) || id < 1) {
@@ -203,8 +230,8 @@ const renderedContent = computed(() => renderMarkdown(detail.value?.content ?? '
 /** 正文是否为导入的原始 Word（2026-11）：是则换 docx-preview 渲染，不看 content */
 const isDocx = computed(() => detail.value?.content_type === 'docx' && Boolean(detail.value?.docx_url))
 
-// 文章目录（h2/h3 锚点，id 由 renderMarkdown 注入）；docx 正文没有可提取的标题锚点
-const toc = computed(() => (isDocx.value ? [] : extractToc(renderedContent.value)))
+const docxToc = ref<TocItem[]>([])
+const toc = computed(() => isDocx.value ? docxToc.value : extractToc(renderedContent.value))
 
 // ===== 阅读进度条（scroll → 文章区域滚动比例） =====
 const progress = ref(0)
@@ -308,6 +335,23 @@ useHead({
   min-height: 100dvh;
 }
 
+.content-detail-page.reading-dark {
+  color-scheme: dark;
+  --color-bg-page: #171817;
+  --color-bg-card: #242523;
+  --surface-card-alt: #2e302c;
+  --color-text-primary: #f0eee8;
+  --color-text-secondary: #d5d1c7;
+  --color-text-tertiary: #b9b5ab;
+  --color-border: #55574f;
+  --color-border-light: #41433d;
+  --color-primary-400: #f3b280;
+  --color-primary-500: #eea66e;
+  --color-primary-600: #f6ba8d;
+  --color-success: #71d7a2;
+  color: var(--color-text-primary);
+}
+
 .content-detail-page .container {
   max-width: 1440px;
   margin: 0 auto;
@@ -316,11 +360,44 @@ useHead({
 
 /* 文章头部 */
 .article-header {
-  background: #fff;
+  background: var(--color-bg-card);
   border-radius: var(--radius-lg, 12px);
   padding: 40px 48px;
   margin-bottom: 32px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.article-header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.reading-theme-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full, 999px);
+  background: var(--surface-card-alt);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reading-theme-button svg {
+  flex: none;
+}
+
+.reading-theme-button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--color-primary-500);
+  color: var(--color-primary-600);
 }
 
 .article-tag {
@@ -331,7 +408,6 @@ useHead({
   font-weight: 600;
   padding: 6px 14px;
   border-radius: var(--radius-full, 999px);
-  margin-bottom: 16px;
   letter-spacing: 0.5px;
 }
 
@@ -367,11 +443,29 @@ useHead({
 }
 
 .article-main {
-  background: #fff;
+  background: var(--color-bg-card);
   border-radius: var(--radius-lg, 12px);
   padding: clamp(24px, 3vw, 40px) clamp(14px, 2.4vw, 36px);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   min-width: 0;
+}
+
+/* Word retains authored colors, including inline styles. Apply a reading palette
+   to the rendered document and restore the original colors of embedded images. */
+.reading-dark :deep(.docx-document__body) {
+  color-scheme: light;
+  color: #171714;
+  background: #dbdadc;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.reading-dark :deep(.docx-document__body img) {
+  filter: hue-rotate(180deg) invert(1);
+}
+
+.article-main :deep(.markdown-body :is(h2, h3)[id]),
+.article-main :deep(.docx-document [role='heading'][id]) {
+  scroll-margin-top: 106px;
 }
 
 /* ===== 升级：阅读进度条 ===== */
@@ -406,7 +500,7 @@ useHead({
   padding: 8px 18px;
   border-radius: var(--radius-full, 9999px);
   border: 1px solid var(--color-border, #e2e8f0);
-  background: #fff;
+  background: var(--color-bg-card);
   color: var(--color-text-secondary, #475569);
   font-size: 14px;
   font-weight: 500;
@@ -496,7 +590,7 @@ useHead({
 }
 
 .article-sidebar {
-  background: #fff;
+  background: var(--color-bg-card);
   border-radius: var(--radius-lg, 12px);
   padding: 24px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
@@ -679,5 +773,10 @@ useHead({
   min-height: 480px;
   border-radius: 8px;
   background-color: #f5f7fa;
+}
+
+.reading-dark .docx-fallback,
+.reading-dark :deep(.docx-skeleton__block) {
+  background-color: var(--surface-card-alt);
 }
 </style>
