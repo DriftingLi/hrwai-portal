@@ -66,7 +66,8 @@ async function renderDocx(url: string) {
     await renderAsync(blob, bodyRef.value, styleRef.value ?? undefined, {
       inWrapper: true,
       breakPages: false,
-      ignoreWidth: false,
+      ignoreWidth: true,
+      ignoreHeight: true,
       renderHeaders: true,
       renderFooters: true,
       useBase64URL: false
@@ -102,11 +103,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.docx-document {
-  /* docx-preview 输出固定版心宽度的 .docx-wrapper：窄屏靠横向滚动兜住，不压扁排版 */
-  overflow-x: auto;
-}
-
 .docx-document__style {
   display: none;
 }
@@ -117,13 +113,36 @@ onBeforeUnmount(() => {
 }
 
 .docx-document__body :deep(.docx-wrapper > section.docx) {
+  width: 100%;
+  padding: clamp(0px, calc((100% - 680px) / 2), 24px) !important;
+  overflow-wrap: anywhere;
   margin-bottom: 16px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
-  border-radius: 8px;
 }
 
 .docx-document__body :deep(table) {
   max-width: 100%;
+  table-layout: fixed;
+}
+
+.docx-document__body :deep(:is(col, td, th)) {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* Word 图片外层也带固定尺寸，随正文缩放时让它跟随图片高度。 */
+.docx-document__body :deep(:is(img, div:has(> img))) {
+  max-width: 100%;
+  height: auto !important;
+}
+
+@media (max-width: 600px) {
+  .docx-document__body :deep(section.docx > article) {
+    column-count: 1 !important;
+  }
+
+  .docx-document__body :deep(:is(td, th)) {
+    padding-inline: 4px !important;
+  }
 }
 
 .docx-error {
