@@ -8,6 +8,7 @@ import { buildSiteUrl } from './utils/siteUrl'
 const siteUrl = buildSiteUrl('/', process.env.PORTAL_SITE_URL || '').replace(/\/$/, '')
 
 // 训练站入口（易道域族）。门户换域名后功能服务可能仍在原域，故与站点地址分开配置。
+const aiBase = (process.env.PORTAL_AI_URL || 'https://ai.gdyidao.cn').replace(/\/+$/, '')
 const trainingBase = (process.env.PORTAL_TRAINING_URL || 'https://training.gdyidao.cn').replace(/\/+$/, '')
 
 // ICP 备案号随域名变化：当前为 hrwai.cn 的备案号（2026-10 完成备案）；
@@ -36,6 +37,7 @@ export default defineNuxtConfig({
   // NUXT_API_INTERNAL_BASE    SSR 直连后端的地址（dev 默认本机 8080）
   // PORTAL_SITE_URL           canonical/OG/sitemap 使用的站点地址（如 https://www.hrwai.cn）
   // PORTAL_TRAINING_URL       训练站入口（缺省 https://training.gdyidao.cn）
+  // PORTAL_AI_URL             AI 工作台（缺省 https://ai.gdyidao.cn）
   // PORTAL_ICP                页脚 ICP 备案号；缺省为当前站点备案号
   // NUXT_PUBLIC_BAIDU_VERIFICATION  百度站长验证码，留空则不输出验证 meta
   runtimeConfig: {
@@ -47,6 +49,7 @@ export default defineNuxtConfig({
     public: {
       siteUrl,
       trainingBase,
+      aiBase,
       icp,
       baiduVerification: ''
     }

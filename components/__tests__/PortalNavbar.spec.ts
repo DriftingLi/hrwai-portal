@@ -8,7 +8,7 @@ describe('PortalNavbar', () => {
     const nav = await mountSuspended(PortalNavbar, { route: '/zh#products' })
     expect(nav.find('.header-brand').text()).toBe('和润天下/工程车之家')
     expect(nav.findAll('.header-nav a').map((link) => link.attributes('href'))).toEqual([
-      '/zh#products', '/news', '#footer'
+      '/zh#products', '/news', 'https://ai.gdyidao.cn/agents/valuation', '#footer'
     ])
     expect(nav.get('.header-nav a.active').text()).toBe('产品展示')
     expect(nav.get('.language-nav a').attributes('href')).toBe('/en#products')

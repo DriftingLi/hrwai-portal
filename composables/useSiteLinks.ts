@@ -9,6 +9,7 @@ export function useSiteLinks() {
   return {
     /** 训练/讲师等易道侧功能入口 */
     training: (path = '/') => buildServiceUrl(trainingBase, path),
+    ai: (path = '/') => buildServiceUrl(config.public.aiBase as string, path),
     /** 站点自身链接（canonical / OG / 内部跳转） */
     site: (path = '/') => buildSiteUrl(path, siteBase)
   }

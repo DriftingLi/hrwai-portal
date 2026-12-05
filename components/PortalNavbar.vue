@@ -14,6 +14,7 @@
         <NuxtLink :to="archivePath" :class="{ active: onNews }">
           {{ locale === 'ru' ? 'Новости' : identity.featured }}
         </NuxtLink>
+        <a v-if="locale === 'zh'" :href="valuationUrl">残值评估</a>
         <a href="#footer">{{ identity.contact }}</a>
       </nav>
 
@@ -41,6 +42,7 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, productCategoryFromPath, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
+const valuationUrl = useSiteLinks().ai('/agents/valuation')
 const { archivePath, homePath, identity, locale } = usePortalLocale()
 const navLabels = {
   zh: { skip: '跳至主要内容', main: '主导航', language: '站点语言' },
