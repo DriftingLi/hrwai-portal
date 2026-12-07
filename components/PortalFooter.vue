@@ -16,7 +16,16 @@
         </section>
 
         <div>
-          <NuxtLink :to="homePath" class="footer-brand">{{ identity.brand }}</NuxtLink>
+          <NuxtLink :to="homePath" class="footer-brand">
+            <img :src="portalFullLogo" alt="和润天下 / HRWAI-TECH" width="216" height="80" loading="lazy" />
+            <img
+              :src="equipmentBrandLogos[locale]"
+              :alt="identity.name"
+              width="216"
+              height="80"
+              loading="lazy"
+            />
+          </NuxtLink>
           <p class="footer-description">{{ identity.description }}</p>
         </div>
       </div>
@@ -81,6 +90,7 @@
 
 <script setup lang="ts">
 import { externalMallUrl } from '~/config/links'
+import { equipmentBrandLogos, portalFullLogo } from '~/config/portalBrand'
 import { portalEmail, portalPhones, portalWechatQr, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -189,9 +199,16 @@ const { public: { icp } } = useRuntimeConfig()
 }
 
 .footer-brand {
-  color: white;
-  font-size: 19px;
-  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+}
+
+.footer-brand img {
+  max-width: 100%;
+  height: auto;
 }
 
 .footer-description {
@@ -211,7 +228,6 @@ const { public: { icp } } = useRuntimeConfig()
   overflow-wrap: anywhere;
 }
 
-.footer-brand:hover,
 .footer-grid a:not(.footer-chat):hover,
 .footer-legal a:hover {
   text-decoration: underline;

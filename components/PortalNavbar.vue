@@ -3,7 +3,7 @@
     <a class="skip-link" href="#main-content">{{ navCopy.skip }}</a>
     <div class="portal-shell header-inner">
       <NuxtLink :to="homePath" class="header-brand">
-        <img src="/images/HRWAIlogo.jpg" alt="" width="38" height="38" />
+        <img :src="portalLogo" alt="" width="38" height="38" />
         <span>{{ identity.brand }}</span>
       </NuxtLink>
 
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { portalLogo } from '~/config/portalBrand'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, productCategoryFromPath, type PortalLocale } from '~/utils/portalLocale'
 
@@ -171,6 +172,28 @@ function selectLanguage(locale: PortalLocale) {
     grid-row: 2;
     grid-column: 1 / -1;
     gap: clamp(16px, 6vw, 32px);
+  }
+}
+
+@media (max-width: 420px) {
+  .header-inner {
+    column-gap: 8px;
+  }
+
+  .header-brand {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .header-brand img {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .language-nav > * {
+    min-width: 32px;
+    padding-inline: 4px;
   }
 }
 </style>

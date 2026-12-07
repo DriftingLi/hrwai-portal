@@ -1,7 +1,5 @@
 /* 自动生成：scripts/gen-hero-fonts.mjs —— hero 首屏关键字体（切片子集化 + 精确码点覆盖）。
  * 标题文案变更后重跑 npm run gen:hero-fonts。 */
-@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.210748158f1821d2.0.5e61c3e9.woff2') format('woff2');unicode-range:U+4E0E,U+5DE5;}
-@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.83db06616a0e0b18.1.76dd2ffd.woff2') format('woff2');unicode-range:U+5C71,U+7A0B,U+8BBE;}
-@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.cd25629dae385fdb.2.489e61f7.woff2') format('woff2');unicode-range:U+5907;}
-@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.dfea21da253eba9f.7.c4a42439.woff2') format('woff2');unicode-range:U+77FF;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/space-grotesk-latin-700-normal.cc5d1c36.woff2') format('woff2');unicode-range:U+20,U+26,U+43,U+45,U+4D,U+63,U+65,U+67,U+69,U+6D-75;}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.210748158f1821d2.0.29a0354c.woff2') format('woff2');unicode-range:U+4E4B,U+5BB6,U+5DE5;}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/MiSans-Heavy.83db06616a0e0b18.1.68a257d2.woff2') format('woff2');unicode-range:U+7A0B,U+8F66;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:optional;src:url('/fonts/hero/space-grotesk-latin-700-normal.c4a166fb.woff2') format('woff2');unicode-range:U+20,U+45,U+48,U+61,U+65,U+69,U+6D-71,U+74-76,U+79;}

@@ -10,6 +10,7 @@
 
 <script setup lang="ts">
 import { criticalCss } from '~/config/criticalCss'
+import { portalLogo } from '~/config/portalBrand'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -40,7 +41,7 @@ useHead(() => ({
       name: identity.value.company,
       alternateName: identity.value.brand,
       url: site(homePath.value),
-      logo: site('/images/HRWAIlogo.jpg')
+      logo: site(portalLogo)
     })
   }] : []
 }))

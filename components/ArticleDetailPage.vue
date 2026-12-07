@@ -154,6 +154,7 @@
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { featuredArticleCategoryLabel, featuredArticlePath } from '~/api/featured'
 import { equipmentImage, heroEquipmentId } from '~/config/equipment'
+import { portalLogo } from '~/config/portalBrand'
 import { resolveFileUrl } from '~/utils/fileUrl'
 import { renderMarkdown, extractToc, type TocItem } from '~/utils/markdown'
 import { formatDate } from '~/utils/formatDate'
@@ -316,7 +317,7 @@ useHead({
               publisher: {
                 '@type': 'Organization',
                 name: identity.value.company,
-                logo: site('/images/HRWAIlogo.jpg')
+                logo: site(portalLogo)
               }
             }),
             type: 'application/ld+json'
