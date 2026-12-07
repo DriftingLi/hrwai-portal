@@ -5,7 +5,7 @@ export const portalPhones = [
 
 export const portalWhatsApp = {
   name: 'Harry',
-  displayNumber: '158 4504 8401',
+  displayNumber: '+86 158 4504 8401',
   href: 'https://wa.me/message/2RINNWX3URT6M1',
   qr: '/images/whatsapp-harry.png'
 } as const
