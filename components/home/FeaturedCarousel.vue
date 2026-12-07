@@ -161,7 +161,7 @@ onMounted(() => {
 
 .slide-link {
   display: grid;
-  grid-template-columns: clamp(150px, 24vw, 240px) minmax(0, 1fr);
+  grid-template-columns: clamp(150px, 24vw, 220px) minmax(0, 1fr);
   height: 100%;
   text-decoration: none;
 }
@@ -172,9 +172,13 @@ onMounted(() => {
 
 .slide-media {
   position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+}
+
+.slide-media:empty {
   background: var(--color-bg-page);
-  aspect-ratio: 3 / 2;
-  align-self: stretch;
 }
 
 .slide-media img {

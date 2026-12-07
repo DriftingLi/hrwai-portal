@@ -100,6 +100,10 @@ function selectLanguage(locale: PortalLocale) {
   object-fit: contain;
 }
 
+.header-brand span {
+  overflow-wrap: anywhere;
+}
+
 .header-nav,
 .language-nav {
   display: flex;

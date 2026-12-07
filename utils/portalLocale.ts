@@ -4,7 +4,7 @@ export type PortalLocale = typeof portalLocales[number]
 export const localeMetadata = {
   zh: { language: 'zh-CN', ogLocale: 'zh_CN', switchLabel: '中文', name: '中文' },
   en: { language: 'en', ogLocale: 'en_US', switchLabel: 'EN', name: 'English' },
-  ru: { language: 'ru', ogLocale: 'ru_RU', switchLabel: 'RU', name: 'Русский' }
+  ru: { language: 'ru', ogLocale: 'ru_RU', switchLabel: 'Русский', name: 'Русский' }
 } as const
 
 export const localeCookie = 'portal_locale'

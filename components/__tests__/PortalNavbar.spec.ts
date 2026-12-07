@@ -21,6 +21,7 @@ describe('PortalNavbar', () => {
     expect(nav.get('.header-nav a.active').attributes('href')).toBe('/en/news')
     expect(nav.get('.language-nav a').attributes('href')).toBe('/news')
     expect(nav.get('.language-nav a[lang="ru"]').attributes('href')).toBe('/ru/news')
+    expect(nav.get('.language-nav a[lang="ru"]').text()).toBe('Русский')
     nav.unmount()
   })
 
@@ -30,7 +31,7 @@ describe('PortalNavbar', () => {
       'Каталог техники', 'Новости', 'Контакты'
     ])
     expect(nav.findAll('.header-nav a').map((link) => link.attributes('href'))).toContain('/ru/news')
-    expect(nav.get('.language-nav [aria-current="true"]').text()).toBe('RU')
+    expect(nav.get('.language-nav [aria-current="true"]').text()).toBe('Русский')
     expect(nav.get('.language-nav a[lang="en"]').attributes('href')).toBe('/en')
     nav.unmount()
   })

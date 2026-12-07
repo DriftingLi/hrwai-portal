@@ -1,22 +1,38 @@
 <template>
   <footer id="footer" class="portal-footer">
     <div class="portal-shell">
-      <div class="footer-grid">
+      <div class="footer-contact">
+        <section class="footer-whatsapp" aria-labelledby="footer-whatsapp-heading">
+          <div>
+            <h2 id="footer-whatsapp-heading">WhatsApp · {{ portalWhatsApp.name }}</h2>
+            <a class="footer-chat" :href="portalWhatsApp.href" target="_blank" rel="noopener noreferrer">
+              {{ labels.chat }} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <figure class="footer-whatsapp-qr">
+            <img :src="portalWhatsApp.qr" :alt="labels.whatsappQr" width="144" height="144" loading="lazy" />
+            <figcaption>{{ labels.scan }}</figcaption>
+          </figure>
+        </section>
+
         <div>
           <NuxtLink :to="homePath" class="footer-brand">{{ identity.brand }}</NuxtLink>
           <p class="footer-description">{{ identity.description }}</p>
         </div>
+      </div>
 
+      <div class="footer-grid">
         <div>
-          <h2>{{ identity.contact }}</h2>
-          <p>{{ labels.location }}</p>
-          <p>{{ labels.hours }}</p>
-          <div class="footer-phones">
-            <a v-for="phone in portalPhones" :key="phone.href" :href="phone.href">
-              {{ locale === 'zh' ? phone.local : phone.international }}
-            </a>
-          </div>
-          <a :href="'mailto:' + portalEmail">{{ portalEmail }}</a>
+          <h2 lang="en">WhatsApp Number</h2>
+          <a
+            class="footer-chat"
+            :href="portalWhatsApp.href"
+            :aria-label="'WhatsApp Number ' + portalWhatsApp.displayNumber"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ portalWhatsApp.displayNumber }} <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div>
@@ -41,6 +57,18 @@
             </figure>
           </div>
         </div>
+
+        <div>
+          <h2>{{ identity.contact }}</h2>
+          <p>{{ labels.location }}</p>
+          <p>{{ labels.hours }}</p>
+          <div class="footer-phones">
+            <a v-for="phone in portalPhones" :key="phone.href" :href="phone.href">
+              {{ locale === 'zh' ? phone.local : phone.international }}
+            </a>
+          </div>
+          <a :href="'mailto:' + portalEmail">{{ portalEmail }}</a>
+        </div>
       </div>
 
       <div class="footer-legal">
@@ -53,20 +81,23 @@
 
 <script setup lang="ts">
 import { externalMallUrl } from '~/config/links'
-import { portalEmail, portalPhones, portalWechatQr } from '~/config/portalContacts'
+import { portalEmail, portalPhones, portalWechatQr, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const { locale, identity, homePath, archivePath } = usePortalLocale()
 const footerLabels = {
   zh: {
+    chat: '发起 WhatsApp 聊天', scan: '扫码聊天', whatsappQr: 'Harry 的 WhatsApp 二维码',
     location: '中国 · 广州', hours: '服务热线 09:00–18:00', links: '快速链接', wechat: '扫码关注',
     account: '公众号', accountQr: '公众号二维码', mini: '小程序', miniQr: '小程序二维码'
   },
   en: {
+    chat: 'Chat on WhatsApp', scan: 'Scan to chat', whatsappQr: 'QR code for Harry’s WhatsApp',
     location: 'Guangzhou, China', hours: 'Service hours 09:00–18:00 (China time)', links: 'Explore', wechat: 'Find us on WeChat',
     account: 'Official account', accountQr: 'WeChat official account QR code', mini: 'Mini program', miniQr: 'WeChat mini program QR code'
   },
   ru: {
+    chat: 'Написать в WhatsApp', scan: 'Сканируйте для чата', whatsappQr: 'QR-код WhatsApp для связи с Гарри',
     location: 'Гуанчжоу, Китай', hours: 'Часы работы: 09:00–18:00 (UTC+8)', links: 'Полезные ссылки', wechat: 'Мы в WeChat',
     account: 'Официальный аккаунт', accountQr: 'QR-код официального аккаунта WeChat',
     mini: 'Мини-приложение', miniQr: 'QR-код мини-приложения WeChat'
@@ -84,11 +115,73 @@ const { public: { icp } } = useRuntimeConfig()
   line-height: 1.6;
 }
 
+.footer-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 48px) 0 24px;
+  border-bottom: 1px solid var(--color-border-darker);
+}
+
+.footer-whatsapp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  padding: clamp(14px, 3vw, 28px);
+  background: var(--surface-dark-alt);
+  border: 1px solid var(--color-border-darker);
+  border-radius: var(--radius-lg);
+}
+
+.footer-whatsapp h2 {
+  color: var(--color-text-inverse);
+  font-size: clamp(20px, 2.5vw, 30px);
+}
+
+.footer-chat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: #25d366;
+  color: #142b1c;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.footer-whatsapp .footer-chat {
+  margin-top: 14px;
+}
+
+.footer-chat:hover {
+  background: #60df8c;
+}
+
+.footer-whatsapp-qr {
+  width: clamp(108px, 24vw, 144px);
+  text-align: center;
+}
+
+.footer-whatsapp-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.footer-whatsapp-qr figcaption {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1.15fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1.15fr;
   gap: 32px;
-  padding: 48px 0 32px;
+  padding: 32px 0;
 }
 
 .footer-grid > div {
@@ -112,13 +205,14 @@ const { public: { icp } } = useRuntimeConfig()
   margin-bottom: 10px;
 }
 
-.footer-grid a:not(.footer-brand) {
+.footer-grid a:not(.footer-chat) {
   display: block;
   width: fit-content;
   overflow-wrap: anywhere;
 }
 
-.footer-grid a:hover,
+.footer-brand:hover,
+.footer-grid a:not(.footer-chat):hover,
 .footer-legal a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -156,6 +250,12 @@ const { public: { icp } } = useRuntimeConfig()
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 20px;
+  }
+}
+
+@media (max-width: 680px) {
+  .footer-contact {
+    grid-template-columns: 1fr;
   }
 }
 
