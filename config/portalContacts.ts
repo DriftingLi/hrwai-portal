@@ -9,5 +9,5 @@ export const portalWhatsApp = {
   qr: '/images/whatsapp-harry.png'
 } as const
 
-export const portalEmail = 'HRWAI001@aidataexp.com'
+export const portalEmail = 'hrwai001@heruntianxia.cn'
 export const portalWechatQr = '/images/公众号.png'

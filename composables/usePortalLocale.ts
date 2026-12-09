@@ -1,4 +1,4 @@
-import { archivePaths, homePaths, localeForPath, localeMetadata } from '~/utils/portalLocale'
+import { archivePaths, homePaths, localeForPath, localeMetadata, productCatalogPaths } from '~/utils/portalLocale'
 
 const identity = {
   zh: {
@@ -38,6 +38,7 @@ export function usePortalLocale() {
     identity: computed(() => identity[locale.value]),
     homePath: computed(() => homePaths[locale.value]),
     archivePath: computed(() => archivePaths[locale.value]),
+    catalogPath: computed(() => productCatalogPaths[locale.value]),
     metadata: computed(() => localeMetadata[locale.value])
   }
 }

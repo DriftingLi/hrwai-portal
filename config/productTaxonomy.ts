@@ -36,6 +36,10 @@ export const productGroups = productCategoryChildren('').map(category => ({
   cover: groupCovers[category.key as ProductGroup]
 }))
 
+export const productCatalogCategories = productCategoryChildren('').flatMap(group =>
+  group.key === 'mining' ? [group] : productCategoryChildren(group.key)
+)
+
 export function productCategoryName(category: ProductCategory, locale: PortalLocale) {
   return locale === 'zh' ? category.name : category[locale]
 }

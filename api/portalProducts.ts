@@ -1,7 +1,14 @@
 import { equipment, equipmentImage, type Equipment } from '~/config/equipment'
 import { productCategoryContains } from '~/config/productTaxonomy'
+import type { PortalLocale } from '~/utils/portalLocale'
 
-export type PortalProduct = Omit<Equipment, 'category'> & { category: string, image: string, description?: string }
+export type PortalProduct = Omit<Equipment, 'category'> & {
+  category: string
+  image: string
+  description?: string
+  model_i18n?: Partial<Record<PortalLocale, string>>
+  description_i18n?: Partial<Record<PortalLocale, string>>
+}
 
 type Envelope<T> = { data: T }
 
@@ -10,12 +17,14 @@ export function usePortalProducts() {
   const enabled = useRuntimeConfig().public.productCatalog
 
   return {
-    async list(category: string): Promise<PortalProduct[]> {
+    async list(category?: string): Promise<PortalProduct[]> {
       if (!enabled) {
-        return equipment.filter(item => productCategoryContains(category, item.category))
+        return equipment.filter(item => !category || productCategoryContains(category, item.category))
           .map(item => ({ ...item, image: equipmentImage(item.id) }))
       }
-      const { data } = await fetch<Envelope<PortalProduct[]>>('/api/portal/products', { query: { category, scope: 'subtree' } })
+      const { data } = await fetch<Envelope<PortalProduct[]>>('/api/portal/products', {
+        query: category ? { category, scope: 'subtree' } : undefined
+      })
       return data
     },
     async counts(): Promise<Record<string, number>> {

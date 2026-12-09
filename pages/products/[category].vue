@@ -1,3 +1,3 @@
 <template>
-  <EquipmentCategoryPage />
+  <ProductCatalogPage />
 </template>

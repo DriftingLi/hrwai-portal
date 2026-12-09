@@ -3,12 +3,15 @@
     <div class="portal-shell">
       <header class="portal-section-heading">
         <h2 id="equipment-title">{{ identity.products }}</h2>
+        <NuxtLink :to="catalogPath" class="portal-text-link">
+          {{ catalogLabels[locale] }} <span aria-hidden="true">→</span>
+        </NuxtLink>
       </header>
 
       <ul class="category-grid">
         <li v-for="category in categories" :key="category.key">
           <NuxtLink
-            :to="productGroupPath(locale, category.key)"
+            :to="{ path: catalogPath, query: { category: category.key } }"
             :aria-labelledby="'category-title-' + category.key"
             :aria-describedby="'category-count-' + category.key"
             class="category-card"
@@ -38,20 +41,22 @@
 <script setup lang="ts">
 import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
 import { usePortalProducts } from '~/api/portalProducts'
-import { productCategoryName, productGroups, productScopeCount } from '~/config/productTaxonomy'
+import { isEquipmentCategory } from '~/config/equipment'
+import { productCatalogCategories, productCategoryName, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { productGroupPath } from '~/utils/portalLocale'
 
-const { identity, locale } = usePortalLocale()
+const { catalogPath, identity, locale } = usePortalLocale()
 const catalog = usePortalProducts()
 const { data: counts, error: countsError } = await useAsyncData('portal-product-counts', catalog.counts, {
   default: () => ({} as Record<string, number>)
 })
-const categories = computed(() => productGroups.map(category => ({
+const categories = computed(() => productCatalogCategories.map(category => ({
   ...category,
+  cover: isEquipmentCategory(category.key) ? category.key : 'mining-trucks' as const,
   count: productScopeCount(category.key, counts.value)
 })))
 const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
+const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }
 const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
 const russianPlural = new Intl.PluralRules('ru')
 const russianCountLabels = { one: 'позиция', few: 'позиции', many: 'позиций', other: 'позиции' }

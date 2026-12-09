@@ -15,9 +15,10 @@ export const localeRedirectHeaders = {
 
 export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en', ru: '/ru' }
 export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news', ru: '/ru/news' }
+export const productCatalogPaths: Record<PortalLocale, string> = { zh: '/products', en: '/en/products', ru: '/ru/products' }
 
 export function productCategoryPath(locale: PortalLocale, category: string): string {
-  return (locale === 'zh' ? '' : '/' + locale) + '/products/' + category
+  return productCatalogPaths[locale] + '/' + category
 }
 
 export function productGroupPath(locale: PortalLocale, group: string): string {
@@ -66,8 +67,9 @@ export function languageSwitchPath(locale: PortalLocale, path: string, hash: str
   const isHome = !normalized || Object.values(homePaths).includes(normalized)
   const category = productCategoryFromPath(path)
   const group = productGroupFromPath(path)
+  const filter = typeof productFilter === 'string' ? '?category=' + encodeURIComponent(productFilter) : ''
+  if (Object.values(productCatalogPaths).includes(normalized)) return productCatalogPaths[locale] + filter + hash
   if (group) {
-    const filter = typeof productFilter === 'string' ? '?category=' + encodeURIComponent(productFilter) : ''
     return productGroupPath(locale, group) + filter + hash
   }
   if (category) return productCategoryPath(locale, category)

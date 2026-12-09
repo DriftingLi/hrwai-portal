@@ -4,9 +4,9 @@
       <div class="hero-copy">
         <h1 id="hero-title">{{ title }}</h1>
         <p>{{ copy.description }}</p>
-        <a class="hero-action" href="#products">
-          {{ copy.action }} <span aria-hidden="true">↓</span>
-        </a>
+        <NuxtLink class="hero-action" :to="catalogPath">
+          {{ copy.action }} <span aria-hidden="true">→</span>
+        </NuxtLink>
       </div>
 
       <figure class="hero-equipment">
@@ -29,7 +29,7 @@
 import { portalHeroImage, portalHeroSizes, portalHeroSrcset } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
-const { locale, identity } = usePortalLocale()
+const { catalogPath, locale, identity } = usePortalLocale()
 const heroCopy = {
   zh: {
     description: '按设备类别查看实拍和型号。', action: '浏览设备',

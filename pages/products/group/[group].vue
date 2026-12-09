@@ -1,5 +1,5 @@
 <template>
-  <EquipmentCategoryPage />
+  <ProductCatalogPage />
 </template>
 
 <script setup lang="ts">
