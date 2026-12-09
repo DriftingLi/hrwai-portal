@@ -8,23 +8,26 @@
       <ul class="category-grid">
         <li v-for="category in categories" :key="category.key">
           <NuxtLink
-            :to="productCategoryPath(locale, category.key)"
+            :to="productGroupPath(locale, category.key)"
             :aria-labelledby="'category-title-' + category.key"
             :aria-describedby="'category-count-' + category.key"
             class="category-card"
           >
             <div class="category-figure">
-              <EquipmentSilhouette :category="category.key" />
+              <EquipmentSilhouette :category="category.cover" />
             </div>
             <span :id="'category-title-' + category.key" class="category-title">
-              {{ category.label[locale] }}
+              {{ productCategoryName(category, locale) }}
             </span>
-            <div class="category-footer">
+            <div v-if="category.count" class="category-footer">
               <span class="category-action" aria-hidden="true">{{ actions[locale] }} <span>→</span></span>
               <span :id="'category-count-' + category.key" class="category-count">
                 <strong>{{ category.count }}</strong> {{ countLabel(category.count) }}
               </span>
             </div>
+            <span v-else :id="'category-count-' + category.key" class="category-empty">
+              {{ countsError ? actions[locale] : emptyLabels[locale] }} <span aria-hidden="true">→</span>
+            </span>
           </NuxtLink>
         </li>
       </ul>
@@ -34,17 +37,22 @@
 
 <script setup lang="ts">
 import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
-import { equipment, equipmentCategories, equipmentCategoryKeys } from '~/config/equipment'
+import { usePortalProducts } from '~/api/portalProducts'
+import { productCategoryName, productGroups, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { productCategoryPath } from '~/utils/portalLocale'
+import { productGroupPath } from '~/utils/portalLocale'
 
 const { identity, locale } = usePortalLocale()
-const categories = equipmentCategoryKeys.map(key => ({
-  key,
-  label: equipmentCategories[key].label,
-  count: equipment.filter(item => item.category === key).length
-}))
+const catalog = usePortalProducts()
+const { data: counts, error: countsError } = await useAsyncData('portal-product-counts', catalog.counts, {
+  default: () => ({} as Record<string, number>)
+})
+const categories = computed(() => productGroups.map(category => ({
+  ...category,
+  count: productScopeCount(category.key, counts.value)
+})))
 const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
+const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
 const russianPlural = new Intl.PluralRules('ru')
 const russianCountLabels = { one: 'позиция', few: 'позиции', many: 'позиций', other: 'позиции' }
 
@@ -108,6 +116,15 @@ function countLabel(count: number) {
   height: clamp(64px, 8.5vw, 120px);
 }
 
+.category-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: clamp(44px, 4vw, 56px);
+  font-size: 13px;
+}
+
 .category-figure svg {
   width: min(78%, 156px);
   max-height: 100%;
@@ -161,12 +178,6 @@ function countLabel(count: number) {
 }
 
 @media (max-width: 920px) {
-  .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 620px) {
   .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

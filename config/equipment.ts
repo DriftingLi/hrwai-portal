@@ -13,7 +13,12 @@ export const equipmentCategories = {
   'mineral-processing': { cover: 'kyf-flotation-cell', label: { zh: '选矿设备', en: 'Mineral Processing', ru: 'Обогатительное оборудование' } },
   'dewatering-drying': { cover: 'filter-press', label: { zh: '脱水干燥设备', en: 'Dewatering & Drying', ru: 'Обезвоживание и сушка' } },
   'power-air': { cover: 'weichai-generator', label: { zh: '动力与气源设备', en: 'Power & Compressed Air', ru: 'Энергоснабжение и сжатый воздух' } },
-  'mining-pumps': { cover: 'multistage-mine-pump', label: { zh: '矿用泵', en: 'Mining Pumps', ru: 'Шахтные насосы' } }
+  'mining-pumps': { cover: 'multistage-mine-pump', label: { zh: '矿用泵', en: 'Mining Pumps', ru: 'Шахтные насосы' } },
+  'large-forklifts': { cover: null, label: { zh: '大型叉车', en: 'Large Forklifts', ru: 'Крупногабаритные вилочные погрузчики' } },
+  'small-forklifts': { cover: null, label: { zh: '小型叉车', en: 'Small Forklifts', ru: 'Компактные вилочные погрузчики' } },
+  'forklift-parts': { cover: null, label: { zh: '叉车配件', en: 'Forklift Parts', ru: 'Запчасти для вилочных погрузчиков' } },
+  'attachments-accessories': { cover: null, label: { zh: '属具及附件', en: 'Attachments & Accessories', ru: 'Навесное оборудование и аксессуары' } },
+  'tools-consumables': { cover: null, label: { zh: '工具耗材', en: 'Tools & Consumables', ru: 'Инструменты и расходные материалы' } }
 } as const
 
 export type EquipmentCategory = keyof typeof equipmentCategories

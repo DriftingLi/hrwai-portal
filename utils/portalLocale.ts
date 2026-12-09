@@ -20,6 +20,14 @@ export function productCategoryPath(locale: PortalLocale, category: string): str
   return (locale === 'zh' ? '' : '/' + locale) + '/products/' + category
 }
 
+export function productGroupPath(locale: PortalLocale, group: string): string {
+  return productCategoryPath(locale, 'group/' + group)
+}
+
+export function productGroupFromPath(path: string): string | undefined {
+  return path.match(/^\/(?:en\/|ru\/)?products\/group\/([a-z-]+)\/?$/)?.[1]
+}
+
 export function productCategoryFromPath(path: string): string | undefined {
   return path.match(/^\/(?:en\/|ru\/)?products\/([a-z-]+)\/?$/)?.[1]
 }
@@ -53,10 +61,15 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
   return 'en'
 }
 
-export function languageSwitchPath(locale: PortalLocale, path: string, hash: string): string {
+export function languageSwitchPath(locale: PortalLocale, path: string, hash: string, productFilter?: unknown): string {
   const normalized = path.replace(/\/$/, '')
   const isHome = !normalized || Object.values(homePaths).includes(normalized)
   const category = productCategoryFromPath(path)
+  const group = productGroupFromPath(path)
+  if (group) {
+    const filter = typeof productFilter === 'string' ? '?category=' + encodeURIComponent(productFilter) : ''
+    return productGroupPath(locale, group) + filter + hash
+  }
   if (category) return productCategoryPath(locale, category)
   return isHome ? homePaths[locale] + hash : archivePaths[locale]
 }

@@ -56,11 +56,16 @@ node .output/server/index.mjs
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `NUXT_API_INTERNAL_BASE` | 是 | 后端入口地址，填**公网可达**的后端域名。当前取 `https://www.gccsmile.com`——该域名的 `/api/` 与 `/static/` 由宿主机 nginx 反代到后端，已验证可用。**EdgeOne 边缘运行时访问不到服务器内网回环地址**，原先服务器部署用的 `http://127.0.0.1:8080` 不可用 |
+| `NUXT_API_INTERNAL_BASE` | 是 | 填 EdgeOne 可访问的 FL 回源地址，并确认该地址提供官网使用的 `/api/portal/` 接口。部署后通过 `https://www.hrwai.cn/api/portal/product-counts` 验证代理。同一主机上的 `http://127.0.0.1:8080` 适用于本地开发 |
 | `PORTAL_SITE_URL` | 是 | 门户自身的站点地址（canonical / OG / sitemap 使用）。当前为 `https://www.hrwai.cn`。非 www 地址会被自动补 `www.` 前缀（见 `utils/siteUrl.ts`），因此裸域填 `https://hrwai.cn` 也会归一化为 `https://www.hrwai.cn` |
 | `PORTAL_TRAINING_URL` | 否 | 训练站入口，缺省 `https://training.gdyidao.cn` |
 | `PORTAL_ICP` | 否 | 页脚 ICP 备案号，缺省为 `粤ICP备2026161235号-1`（hrwai.cn 的备案号）；留空则不输出备案信息 |
 | `NUXT_PUBLIC_BAIDU_VERIFICATION` | 否 | 百度站长验证码，留空不输出验证 meta |
+| `NUXT_PUBLIC_PRODUCT_CATALOG` | 否 | 设置为 `true` 后，从 FL 读取已发布产品。缺省使用随站点部署的原有产品清单 |
+
+启用产品后台时，先部署包含 `000094_portal_products` 迁移和 `/api/portal/products` 的 FL 后端，确认接口返回原有 57 款产品，再设置 `NUXT_PUBLIC_PRODUCT_CATALOG=true` 并重新部署门户。通过 FL 的「角色权限」给运营账号分配「官网产品管理」，再在「官网产品」验证一次上架与下架。启用后，分类页每次请求读取已发布记录，首页数量最多按现有 60 秒 SWR 更新。
+
+产品分类在 FL 的 `backend/internal/portalproduct/taxonomy/` 维护。调整后递增同级 `taxonomy.json` 清单的版本，按清单中的顺序合并分类数组，将版本和合并后的 `categories` 写入本仓库的 `config/product-taxonomy.json`。先部署 FL，确认 `/api/portal/products?category=construction&scope=subtree` 返回子分类产品，再部署 EdgeOne 门户。静态模式也使用这份分类快照。
 
 > **域名分工**：门户（官网）用 `www.hrwai.cn`；后端接口与静态资源仍由 `gccsmile.com` 提供
 > （后端返回的图片等绝对 URL 指向该域名，因此它对访客必须可达）。

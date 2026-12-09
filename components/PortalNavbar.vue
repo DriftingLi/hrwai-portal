@@ -24,7 +24,7 @@
           </span>
           <NuxtLink
             v-else
-            :to="languageSwitchPath(key, route.path, route.hash)"
+            :to="languageSwitchPath(key, route.path, route.hash, route.query.category)"
             :lang="localeMetadata[key].language"
             :hreflang="localeMetadata[key].language"
             :aria-label="localeMetadata[key].name"
@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { portalLogo } from '~/config/portalBrand'
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, productCategoryFromPath, type PortalLocale } from '~/utils/portalLocale'
+import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, productCategoryFromPath, productGroupFromPath, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
 const { archivePath, homePath, identity, locale } = usePortalLocale()
@@ -56,7 +56,7 @@ const preference = useCookie<PortalLocale | null>(localeCookie, {
   maxAge: 60 * 60 * 24 * 365
 })
 
-const onProducts = computed(() => Boolean(productCategoryFromPath(route.path)) ||
+const onProducts = computed(() => Boolean(productCategoryFromPath(route.path) || productGroupFromPath(route.path)) ||
   (route.path === homePath.value && route.hash === '#products'))
 const onNews = computed(() =>
   route.path === archivePath.value ||

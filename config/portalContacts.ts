@@ -1,5 +1,4 @@
 export const portalPhones = [
-  { href: 'tel:+8618024010891', local: '18024010891', international: '+86 180 2401 0891' },
   { href: 'tel:+8613352891859', local: '13352891859', international: '+86 133 5289 1859' }
 ] as const
 

@@ -62,6 +62,33 @@
       <path d="M11 54h108v7H11zM15 33h28v12H15zM39 22h48v31H39zM83 30h31v17H83zM110 26h6v25h-6zM57 12h22v6H57zM61 17h14v12H61zM47 50h8v6h-8zM78 50h8v6h-8z"/>
       <path class="detail" d="M45 27v21m7-21v21m7-21v21m7-21v21m7-21v21m7-21v21M90 34h15m-15 6h15"/>
     </g>
+    <g v-else-if="category === 'large-forklifts'">
+      <path d="M8 39l8-10h22l6-20h30l11 29v14H8zM89 6h8v48h-8zM101 10h4v45h-4zM96 49h11v4h16v5H96z"/>
+      <circle cx="27" cy="51" r="11"/><circle cx="73" cy="48" r="14"/>
+      <path class="detail" d="M48 15h22l7 20H42zM15 38h20M85 39h4"/>
+      <circle class="hub" cx="27" cy="51" r="4"/><circle class="hub" cx="73" cy="48" r="5"/>
+    </g>
+    <g v-else-if="category === 'small-forklifts'">
+      <path d="M25 39h30v-5h18l10 8v12H25l-5-7zM33 38l4-23h31l5 24h-5l-4-19H42l-4 18zM53 29h6v12h-6zM85 11h6v43h-6zM94 14h3v43h-3zM91 51h8v4h14v4H91z"/>
+      <circle cx="37" cy="53" r="9"/><circle cx="73" cy="52" r="10"/>
+      <circle class="hub" cx="37" cy="53" r="3"/><circle class="hub" cx="73" cy="52" r="3"/>
+    </g>
+    <g v-else-if="category === 'forklift-parts'">
+      <circle cx="44" cy="33" r="19"/>
+      <path d="M40 9h8v9h-8zM40 48h8v9h-8zM20 29h9v8h-9zM59 29h9v8h-9zM24 18l6-6 7 7-6 6zM57 47l6-6 7 7-6 6zM24 48l7-7 6 6-7 7zM57 19l7-7 6 6-7 7z"/>
+      <circle class="hub" cx="44" cy="33" r="8"/>
+      <circle cx="90" cy="42" r="17"/><circle class="hub" cx="90" cy="42" r="9"/>
+      <circle cx="90" cy="42" r="4"/>
+    </g>
+    <g v-else-if="category === 'attachments-accessories'">
+      <path d="M23 14h58v8H23zM23 31h58v6H23zM28 22h7v9h-7zM69 22h7v9h-7zM35 19h8v28l28 11-2 5-34-11zM58 19h8v23l38 11-2 5-44-11z"/>
+      <path class="detail" d="M26 18h52M39 24v22m23-22v17"/>
+    </g>
+    <g v-else-if="category === 'tools-consumables'">
+      <path d="M21 28h49l4 8v21H17V36zM33 27v-8c0-4 3-7 7-7h10c4 0 7 3 7 7v8h-5v-8c0-1-1-2-2-2H40c-1 0-2 1-2 2v8zM87 22h15v7l5 6v22H82V35l5-6zM89 15h11v5H89z"/>
+      <path class="detail" d="M19 39h53M88 39h13v10H88z"/>
+      <rect class="hub" x="42" y="37" width="7" height="7" rx="1"/>
+    </g>
   </svg>
 </template>
 

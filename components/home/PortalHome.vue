@@ -2,6 +2,7 @@
   <SiteHero />
   <SectionEquipment />
   <SectionFeatured />
+  <PortalInquiryForm :locale="locale" />
 </template>
 
 <script setup lang="ts">

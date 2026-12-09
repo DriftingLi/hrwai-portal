@@ -48,7 +48,8 @@ export default defineNuxtConfig({
       siteUrl,
       trainingBase,
       icp,
-      baiduVerification: ''
+      baiduVerification: '',
+      productCatalog: false
     }
   },
 
@@ -76,9 +77,9 @@ export default defineNuxtConfig({
     '/zh': { swr: 60 },
     '/en': { swr: 60 },
     '/ru': { swr: 60 },
-    '/products/**': { swr: 600 },
-    '/en/products/**': { swr: 600 },
-    '/ru/products/**': { swr: 600 },
+    '/products/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/en/products/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/ru/products/**': { headers: { 'Cache-Control': 'no-store' } },
     '/robots.txt': { prerender: true },
     '/news': { swr: 60 },
     '/news/**': { swr: 60 },

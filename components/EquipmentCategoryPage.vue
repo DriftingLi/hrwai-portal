@@ -7,15 +7,28 @@
       <h1>{{ title }}</h1>
     </header>
 
-    <ul class="model-grid">
+    <ProductGroupFilters
+      v-if="group" :group="group" :active="scope" :counts="counts" :locale="locale"
+    />
+    <div v-if="catalogError" class="equipment-empty" role="alert">
+      <p>{{ copy.unavailable }}</p>
+      <button type="button" class="retry-button" @click="refresh()">{{ stateCopy.retry }}</button>
+    </div>
+    <p v-else-if="status === 'pending'" class="equipment-empty" role="status">{{ stateCopy.loading }}</p>
+    <div v-else-if="!models.length" class="equipment-empty">
+      <EquipmentSilhouette v-if="emptyCover" class="empty-cover" :category="emptyCover" />
+      <p>{{ copy.empty }}</p>
+    </div>
+    <ul v-else class="model-grid">
       <li v-for="item in models" :key="item.id" class="model-card">
         <div class="model-image">
-          <img :src="equipmentImage(item.id)" alt="" width="336" height="210" loading="lazy" decoding="async" />
+          <img :src="item.image" alt="" width="336" height="210" loading="lazy" decoding="async" />
         </div>
         <div class="model-info">
           <div class="model-details">
             <h2>{{ item.name[locale] }}</h2>
             <p v-if="item.model" class="model-code">{{ item.model }}</p>
+            <p v-if="item.description" class="model-description">{{ item.description }}</p>
           </div>
           <button
             type="button"
@@ -43,7 +56,7 @@
           <button ref="closeButton" type="button" class="dialog-close" :aria-label="copy.close" @click="closeInquiry">×</button>
         </header>
         <div class="inquiry-product">
-          <img :src="equipmentImage(selected.id)" alt="" width="88" height="64" />
+          <img :src="selected.image" alt="" width="88" height="64" />
           <div>
             <p class="inquiry-model">{{ selected.name[locale] }}</p>
             <p v-if="selected.model" class="model-code">{{ selected.model }}</p>
@@ -61,47 +74,82 @@
               <dt>{{ copy.email }}</dt>
               <dd><a :href="'mailto:' + portalEmail">{{ portalEmail }}</a></dd>
             </div>
+            <div>
+              <dt>WhatsApp · {{ portalWhatsApp.name }}</dt>
+              <dd>
+                <a :href="portalWhatsApp.href" target="_blank" rel="noopener noreferrer">
+                  {{ portalWhatsApp.displayNumber }}
+                </a>
+              </dd>
+            </div>
           </dl>
           <figure class="inquiry-qr">
-            <img :src="portalWechatQr" alt="" width="112" height="112" />
-            <figcaption>{{ copy.wechat }}</figcaption>
+            <img :src="portalWhatsApp.qr" alt="" width="112" height="112" />
+            <figcaption>{{ copy.whatsappQr }}</figcaption>
           </figure>
         </div>
+        <PortalInquiryForm class="inquiry-follow-up" :locale="locale" button-only />
       </div>
     </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { equipment, equipmentCategories, equipmentImage, isEquipmentCategory, type Equipment } from '~/config/equipment'
-import { portalEmail, portalPhones, portalWechatQr } from '~/config/portalContacts'
+import { usePortalProducts, type PortalProduct } from '~/api/portalProducts'
+import { isEquipmentCategory } from '~/config/equipment'
+import { productCategory, productCategoryContains, productCategoryName, productGroups } from '~/config/productTaxonomy'
+import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalAlternates } from '~/composables/usePortalAlternates'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useSiteLinks } from '~/composables/useSiteLinks'
-import { productCategoryPath } from '~/utils/portalLocale'
+import { productCategoryPath, productGroupPath } from '~/utils/portalLocale'
 
 const route = useRoute()
 const { locale, homePath, identity } = usePortalLocale()
 const { site } = useSiteLinks()
 
-const category = String(route.params.category ?? '')
-if (!isEquipmentCategory(category)) {
+const group = String(route.params.group ?? '')
+const category = group || String(route.params.category ?? '')
+const groupInfo = productGroups.find(node => node.key === group)
+const categoryInfo = productCategory(category)
+if (!categoryInfo || (group ? !groupInfo : !isEquipmentCategory(category))) {
   throw createError({ statusCode: 404, statusMessage: 'Equipment category not found' })
 }
 
-const categoryInfo = equipmentCategories[category]
-const models = equipment.filter(item => item.category === category)
-const title = computed(() => categoryInfo.label[locale.value])
+const scope = computed(() => {
+  const filter = route.query.category
+  return group && typeof filter === 'string' && productCategoryContains(group, filter) ? filter : category
+})
+const catalog = usePortalProducts()
+const { data: models, error: catalogError, status, refresh } = await useAsyncData(
+  () => 'portal-products-' + scope.value, () => catalog.list(scope.value), { default: () => [] }
+)
+const countData = group ? await useAsyncData('portal-product-counts', catalog.counts, {
+  default: () => ({} as Record<string, number>)
+}) : undefined
+const counts = computed(() => countData?.data.value ?? {})
+const emptyCover = computed(() => {
+  const key = scope.value
+  return isEquipmentCategory(key) ? key : key === group ? groupInfo?.cover : undefined
+})
+const title = computed(() => productCategoryName(categoryInfo, locale.value))
 const categoryCopy = {
-  zh: { allCategories: '全部类别', inquiry: '咨询此设备', contact: '产品咨询', close: '关闭', phone: '电话', email: '电子邮箱', wechat: '微信公众号' },
-  en: { allCategories: 'All categories', inquiry: 'Inquire', contact: 'Product inquiry', close: 'Close', phone: 'Phone', email: 'Email', wechat: 'WeChat official account' },
-  ru: { allCategories: 'Все категории', inquiry: 'Запросить информацию', contact: 'Консультация по технике', close: 'Закрыть', phone: 'Телефон', email: 'Электронная почта', wechat: 'Официальный аккаунт WeChat' }
+  zh: { allCategories: '全部类别', empty: '该分类暂无产品。', unavailable: '产品暂时无法加载，请稍后刷新。', inquiry: '咨询此设备', contact: '产品咨询', close: '关闭', phone: '电话', email: '电子邮箱', whatsappQr: '扫码用 WhatsApp 联系' },
+  en: { allCategories: 'All categories', empty: 'There are no products in this category yet.', unavailable: 'Unable to load products. Please try again later.', inquiry: 'Inquire', contact: 'Product inquiry', close: 'Close', phone: 'Phone', email: 'Email', whatsappQr: 'Scan to chat on WhatsApp' },
+  ru: { allCategories: 'Все категории', empty: 'В этой категории пока нет товаров.', unavailable: 'Не удалось загрузить товары. Попробуйте позже.', inquiry: 'Запросить информацию', contact: 'Консультация по технике', close: 'Закрыть', phone: 'Телефон', email: 'Электронная почта', whatsappQr: 'Сканируйте для чата в WhatsApp' }
 }
 const copy = computed(() => categoryCopy[locale.value])
+const stateLabels = {
+  zh: { retry: '重试', loading: '正在加载产品…' },
+  en: { retry: 'Try again', loading: 'Loading products…' },
+  ru: { retry: 'Повторить', loading: 'Загрузка товаров…' }
+}
+const stateCopy = computed(() => stateLabels[locale.value])
+const pagePath = group ? productGroupPath : productCategoryPath
 const paths = {
-  zh: productCategoryPath('zh', category),
-  en: productCategoryPath('en', category),
-  ru: productCategoryPath('ru', category)
+  zh: pagePath('zh', category),
+  en: pagePath('en', category),
+  ru: pagePath('ru', category)
 }
 
 usePortalAlternates(paths, paths.zh)
@@ -111,20 +159,20 @@ useSeoMeta({
   ogTitle: title,
   ogDescription: () => identity.value.description,
   ogUrl: () => site(paths[locale.value]),
-  ogImage: site(equipmentImage(categoryInfo.cover)),
+  ogImage: () => models.value[0] ? site(models.value[0].image) : undefined,
   ogType: 'website'
 })
 
 const inquiryDialog = ref<HTMLDialogElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
-const selected = ref<Equipment | null>(null)
+const selected = ref<PortalProduct | null>(null)
 let activatedBy: HTMLElement | null = null
 
-function productName(item: Equipment) {
+function productName(item: PortalProduct) {
   return [item.name[locale.value], item.model].filter(Boolean).join(' · ')
 }
 
-async function openInquiry(item: Equipment, event: MouseEvent) {
+async function openInquiry(item: PortalProduct, event: MouseEvent) {
   selected.value = item
   activatedBy = event.currentTarget as HTMLElement
   await nextTick()
@@ -165,6 +213,31 @@ function onInquiryClosed() {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(10px, 1.8vw, 24px);
   list-style: none;
+}
+
+.equipment-empty {
+  padding: clamp(20px, 4vw, 38px);
+  border: 1px solid var(--color-border-light);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+}
+
+.empty-cover {
+  --category-surface: var(--color-bg-card);
+  display: block;
+  width: 100px;
+  height: 58px;
+  margin-block-end: 8px;
+}
+
+.retry-button {
+  min-height: 44px;
+  margin-block-start: 8px;
+  padding-inline: 12px;
+  color: inherit;
+  background: var(--color-bg-page);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
 }
 
 .model-card {
@@ -210,6 +283,11 @@ function onInquiryClosed() {
 
 .model-info h2 {
   font-size: clamp(18px, 1.8vw, 24px);
+}
+
+.model-description {
+  color: var(--color-text-secondary);
+  white-space: pre-line;
 }
 
 .model-code {
@@ -327,6 +405,10 @@ function onInquiryClosed() {
   align-items: start;
   gap: clamp(12px, 3vw, 24px);
   margin-top: 18px;
+}
+
+.inquiry-follow-up {
+  margin-top: 16px;
 }
 
 .inquiry-links {
