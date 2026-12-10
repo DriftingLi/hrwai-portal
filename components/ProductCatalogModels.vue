@@ -1,16 +1,14 @@
 <template>
   <div class="catalog-models">
-    <ul class="model-list">
-      <li v-for="item in models" :key="item.id" class="model-row">
+    <ul class="model-list catalog-card-grid">
+      <li v-for="item in models" :key="item.id" class="model-card">
         <div class="model-image">
           <img :src="item.image" alt="" width="336" height="210" loading="lazy" decoding="async" />
         </div>
         <div class="model-info">
-          <div class="model-details">
-            <h3>{{ item.name[locale] }}</h3>
-            <p v-if="modelOf(item)" class="model-meta">{{ modelOf(item) }}</p>
-            <p v-if="descriptionOf(item)" class="model-meta">{{ descriptionOf(item) }}</p>
-          </div>
+          <h3>{{ item.name[locale] }}</h3>
+          <p v-if="modelOf(item)" class="model-meta">{{ modelOf(item) }}</p>
+          <p v-if="descriptionOf(item)" class="model-meta">{{ descriptionOf(item) }}</p>
           <button
             type="button"
             class="inquiry-button"
@@ -18,7 +16,8 @@
             :aria-label="copy.inquiry + ': ' + productName(item)"
             @click="openInquiry(item, $event)"
           >
-            {{ copy.inquiry }} <span aria-hidden="true">→</span>
+            <span>{{ copy.inquiry }}</span>
+            <span aria-hidden="true">→</span>
           </button>
         </div>
       </li>
@@ -132,23 +131,27 @@ function onInquiryClosed() {
 }
 
 .model-list {
-  list-style: none;
+  --catalog-card-min: clamp(11rem, 20vw, 14rem);
 }
 
-.model-row {
+.model-card {
   display: grid;
-  grid-template-columns: minmax(0, clamp(58px, 16vw, 148px)) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(10px, 2vw, 24px);
-  padding-block: clamp(10px, 1.7vw, 20px);
-  border-top: 1px solid var(--color-border-light);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  padding: clamp(10px, 1.4vw, 16px);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-bg-card);
 }
 
 .model-image {
+  width: 100%;
   aspect-ratio: 16 / 10;
+  max-height: 11.5rem;
   position: relative;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--surface-card-alt);
 }
 
@@ -164,23 +167,14 @@ function onInquiryClosed() {
 
 .model-info {
   display: flex;
-  align-items: center;
-  align-self: center;
-  flex-wrap: wrap;
-  gap: 4px clamp(10px, 1.6vw, 22px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   overflow-wrap: anywhere;
 }
 
-.model-details {
-  flex: 1 1 200px;
-  min-width: 0;
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-}
-
 .model-info h3 {
-  font-size: clamp(14px, 1.7vw, 21px);
+  font-size: clamp(14px, 1.5vw, 18px);
 }
 
 .model-meta {
@@ -201,6 +195,7 @@ function onInquiryClosed() {
   gap: 6px;
   max-width: 100%;
   min-height: 44px;
+  margin-top: auto;
   padding: 4px 0;
   background: transparent;
   border: 0;
@@ -352,4 +347,57 @@ function onInquiryClosed() {
   color: var(--color-text-secondary);
 }
 
+@media (max-width: 600px) {
+  .model-list {
+    --catalog-card-min: 5.25rem;
+  }
+
+  .model-card {
+    position: relative;
+    gap: 5px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+  }
+
+  .model-image {
+    justify-self: center;
+    width: min(100%, var(--catalog-thumbnail-size));
+    aspect-ratio: 1;
+    background: var(--color-primary-50);
+  }
+
+  .model-image img {
+    padding: 0;
+  }
+
+  .model-info {
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+  }
+
+  .model-info h3 {
+    font-size: 13px;
+  }
+
+  .model-info .model-meta {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+
+  .inquiry-button {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border-radius: inherit;
+  }
+
+  .inquiry-button > span {
+    display: none;
+  }
+}
 </style>

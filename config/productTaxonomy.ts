@@ -31,6 +31,12 @@ export function productCategoryTree(parent: string): ProductCategoryNode[] {
   }))
 }
 
+/** parent 之下所有层级的后代分类（不含 parent 本身）。 */
+export function productCategoryDescendants(parent: string): ProductCategory[] {
+  return productCategoryChildren(parent)
+    .flatMap(category => [category, ...productCategoryDescendants(category.key)])
+}
+
 export const productGroups = productCategoryChildren('').map(category => ({
   ...category,
   cover: groupCovers[category.key as ProductGroup]
@@ -39,6 +45,25 @@ export const productGroups = productCategoryChildren('').map(category => ({
 export const productCatalogCategories = productCategoryChildren('').flatMap(group =>
   group.key === 'mining' ? [group] : productCategoryChildren(group.key)
 )
+
+/**
+ * 由路由参数解析出展示用的一级分类，以及需要跳转到深层页的后代节点。
+ * group / category 是路径参数（旧深链），filter 是 ?category= 查询参数。
+ */
+export function productCatalogEntry(scope: { group?: string, category?: string, filter?: string }) {
+  const legacyScope = scope.group || scope.category || ''
+  const filter = scope.filter ?? ''
+  const requested = filter && (!legacyScope || productCategoryContains(legacyScope, filter))
+    ? filter
+    : legacyScope
+  const primary = productCatalogCategories.find(category => productCategoryContains(category.key, requested))
+    ?? productCatalogCategories.find(category => productCategoryContains(scope.group ?? '', category.key))
+    ?? productCatalogCategories[0]!
+  return {
+    primary,
+    branch: requested !== primary.key && productCategoryContains(primary.key, requested) ? requested : ''
+  }
+}
 
 export function productCategoryName(category: ProductCategory, locale: PortalLocale) {
   return locale === 'zh' ? category.name : category[locale]

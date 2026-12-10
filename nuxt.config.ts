@@ -69,7 +69,8 @@ export default defineNuxtConfig({
     '~/assets/css/hero-fonts.css',
     '~/assets/css/design-tokens.css',
     '~/assets/css/global.css',
-    '~/assets/css/markdown.css'
+    '~/assets/css/markdown.css',
+    '~/assets/css/catalog.css'
   ],
 
   // ===== 混合渲染策略 =====

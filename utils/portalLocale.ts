@@ -21,6 +21,11 @@ export function productCategoryPath(locale: PortalLocale, category: string): str
   return productCatalogPaths[locale] + '/' + category
 }
 
+/** 深层页：一级分类 + 任意后代节点（两段路径，分类树再深也不加层级）。 */
+export function productNodePath(locale: PortalLocale, primary: string, node: string): string {
+  return productCatalogPaths[locale] + '/' + primary + '/' + node
+}
+
 export function productGroupPath(locale: PortalLocale, group: string): string {
   return productCategoryPath(locale, 'group/' + group)
 }
@@ -33,13 +38,18 @@ export function productCategoryFromPath(path: string): string | undefined {
   return path.match(/^\/(?:en\/|ru\/)?products\/([a-z-]+)\/?$/)?.[1]
 }
 
+export function productNodeFromPath(path: string): { primary: string, node: string } | undefined {
+  const match = path.match(/^\/(?:en\/|ru\/)?products\/(?!group\/)([a-z0-9-]+)\/([a-z0-9-]+)\/?$/)
+  return match ? { primary: match[1]!, node: match[2]! } : undefined
+}
+
 export function localeForPath(path: string): PortalLocale {
   if (path === '/ru' || path.startsWith('/ru/')) return 'ru'
   return path === '/en' || path.startsWith('/en/') ? 'en' : 'zh'
 }
 
 export function negotiateLocale(cookie: string | undefined, language: string | undefined, country?: string): PortalLocale {
-  const preference = cookie?.match(/(?:^|;)[\t ]*portal_locale=(zh|en|ru)(?:;|$)/)?.[1]
+  const preference = cookie?.match(/(?:^|;)[	 ]*portal_locale=(zh|en|ru)(?:;|$)/)?.[1]
   if (preference === 'zh' || preference === 'en' || preference === 'ru') return preference
 
   let browserLocale: PortalLocale | undefined
@@ -67,8 +77,10 @@ export function languageSwitchPath(locale: PortalLocale, path: string, hash: str
   const isHome = !normalized || Object.values(homePaths).includes(normalized)
   const category = productCategoryFromPath(path)
   const group = productGroupFromPath(path)
+  const node = productNodeFromPath(path)
   const filter = typeof productFilter === 'string' ? '?category=' + encodeURIComponent(productFilter) : ''
   if (Object.values(productCatalogPaths).includes(normalized)) return productCatalogPaths[locale] + filter + hash
+  if (node) return productNodePath(locale, node.primary, node.node) + hash
   if (group) {
     return productGroupPath(locale, group) + filter + hash
   }

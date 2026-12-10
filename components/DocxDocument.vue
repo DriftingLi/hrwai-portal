@@ -22,7 +22,7 @@ import type { TocItem } from '~/utils/markdown'
 const copy = useNewsCopy()
 
 /**
- * docx 正文渲染（2026-11）：内容精选 `content_type = docx` 的门户读者面。
+ * docx 正文渲染（2026-11）：资讯 `content_type = docx` 的门户读者面。
  *
  * 为什么客户端渲染：docx-preview 只认 DOM（解析 OOXML 后建节点），SSR 里没有 document；
  * 强上服务端要么引无头浏览器、要么先转 HTML 再丢排版 —— 都与「直接渲染 .docx」相悖。

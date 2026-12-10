@@ -31,6 +31,8 @@ describe('language switch paths', () => {
     expect(languageSwitchPath('zh', '/ru/content/72', '')).toBe('/news')
     expect(languageSwitchPath('ru', '/products/loaders', '')).toBe('/ru/products/loaders')
     expect(languageSwitchPath('zh', '/en/products/drill-rigs/', '')).toBe('/products/drill-rigs')
+    expect(languageSwitchPath('ru', '/products/excavators/mall-c253', '')).toBe('/ru/products/excavators/mall-c253')
+    expect(languageSwitchPath('zh', '/en/products/forklift-parts/mall-c93/', '#top')).toBe('/products/forklift-parts/mall-c93#top')
     expect(languageSwitchPath('en', '/ru', '#products')).toBe('/en#products')
   })
 })

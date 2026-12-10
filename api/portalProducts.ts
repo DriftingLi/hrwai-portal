@@ -12,6 +12,15 @@ export type PortalProduct = Omit<Equipment, 'category'> & {
 
 type Envelope<T> = { data: T }
 
+/** 随站点部署的清单：产品按细分类（subcategory）归档，缺省时回落到所属大类。 */
+function staticProducts(): PortalProduct[] {
+  return equipment.map(item => ({
+    ...item,
+    category: item.subcategory ?? item.category,
+    image: equipmentImage(item.id)
+  }))
+}
+
 export function usePortalProducts() {
   const fetch = useRequestFetch()
   const enabled = useRuntimeConfig().public.productCatalog
@@ -19,8 +28,7 @@ export function usePortalProducts() {
   return {
     async list(category?: string): Promise<PortalProduct[]> {
       if (!enabled) {
-        return equipment.filter(item => !category || productCategoryContains(category, item.category))
-          .map(item => ({ ...item, image: equipmentImage(item.id) }))
+        return staticProducts().filter(item => !category || productCategoryContains(category, item.category))
       }
       const { data } = await fetch<Envelope<PortalProduct[]>>('/api/portal/products', {
         query: category ? { category, scope: 'subtree' } : undefined
@@ -30,7 +38,7 @@ export function usePortalProducts() {
     async counts(): Promise<Record<string, number>> {
       if (!enabled) {
         const counts: Record<string, number> = {}
-        for (const { category } of equipment) counts[category] = (counts[category] ?? 0) + 1
+        for (const { category } of staticProducts()) counts[category] = (counts[category] ?? 0) + 1
         return counts
       }
       const { data } = await fetch<Envelope<Record<string, number>>>('/api/portal/product-counts')

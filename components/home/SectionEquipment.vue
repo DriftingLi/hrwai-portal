@@ -11,7 +11,7 @@
       <ul class="category-grid">
         <li v-for="category in categories" :key="category.key">
           <NuxtLink
-            :to="{ path: catalogPath, query: { category: category.key } }"
+            :to="productCategoryPath(locale, category.key)"
             :aria-labelledby="'category-title-' + category.key"
             :aria-describedby="'category-count-' + category.key"
             class="category-card"
@@ -44,6 +44,8 @@ import { usePortalProducts } from '~/api/portalProducts'
 import { isEquipmentCategory } from '~/config/equipment'
 import { productCatalogCategories, productCategoryName, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
+import { productCategoryPath } from '~/utils/portalLocale'
+import { productCountLabel } from '~/utils/productCount'
 
 const { catalogPath, identity, locale } = usePortalLocale()
 const catalog = usePortalProducts()
@@ -58,13 +60,8 @@ const categories = computed(() => productCatalogCategories.map(category => ({
 const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
 const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }
 const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
-const russianPlural = new Intl.PluralRules('ru')
-const russianCountLabels = { one: 'позиция', few: 'позиции', many: 'позиций', other: 'позиции' }
-
 function countLabel(count: number) {
-  if (locale.value === 'zh') return '款设备'
-  if (locale.value === 'en') return count === 1 ? 'listing' : 'listings'
-  return russianCountLabels[russianPlural.select(count) as keyof typeof russianCountLabels]
+  return productCountLabel(count, locale.value)
 }
 </script>
 

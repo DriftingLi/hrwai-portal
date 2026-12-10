@@ -17,7 +17,7 @@ const props = defineProps<{ error: NuxtError & { url?: string } }>()
 const requestUrl = useRequestURL()
 const locale = computed(() => localeForPath(new URL(props.error.url || requestUrl.href, requestUrl).pathname))
 const errorCopy = {
-  zh: { home: '返回首页', news: '浏览内容精选', missing: '页面不存在', unavailable: '服务暂时不可用' },
+  zh: { home: '返回首页', news: '浏览资讯', missing: '页面不存在', unavailable: '服务暂时不可用' },
   en: { home: 'Back to home', news: 'Browse news', missing: 'Page not found', unavailable: 'Service temporarily unavailable' },
   ru: { home: 'На главную', news: 'К новостям', missing: 'Страница не найдена', unavailable: 'Сервис временно недоступен' }
 }

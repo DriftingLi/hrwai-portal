@@ -6,8 +6,8 @@ const identity = {
     brand: '和润天下 / 工程车之家',
     company: '和润天下（广州）人工智能科技有限公司',
     description: '浏览矿山与工程设备，了解公司动态与行业资讯。',
-    products: '产品展示',
-    featured: '内容精选',
+    products: '产品',
+    featured: '资讯',
     contact: '联系我们'
   },
   en: {
@@ -15,8 +15,8 @@ const identity = {
     brand: 'HRWAI-TECH / Heavy Equipment Home',
     company: 'HRWAI (Guangzhou) Artificial Intelligence Technology Co., Ltd.',
     description: 'Explore mining and construction equipment, company updates, and industry news.',
-    products: 'Equipment',
-    featured: 'Featured News',
+    products: 'Products',
+    featured: 'News',
     contact: 'Contact'
   },
   ru: {
@@ -24,8 +24,8 @@ const identity = {
     brand: 'HRWAI-TECH / Центр спецтехники',
     company: 'HRWAI (Гуанчжоу), компания по технологиям искусственного интеллекта',
     description: 'Каталог горной и строительной техники с фотографиями и моделями.',
-    products: 'Каталог техники',
-    featured: 'Избранные новости',
+    products: 'Продукция',
+    featured: 'Новости',
     contact: 'Контакты'
   }
 } as const

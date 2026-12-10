@@ -1,0 +1,229 @@
+/* 产品展示页共用样式（一级分类页与细分类深层页） */
+.catalog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: clamp(16px, 3vw, 36px);
+}
+
+.catalog-heading h1 {
+  font-size: clamp(28px, 4vw, 52px);
+}
+
+.catalog-search {
+  display: flex;
+  flex: 0 1 420px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-card);
+}
+
+.catalog-search:focus-within {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+}
+
+.catalog-search input,
+.catalog-search button {
+  scroll-margin-top: calc(var(--header-height) + 46px);
+}
+
+.catalog-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.catalog-search input:focus-visible {
+  outline: none;
+}
+
+.catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.catalog-search button,
+.category-results a {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-700);
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-search button {
+  padding-inline: 12px;
+}
+
+.category-results {
+  margin-top: 8px;
+  list-style: none;
+}
+
+.category-results li + li {
+  border-top: 1px solid var(--color-border-light);
+}
+
+.category-results a {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  align-content: center;
+  padding: 6px 4px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.category-results small {
+  color: var(--color-text-secondary);
+}
+
+.category-results a:hover {
+  background: var(--surface-card-alt);
+}
+
+.catalog-section {
+  min-width: 0;
+  padding: clamp(12px, 2.4vw, 28px);
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-bg-card);
+}
+
+.catalog-section h2 {
+  font-size: clamp(16px, 2.1vw, 25px);
+  overflow-wrap: anywhere;
+}
+
+.catalog-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--catalog-card-min)), 1fr));
+  gap: clamp(10px, 1.6vw, 18px);
+  list-style: none;
+}
+
+@media (max-width: 600px) {
+  .catalog-card-grid {
+    --catalog-thumbnail-size: 4.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--catalog-card-min), calc((100% - 16px) / 3))), 1fr));
+    gap: 10px 8px;
+  }
+
+  .catalog-section--grouped {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .catalog-section--grouped > h2 {
+    padding-inline: 4px;
+  }
+}
+
+.group-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5em;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.equipment-empty {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+}
+
+.catalog-breadcrumb {
+  margin-top: 10px;
+}
+
+.catalog-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--color-border-light);
+  border-radius: 999px;
+  background: var(--color-bg-card);
+}
+
+.catalog-breadcrumb li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.catalog-breadcrumb li + li::before {
+  content: '›';
+  color: var(--color-border-dark);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.catalog-breadcrumb a,
+.catalog-breadcrumb [aria-current='page'] {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.catalog-breadcrumb a {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.catalog-breadcrumb a:hover {
+  background: var(--surface-card-alt);
+  color: var(--color-primary-700);
+}
+
+.catalog-breadcrumb [aria-current='page'] {
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .catalog-breadcrumb ol {
+    border-radius: 16px;
+  }
+
+  .catalog-breadcrumb a,
+  .catalog-breadcrumb [aria-current='page'] {
+    min-height: 32px;
+    padding: 3px 10px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-breadcrumb a {
+    transition: none;
+  }
+}

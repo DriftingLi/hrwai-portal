@@ -30,6 +30,8 @@ export function isEquipmentCategory(value: string): value is EquipmentCategory {
 export interface Equipment {
   id: string
   category: EquipmentCategory
+  /** 静态清单里归属的细分类；缺省时按 category 归档。 */
+  subcategory?: string
   name: Record<PortalLocale, string>
   model?: string
 }
@@ -67,51 +69,51 @@ export const equipment: Equipment[] = [
     name: { zh: '履带式潜孔采矿钻机', en: 'Crawler DTH Mining Drill Rig', ru: 'Гусеничная буровая установка для горных работ' },
   },
   {
-    id: 'sy75c', category: 'excavators', model: 'SY75C',
+    id: 'sy75c', category: 'excavators', subcategory: 'mall-c253', model: 'SY75C',
     name: { zh: '小型液压挖掘机', en: 'Compact Hydraulic Excavator', ru: 'Компактный гидравлический экскаватор' },
   },
   {
-    id: 'sy215c-s', category: 'excavators', model: 'SY215C-S',
+    id: 'sy215c-s', category: 'excavators', subcategory: 'mall-c255', model: 'SY215C-S',
     name: { zh: '中型液压挖掘机', en: 'Medium Hydraulic Excavator', ru: 'Средний гидравлический экскаватор' },
   },
   {
-    id: 'sy305h-s', category: 'excavators', model: 'SY305H-S',
+    id: 'sy305h-s', category: 'excavators', subcategory: 'mall-c258', model: 'SY305H-S',
     name: { zh: '大型矿山型挖掘机', en: 'Heavy-duty Mining Excavator', ru: 'Карьерный гидравлический экскаватор' },
   },
   {
-    id: 'sy205c-s', category: 'excavators', model: 'SY205C-S',
+    id: 'sy205c-s', category: 'excavators', subcategory: 'mall-c255', model: 'SY205C-S',
     name: { zh: '中型液压挖掘机', en: 'Medium Hydraulic Excavator', ru: 'Средний гидравлический экскаватор' },
   },
   {
-    id: 'sy265c-s', category: 'excavators', model: 'SY265C-S',
+    id: 'sy265c-s', category: 'excavators', subcategory: 'mall-c257', model: 'SY265C-S',
     name: { zh: '中大型液压挖掘机', en: 'Upper-medium Hydraulic Excavator', ru: 'Гидравлический экскаватор повышенного класса' },
   },
   {
-    id: 'sy485h-s', category: 'excavators', model: 'SY485H-S',
+    id: 'sy485h-s', category: 'excavators', subcategory: 'mall-c258', model: 'SY485H-S',
     name: { zh: '重型矿山挖掘机', en: 'Heavy Mining Excavator', ru: 'Тяжёлый карьерный экскаватор' },
   },
   {
-    id: 'sw955k-s', category: 'loaders', model: 'SW955K-S',
+    id: 'sw955k-s', category: 'loaders', subcategory: 'mall-c262', model: 'SW955K-S',
     name: { zh: '轮式装载机', en: 'Wheel Loader', ru: 'Колёсный погрузчик' },
   },
   {
-    id: 'lg855t-e', category: 'loaders', model: 'LG855T-E',
+    id: 'lg855t-e', category: 'loaders', subcategory: 'mall-c250', model: 'LG855T-E',
     name: { zh: '电动轮式装载机', en: 'Electric Wheel Loader', ru: 'Электрический колёсный погрузчик' },
   },
   {
-    id: '956gf', category: 'loaders', model: '956GF',
+    id: '956gf', category: 'loaders', subcategory: 'mall-c262', model: '956GF',
     name: { zh: '5吨级轮式装载机', en: '5-tonne Wheel Loader', ru: 'Колёсный погрузчик 5 т' },
   },
   {
-    id: '955t', category: 'loaders', model: '955T',
+    id: '955t', category: 'loaders', subcategory: 'mall-c262', model: '955T',
     name: { zh: '5吨级轮式装载机', en: '5-tonne Wheel Loader', ru: 'Колёсный погрузчик 5 т' },
   },
   {
-    id: '956t', category: 'loaders', model: '956T',
+    id: '956t', category: 'loaders', subcategory: 'mall-c262', model: '956T',
     name: { zh: '6吨级轮式装载机', en: '6-tonne Wheel Loader', ru: 'Колёсный погрузчик 6 т' },
   },
   {
-    id: '955gf', category: 'loaders', model: '955GF',
+    id: '955gf', category: 'loaders', subcategory: 'mall-c262', model: '955GF',
     name: { zh: '5吨级重载装载机', en: '5-tonne Heavy-duty Loader', ru: 'Погрузчик повышенной грузоподъёмности' },
   },
   {

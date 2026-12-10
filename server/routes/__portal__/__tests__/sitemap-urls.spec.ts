@@ -14,7 +14,7 @@ describe('sitemap 静态路由', () => {
     expect(locs).not.toContain('/news/notice')
   })
 
-  it('收录三个语言的主页与内容精选总览', () => {
+  it('收录三个语言的主页与资讯总览', () => {
     const locs = STATIC_URLS.map((u) => u.loc)
     expect(locs).toEqual(expect.arrayContaining(['/zh', '/en', '/ru', '/news', '/en/news', '/ru/news']))
     expect(locs).not.toContain('/')
@@ -41,7 +41,7 @@ describe('sitemap 静态路由', () => {
 
   it('收录四个大类，保留完整商城分类和同语言的分享路径', () => {
     expect(productGroups.map(group => group.key)).toEqual(['forklifts', 'parts-tools', 'construction', 'mining'])
-    expect(productCategories.filter(category => category.mall_id)).toHaveLength(161)
+    expect(productCategories.filter(category => category.mall_id)).toHaveLength(162)
     const keys = new Set(productCategories.map(category => category.key))
     expect(keys.size).toBe(productCategories.length)
     for (const category of productCategories) {
@@ -52,5 +52,14 @@ describe('sitemap 静态路由', () => {
       const route = '/products/group/' + group.key
       expect(STATIC_URLS.map(url => url.loc)).toEqual(expect.arrayContaining([route, '/en' + route, '/ru' + route]))
     }
+  })
+
+  it('收录每个一级分类下全部细分类的深层页', () => {
+    const locs = STATIC_URLS.map(url => url.loc)
+    expect(locs).toEqual(expect.arrayContaining([
+      '/products/excavators/mall-c253', '/en/products/excavators/mall-c253', '/ru/products/excavators/mall-c253',
+      '/products/forklift-parts/mall-c93', '/products/loaders/mall-c262', '/products/large-forklifts/mall-c17'
+    ]))
+    expect(locs).not.toContain('/products/group/forklifts/mall-c17')
   })
 })

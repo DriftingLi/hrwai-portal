@@ -53,7 +53,7 @@ import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, type P
 const route = useRoute()
 const { archivePath, catalogPath, homePath, identity, locale } = usePortalLocale()
 const navLabels = {
-  zh: { skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '内容精选' },
+  zh: { skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯' },
   en: { skip: 'Skip to content', main: 'Main navigation', language: 'Site language', home: 'Home', news: 'News' },
   ru: { skip: 'К основному содержанию', main: 'Основная навигация', language: 'Язык сайта', home: 'Главная', news: 'Новости' }
 }

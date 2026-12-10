@@ -10,7 +10,7 @@ describe('PortalNavbar', () => {
     expect(nav.findAll('.header-nav a').map((link) => link.attributes('href'))).toEqual([
       '/zh', '/products', '/news', '/products?category=forklift-parts#footer'
     ])
-    expect(nav.get('.header-nav a.active').text()).toBe('产品展示')
+    expect(nav.get('.header-nav a.active').text()).toBe('产品')
     expect(nav.get('.language-nav a').attributes('href')).toBe('/en/products?category=forklift-parts')
     nav.unmount()
   })
@@ -33,11 +33,20 @@ describe('PortalNavbar', () => {
     nav.unmount()
   })
 
+  it('keeps Home in the English navigation', async () => {
+    const nav = await mountSuspended(PortalNavbar, { route: '/en/products' })
+    expect(nav.findAll('.header-nav a').map((link) => link.text())).toEqual(['Home', 'Products', 'News', 'Contact'])
+    expect(nav.findAll('.header-nav a').map((link) => link.attributes('href'))).toEqual([
+      '/en', '/en/products', '/en/news', '/en/products#footer'
+    ])
+    nav.unmount()
+  })
+
   it('links the Russian navigation to its own news archive', async () => {
     const nav = await mountSuspended(PortalNavbar, { route: '/ru' })
     expect(nav.get('.header-brand').text()).toBe('HRWAI-TECH / Центр спецтехники')
     expect(nav.findAll('.header-nav a').map((link) => link.text())).toEqual([
-      'Главная', 'Каталог техники', 'Новости', 'Контакты'
+      'Главная', 'Продукция', 'Новости', 'Контакты'
     ])
     expect(nav.findAll('.header-nav a').map((link) => link.attributes('href'))).toContain('/ru/news')
     expect(nav.get('.header-nav a.active').attributes('href')).toBe('/ru')
