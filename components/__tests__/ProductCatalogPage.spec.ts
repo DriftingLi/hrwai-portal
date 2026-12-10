@@ -91,6 +91,27 @@ it('shows product cards on the deeper subcategory page with a breadcrumb', async
   }
 })
 
+it('titles the child section with the concrete category name instead of a generic label', async () => {
+  const cases = [
+    ['/products/forklift-parts/mall-c60', '制动系统', '制动系统'],
+    ['/en/products/forklift-parts/mall-c60', 'Braking Systems', 'Braking Systems'],
+    ['/ru/products/forklift-parts/mall-c60', 'Тормозные системы', 'Тормозные системы']
+  ] as const
+  for (const [route, section, breadcrumbLeaf] of cases) {
+    const page = await mountSuspended(ProductSubcategoryPage, { route })
+    try {
+      // The child section lists the current node's children, so its title is the
+      // concrete category name — not the generic "细分类" / "Subcategories".
+      expect(page.get('.catalog-section h2').text()).toBe(section)
+      expect(page.get('.catalog-breadcrumb [aria-current="page"]').text()).toBe(breadcrumbLeaf)
+      expect(page.text()).not.toContain('细分类')
+      expect(page.text()).not.toContain('Subcategories')
+    } finally {
+      page.unmount()
+    }
+  }
+})
+
 it('rejects subcategory paths that are not below the primary category', async () => {
   await expect(mountSuspended(ProductSubcategoryPage, { route: '/products/excavators/mall-c93' })).rejects.toThrow()
   await expect(mountSuspended(ProductSubcategoryPage, { route: '/products/excavators/excavators' })).rejects.toThrow()

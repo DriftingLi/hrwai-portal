@@ -23,7 +23,7 @@
 
     <template v-else>
       <section v-if="children.length" class="catalog-section" :class="{ 'catalog-section--grouped': children.some(child => child.children.length) }">
-        <h2>{{ copy.subcategories }}</h2>
+        <h2>{{ name(node) }}</h2>
         <ProductCatalogCards
           :nodes="children" :primary="primary.key" :locale="locale" :counts="data.counts"
           :thumbnail="thumbnail" :fallback="productCategorySilhouette"
