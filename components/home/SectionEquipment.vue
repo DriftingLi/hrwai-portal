@@ -20,7 +20,8 @@
             class="category-card" :class="{ compact: !category.src }"
           >
             <div class="category-figure">
-              <img v-if="category.src" :src="category.src" alt="" loading="lazy" decoding="async" />
+              <img v-if="category.src" :key="category.src" :src="category.src" alt="" loading="lazy" decoding="async"
+                @error="failedImages.add(category.src)" />
               <EquipmentSilhouette v-else :category="category.cover" />
             </div>
             <span :id="'category-title-' + category.key" class="category-title">
@@ -45,22 +46,39 @@ import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
 import { productCategoryCover } from '~/composables/useProductCatalog'
 import { usePortalProducts } from '~/api/portalProducts'
 import { isEquipmentCategory } from '~/config/equipment'
-import { productCatalogCategories, productCategoryName, productScopeCount } from '~/config/productTaxonomy'
+import { productCatalogCategories, productCategoryName, productCategoryTrail, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCategoryPath } from '~/utils/portalLocale'
 import { productCountLabel } from '~/utils/productCount'
 
 const { catalogPath, locale } = usePortalLocale()
 const catalog = usePortalProducts()
-const { data: counts, error: countsError } = await useAsyncData('portal-product-counts', catalog.counts, {
-  default: () => ({} as Record<string, number>)
-})
-const categories = computed(() => productCatalogCategories.map(category => ({
-  ...category,
-  src: productCategoryCover(category.key === 'mining' ? 'drill-rigs' : category.key),
-  cover: isEquipmentCategory(category.key) ? category.key : 'drill-rigs' as const,
-  count: productScopeCount(category.key, counts.value)
-})).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || Number(!!b.src) - Number(!!a.src)))
+const live = useRuntimeConfig().public.productCatalog
+const primaryKeys = new Set(productCatalogCategories.map(category => category.key))
+const [{ data: counts, error: countsError }, { data: covers }] = await Promise.all([
+  useAsyncData('portal-product-counts', catalog.counts, {
+    default: () => ({} as Record<string, number>)
+  }),
+  useAsyncData('portal-home-covers', async () => {
+    const result: Record<string, string> = {}
+    if (!live) return result
+    // 保留后台排序，只把一级分类封面写入首页 SSR 数据。
+    for (const item of await catalog.list()) {
+      const image = item.image?.trim() || item.images?.find(src => src?.trim())?.trim()
+      if (!image) continue
+      const primary = productCategoryTrail(item.category).find(node => primaryKeys.has(node.key))
+      if (primary) result[primary.key] ??= image
+    }
+    return result
+  })
+])
+const failedImages = reactive(new Set<string>())
+const categories = computed(() => productCatalogCategories.map(category => {
+  const cover = isEquipmentCategory(category.key) ? category.key : 'drill-rigs' as const
+  const src = [covers.value?.[category.key], productCategoryCover(cover)]
+    .find(url => url && !failedImages.has(url))
+  return { ...category, cover, src, count: productScopeCount(category.key, counts.value) }
+}).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || Number(!!b.src) - Number(!!a.src)))
 const headings = { zh: '设备', en: 'Equipment categories', ru: 'Категории техники' }
 const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
 const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }

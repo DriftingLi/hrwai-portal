@@ -212,6 +212,55 @@ it('searches all categories and links a matching subcategory to its own page', a
   }
 })
 
+it('uses the first available live photo across descendants and falls back on load errors', async () => {
+  const config = useRuntimeConfig()
+  const previous = config.public.productCatalog
+  config.public.productCatalog = true
+  const unregister = registerEndpoint('/api/portal/products', () => ({ data: [
+    { category: 'mall-c10', image: ' ' },
+    { category: 'mall-c10', image: '', images: ['/forklift.webp'] },
+    { category: 'large-forklifts', image: '/later.webp' },
+    { category: 'excavators', image: '/live.webp' }
+  ] }))
+  const unregisterCounts = registerEndpoint('/api/portal/product-counts', () => ({ data: { 'mall-c10': 2 } }))
+  try {
+    const home = await mountSuspended(SectionEquipment, { route: '/zh' })
+    const forklift = home.get('a[href="/products/large-forklifts"]')
+    expect(forklift.get('img').attributes('src')).toBe('/forklift.webp')
+    await forklift.get('img').trigger('error')
+    expect(forklift.find('svg').exists()).toBe(true)
+    const excavators = home.get('a[href="/products/excavators"]')
+    expect(excavators.get('img').attributes('src')).toBe('/live.webp')
+    await excavators.get('img').trigger('error')
+    expect(excavators.get('img').attributes('src')).toContain('/images/equipment/')
+    home.unmount()
+  } finally {
+    unregister()
+    unregisterCounts()
+    config.public.productCatalog = previous
+  }
+})
+
+it('keeps local covers and independent counts when the live product list is unavailable', async () => {
+  const config = useRuntimeConfig()
+  const previous = config.public.productCatalog
+  config.public.productCatalog = true
+  const unregister = registerEndpoint('/api/portal/products', () => { throw new Error('offline') })
+  const unregisterCounts = registerEndpoint('/api/portal/product-counts', () => ({ data: { 'mall-c10': 9 } }))
+  try {
+    const home = await mountSuspended(SectionEquipment, { route: '/zh' })
+    expect(home.get('a[href="/products/excavators"] img').attributes('src')).toContain('/images/equipment/')
+    const forklift = home.get('a[href="/products/large-forklifts"]')
+    expect(forklift.get('.category-count').text()).toContain('9')
+    expect(forklift.find('svg').exists()).toBe(true)
+    home.unmount()
+  } finally {
+    unregister()
+    unregisterCounts()
+    config.public.productCatalog = previous
+  }
+})
+
 it('opens all homepage categories in the catalog', async () => {
   const home = await mountSuspended(SectionEquipment, { route: '/zh' })
   try {
