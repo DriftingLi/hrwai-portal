@@ -51,6 +51,15 @@ useSeoMeta({
   ogLocale: () => metadata.value.ogLocale
 })
 
+// 中文正文按需加载，首屏标题始终使用预载子集。
+onMounted(() => {
+  watch(() => metadata.value.language, language => {
+    if (language === 'zh-CN') {
+      void import('misans/lib/Normal/MiSans-Regular.min.css')
+      void import('misans/lib/Normal/MiSans-Demibold.min.css')
+    }
+  }, { immediate: true })
+})
 </script>
 
 <style scoped>

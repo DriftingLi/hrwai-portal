@@ -5,6 +5,7 @@ import type { PortalLocale } from '~/utils/portalLocale'
 export type PortalProduct = Omit<Equipment, 'category'> & {
   category: string
   image: string
+  images?: string[]
   description?: string
   model_i18n?: Partial<Record<PortalLocale, string>>
   description_i18n?: Partial<Record<PortalLocale, string>>

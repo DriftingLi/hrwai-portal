@@ -56,3 +56,32 @@ it('preserves the inquiry if sending fails and confirms it once accepted', async
     form.unmount()
   }
 })
+
+it('keeps inline fields after a server failure and accepts email on retry', async () => {
+  const form = await mountSuspended(PortalInquiryForm, { route: '/zh', props: { locale: 'zh', inline: true } })
+  const request = vi.fn()
+  const unregister = registerEndpoint('/api/portal/inquiries', {
+    method: 'POST',
+    handler: () => {
+      request()
+      if (request.mock.calls.length === 1) throw createError({ statusCode: 503 })
+      return { data: { sent: true } }
+    }
+  })
+  try {
+    expect(form.find('dialog').exists()).toBe(false)
+    expect(form.get('h2').text()).toBe('想了解哪类设备？')
+    await form.get('input[name="name"]').setValue('Test')
+    await form.get('input[name="contact"]').setValue('test@example.com')
+    await form.get('textarea').setValue('NTE240')
+    await form.get('form').trigger('submit')
+    await vi.waitFor(() => expect(form.get('[role="alert"]').text()).toContain('暂时无法提交'))
+    expect(form.get('textarea').element.value).toBe('NTE240')
+    await form.get('form').trigger('submit')
+    await vi.waitFor(() => expect(form.get('[role="status"]').text()).toContain('已收到'))
+    expect(request).toHaveBeenCalledTimes(2)
+  } finally {
+    unregister()
+    form.unmount()
+  }
+})

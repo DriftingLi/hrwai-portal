@@ -37,8 +37,19 @@ it('shows product cards for a category without subcategories and opens the inqui
     expect(page.findAll('.catalog-section h2').map(heading => heading.text())).toEqual(['推土机'])
     expect(page.findAll('.catalog-card')).toHaveLength(0)
     expect(page.get('.catalog-section').find('.model-card').exists()).toBe(true)
-    await page.findAll('button[aria-haspopup="dialog"]')[0]!.trigger('click')
+    await page.get('.model-card .inquiry-button').trigger('click')
     const product = page.get('dialog')
+    const photo = product.get('.product-photo')
+    expect(photo.get('img').attributes('src')).toBe(page.get('.model-image img').attributes('src'))
+    await photo.trigger('click')
+    expect(photo.attributes('aria-pressed')).toBe('true')
+    await photo.trigger('click')
+    expect(photo.attributes('aria-pressed')).toBe('false')
+    expect(product.element.open).toBe(true)
+    await photo.trigger('click')
+    await product.trigger('cancel')
+    expect(product.element.open).toBe(true)
+    expect(photo.attributes('aria-pressed')).toBe('false')
     const channels = product.get('.inquiry-channels')
     expect(channels.findAll('a[href^="tel:"]').map(link => link.attributes('href'))).toEqual(
       portalPhones.map(phone => phone.href)
@@ -129,7 +140,8 @@ it('uses only the live response after the FL catalog is enabled', async () => {
     requests.push(category)
     return { data: available ? [{
       id: 'test-live-forklift', category: 'large-forklifts', name: { zh: '已上架测试叉车' },
-      model: 'FL-LIVE', description: '官网发布的简介', image: '/api/portal/product-images/test-live-image'
+      model: 'FL-LIVE', description: '官网发布的简介', image: '/api/portal/product-images/test-live-image',
+      images: ['/api/portal/product-images/test-live-image', '/side.png', '/back.png']
     }] : [] }
   })
   try {
@@ -137,6 +149,23 @@ it('uses only the live response after the FL catalog is enabled', async () => {
     try {
       await vi.waitFor(() => expect(page.get('.model-card').text()).toContain('已上架测试叉车'))
       expect(page.get('.model-card img').attributes('src')).toBe('/api/portal/product-images/test-live-image')
+      const buttons = page.findAll('.model-card .photo-picker button')
+      expect(buttons).toHaveLength(3)
+      await buttons[2]!.trigger('click')
+      expect(page.get('.model-card img').attributes('src')).toBe('/back.png')
+      await page.get('.model-card .card-zoom').trigger('click')
+      expect(page.get('.product-photo.enlarged img').attributes('src')).toBe('/back.png')
+      expect(page.findAll('.preview-actions .photo-picker button')).toHaveLength(3)
+      await page.get('.product-photo').trigger('click')
+      expect(page.get('dialog').element.open).toBe(false)
+      await vi.waitFor(() => expect(page.find('.product-photo').exists()).toBe(false))
+      expect(page.get('.model-card img').attributes('src')).toBe('/back.png')
+      await page.get('.model-card .card-zoom').trigger('click')
+      await page.get('.preview-actions .portal-btn').trigger('click')
+      expect(page.get('.product-photo img').attributes('src')).toBe('/back.png')
+      await page.get('.inquiry-details .photo-picker button').trigger('click')
+      expect(page.get('.product-photo img').attributes('src')).toBe('/api/portal/product-images/test-live-image')
+      await page.get('.dialog-close').trigger('click')
       const search = page.get('input[type="search"]')
       await search.setValue('fl-live')
       await vi.waitFor(() => expect(page.get('[aria-label="搜索结果"] .model-card').text()).toContain('已上架测试叉车'))
@@ -186,8 +215,10 @@ it('searches all categories and links a matching subcategory to its own page', a
 it('opens all homepage categories in the catalog', async () => {
   const home = await mountSuspended(SectionEquipment, { route: '/zh' })
   try {
-    expect(home.findAll('.category-card').map(card => card.attributes('href'))).toEqual(
-      productCatalogCategories.map(({ key }) => '/products/' + key)
+    expect(home.get('.category-card').attributes('href')).toBe('/products/mining')
+    expect(home.get('.category-card img').attributes('src')).toContain('zgyx-420ta-1')
+    expect(home.findAll('.category-card').map(card => card.attributes('href')).sort()).toEqual(
+      productCatalogCategories.map(({ key }) => '/products/' + key).sort()
     )
   } finally {
     home.unmount()

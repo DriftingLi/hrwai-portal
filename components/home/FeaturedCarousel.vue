@@ -137,7 +137,8 @@ onMounted(() => {
 
 <style scoped>
 .featured-carousel {
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   background: var(--color-bg-card);
 }
 
@@ -161,7 +162,7 @@ onMounted(() => {
 
 .slide-link {
   display: grid;
-  grid-template-columns: clamp(150px, 24vw, 220px) minmax(0, 1fr);
+  grid-template-columns: 49% minmax(0, 1fr);
   height: 100%;
   text-decoration: none;
 }
@@ -173,12 +174,13 @@ onMounted(() => {
 .slide-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 16/10;
+  overflow: hidden;
   align-self: center;
 }
 
 .slide-media:empty {
-  background: var(--color-bg-page);
+  background: var(--surface-hero-ink) url("/images/hero-b-800.webp") center / cover;
 }
 
 .slide-media img {
@@ -187,11 +189,12 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--duration-slow);
 }
 
 .slide-body {
   align-self: center;
-  padding: clamp(12px, 2vw, 24px);
+  padding: clamp(20px, 3vw, 54px);
   overflow-wrap: anywhere;
 }
 
@@ -199,9 +202,9 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  margin-bottom: 5px;
+  margin-bottom: 14px;
 }
 
 .slide-meta span {
@@ -218,7 +221,7 @@ onMounted(() => {
 }
 
 .slide-body h3 {
-  font-size: clamp(16px, 2vw, 24px);
+  font-size: clamp(22px, 2.3vw, 34px);
 }
 
 .slide-link:hover h3 {
@@ -226,8 +229,8 @@ onMounted(() => {
 }
 
 .slide-body p {
-  margin-top: 7px;
-  font-size: 14px;
+  margin-top: 16px;
+  font-size: 16px;
   color: var(--color-text-secondary);
 }
 
@@ -235,8 +238,8 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  padding: 3px 7px;
+  gap: 8px;
+  padding: 12px;
   border-top: 1px solid var(--color-border-light);
 }
 
@@ -254,15 +257,19 @@ onMounted(() => {
   border: 1px solid var(--color-border);
   font: inherit;
   cursor: pointer;
+  border-radius: var(--radius-button);
+  transition: background-color var(--duration-hover);
 }
 
 .carousel-controls button:hover {
-  background: var(--color-bg-page);
+  background: var(--color-primary-600);
+  color: white;
 }
 
-@media (max-width: 620px) {
+.slide-link:hover img { transform: scale(1.04); }
+@media (max-width: 760px) {
   .slide-link {
-    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .slide-body p {

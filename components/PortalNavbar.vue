@@ -1,61 +1,113 @@
 <template>
-  <header class="portal-header">
+  <header class="portal-header" :class="{ 'is-scrolled': scrolled }">
     <a class="skip-link" href="#main-content">{{ navCopy.skip }}</a>
-    <div class="portal-shell header-inner">
-      <NuxtLink :to="homePath" class="header-brand">
-        <img :src="portalLogo" alt="" width="38" height="38" />
-        <span>{{ identity.brand }}</span>
-      </NuxtLink>
-
-      <nav class="header-nav" :aria-label="navCopy.main">
-        <NuxtLink :to="homePath" :class="{ active: !onContact && onHome }" :aria-current-value="pageCurrent">
-          {{ navCopy.home }}
+    <NuxtLink class="header-brand" :to="homePath">
+      <PortalBrandPair />
+    </NuxtLink>
+    <nav ref="menu" class="header-nav" :aria-label="navCopy.main" @keydown.esc="dismiss" @focusout="leaveMenu">
+      <NuxtLink :to="homePath" :class="{ active: onHome && !onAbout }" :aria-current-value="onAbout ? 'false' : 'page'">{{ navCopy.home }}</NuxtLink>
+      <div class="menu-group" @pointerenter="hover($event, 'catalog')" @pointerleave="leaveGroup">
+        <NuxtLink :to="catalogPath" :class="{ active: onProducts }">{{ navCopy.products }}</NuxtLink>
+        <button ref="catalogToggle" class="chevron" :aria-label="navCopy.products" aria-controls="nav-products"
+          :aria-expanded="open === 'catalog'" @click="toggle('catalog')" @keydown.down.prevent="expand('catalog')" />
+        <div v-show="open === 'catalog'" id="nav-products" class="dropdown">
+          <NuxtLink v-for="item in categories" :key="item.key" :to="item.to" @click="open = null">{{ item.label }}</NuxtLink>
+        </div>
+      </div>
+      <NuxtLink :to="homePath + '#about'" :class="{ active: onAbout }" :aria-current-value="onAbout ? 'location' : 'false'">{{ identity.about }}</NuxtLink>
+      <NuxtLink :to="archivePath" :class="{ active: onNews }">{{ navCopy.news }}</NuxtLink>
+      <a v-if="onHome" href="#inquiry">{{ navCopy.contact }}</a>
+      <button v-else class="contact" aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
+      <div class="menu-group" @pointerenter="hover($event, 'languages')" @pointerleave="leaveGroup">
+        <button ref="languageToggle" class="language-toggle" aria-controls="nav-languages" :aria-expanded="open === 'languages'"
+          @click="toggle('languages')" @keydown.down.prevent="expand('languages')">
+          {{ localeMetadata[locale].name }}<span class="chevron" />
+        </button>
+        <div v-show="open === 'languages'" id="nav-languages" class="language-nav dropdown">
+          <NuxtLink v-for="item in languages" :key="item.key" :to="item.to" :lang="item.language"
+            :hreflang="item.language" :aria-current="item.key === locale ? 'true' : undefined"
+            @click="selectLanguage(item.key)">{{ item.name }}</NuxtLink>
+        </div>
+      </div>
+    </nav>
+    <component :is="onHome ? 'a' : 'button'" class="portal-btn header-cta" :href="onHome ? '#inquiry' : undefined"
+      :aria-haspopup="onHome ? undefined : 'dialog'" @click="contact">
+      {{ navCopy.cta }} <span class="portal-btn__arrow" aria-hidden="true">→</span>
+    </component>
+    <button ref="burger" type="button" class="header-burger" :aria-label="navCopy.menu"
+      :aria-expanded="drawerOpen" aria-controls="header-drawer" @click="openDrawer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect v-for="n in 4" :key="n" :x="n % 2 ? 2 : 14" :y="n < 3 ? 2 : 14" width="8" height="8" />
+      </svg>
+    </button>
+    <dialog id="header-drawer" ref="drawer" class="drawer" :aria-label="navCopy.main"
+      @close="drawerOpen = false" @click.self="closeDrawer">
+      <div class="drawer-content">
+        <button class="drawer-close" :aria-label="navCopy.close" autofocus @click="closeDrawer">×</button>
+        <NuxtLink :to="homePath" @click="closeDrawer">
+          <PortalBrandPair />
         </NuxtLink>
-        <NuxtLink :to="catalogPath" :class="{ active: !onContact && onProducts }" :aria-current-value="pageCurrent">
-          {{ identity.products }}
-        </NuxtLink>
-        <NuxtLink :to="archivePath" :class="{ active: !onContact && onNews }" :aria-current-value="pageCurrent">
-          {{ navCopy.news }}
-        </NuxtLink>
-        <NuxtLink
-          :to="{ path: route.path, query: route.query, hash: '#footer' }"
-          :class="{ active: onContact }"
-          :aria-current-value="onContact ? 'location' : 'false'"
-        >
-          {{ identity.contact }}
-        </NuxtLink>
-      </nav>
-
-      <nav class="language-nav" :aria-label="navCopy.language">
-        <template v-for="key in portalLocales" :key="key">
-          <span v-if="locale === key" aria-current="true" :lang="localeMetadata[key].language">
-            {{ localeMetadata[key].switchLabel }}
-          </span>
-          <NuxtLink
-            v-else
-            :to="languageSwitchPath(key, route.path, route.hash, route.query.category)"
-            :lang="localeMetadata[key].language"
-            :hreflang="localeMetadata[key].language"
-            :aria-label="localeMetadata[key].name"
-            @click="selectLanguage(key)"
-          >{{ localeMetadata[key].switchLabel }}</NuxtLink>
-        </template>
-      </nav>
-    </div>
+        <nav class="mobile-links" :aria-label="navCopy.main">
+          <NuxtLink :to="homePath" :aria-current-value="onAbout ? 'false' : 'page'" @click="closeDrawer">{{ navCopy.home }}</NuxtLink>
+          <details>
+            <summary>{{ navCopy.products }}</summary>
+            <NuxtLink :to="catalogPath" @click="closeDrawer">{{ identity.products }} →</NuxtLink>
+            <NuxtLink v-for="item in categories" :key="item.key" :to="item.to" @click="closeDrawer">{{ item.label }}</NuxtLink>
+          </details>
+          <NuxtLink :to="homePath + '#about'" :aria-current-value="onAbout ? 'page' : 'false'" @click="closeDrawer">{{ identity.about }}</NuxtLink>
+          <NuxtLink :to="archivePath" @click="closeDrawer">{{ navCopy.news }}</NuxtLink>
+          <a v-if="onHome" href="#inquiry" @click="closeDrawer">{{ navCopy.contact }}</a>
+          <button v-else aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
+          <div class="drawer-languages">
+            <NuxtLink v-for="item in languages" :key="item.key" :to="item.to" :lang="item.language"
+              :hreflang="item.language" @click="selectLanguage(item.key)">{{ item.name }}</NuxtLink>
+          </div>
+        </nav>
+        <div class="drawer-preview">
+          <p>{{ identity.description }}</p>
+          <div class="thumbs">
+            <NuxtLink v-for="item in categories.filter(item => item.src)" :key="item.key" :to="item.to" @click="closeDrawer">
+              <img :src="item.src" :alt="item.label" loading="lazy" width="100" height="88" />
+            </NuxtLink>
+          </div>
+        </div>
+        <div class="drawer-info">
+          <span>{{ navCopy.hours }}</span>
+          <a :href="portalPhones[0].href">{{ locale === 'zh' ? portalPhones[0].local : portalPhones[0].international }}</a>
+          <a :href="'mailto:' + portalEmail">{{ portalEmail }}</a>
+          <a :href="portalWhatsApp.href" target="_blank" rel="noopener noreferrer">{{ navCopy.whatsapp }} ↗</a>
+        </div>
+      </div>
+    </dialog>
+    <PortalInquiryForm v-if="!onHome" ref="inquiry" :locale="locale" button-only dialog-only />
   </header>
 </template>
 
 <script setup lang="ts">
-import { portalLogo } from '~/config/portalBrand'
+import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { languageSwitchPath, localeCookie, localeMetadata, portalLocales, type PortalLocale } from '~/utils/portalLocale'
+import { productCatalogCategories, productCategoryName } from '~/config/productTaxonomy'
+import { productCategoryCover } from '~/composables/useProductCatalog'
+import { productCategoryPath, languageSwitchPath, localeCookie, localeMetadata, portalLocales, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
 const { archivePath, catalogPath, homePath, identity, locale } = usePortalLocale()
 const navLabels = {
-  zh: { skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯' },
-  en: { skip: 'Skip to content', main: 'Main navigation', language: 'Site language', home: 'Home', news: 'News' },
-  ru: { skip: 'К основному содержанию', main: 'Основная навигация', language: 'Язык сайта', home: 'Главная', news: 'Новости' }
+  zh: {
+    skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯',
+    products: '设备目录', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
+    whatsapp: 'WhatsApp 咨询'
+  },
+  en: {
+    skip: 'Skip to content', main: 'Main navigation', language: 'Site language', home: 'Home', news: 'News',
+    products: 'Products', contact: 'Contact', cta: 'Get in touch', menu: 'Open menu', close: 'Close menu', hours: 'Service hours 09:00–18:00 (China time)',
+    whatsapp: 'Chat on WhatsApp'
+  },
+  ru: {
+    skip: 'К основному содержанию', main: 'Основная навигация', language: 'Язык сайта', home: 'Главная', news: 'Новости',
+    products: 'Продукция', contact: 'Контакты', cta: 'Оставить заявку', menu: 'Открыть меню', close: 'Закрыть меню', hours: 'Часы работы: 09:00–18:00 (UTC+8)',
+    whatsapp: 'Написать в WhatsApp'
+  }
 }
 const navCopy = computed(() => navLabels[locale.value])
 const preference = useCookie<PortalLocale | null>(localeCookie, {
@@ -65,13 +117,9 @@ const preference = useCookie<PortalLocale | null>(localeCookie, {
   maxAge: 60 * 60 * 24 * 365
 })
 
-// URL fragments are only available in the browser.
-const mounted = ref(false)
-onMounted(() => { mounted.value = true })
-
-const onContact = computed(() => mounted.value && route.hash === '#footer')
-const pageCurrent = computed(() => onContact.value ? 'false' : 'page')
 const onHome = computed(() => route.path.replace(/\/$/, '') === homePath.value)
+const ready = ref(false)
+const onAbout = computed(() => ready.value && onHome.value && route.hash === '#about')
 const onProducts = computed(() => route.path === catalogPath.value || route.path.startsWith(catalogPath.value + '/'))
 const onNews = computed(() =>
   route.path === archivePath.value ||
@@ -79,9 +127,99 @@ const onNews = computed(() =>
   route.path.startsWith(locale.value === 'zh' ? '/content/' : homePath.value + '/content/')
 )
 
-function selectLanguage(locale: PortalLocale) {
-  preference.value = locale
+type Menu = 'catalog' | 'languages'
+const open = ref<Menu | null>(null)
+const menu = ref<HTMLElement>()
+const catalogToggle = ref<HTMLButtonElement>()
+const languageToggle = ref<HTMLButtonElement>()
+const drawer = ref<HTMLDialogElement>()
+const burger = ref<HTMLButtonElement>()
+const inquiry = ref<{ open: () => void }>()
+const drawerOpen = ref(false)
+const scrolled = ref(false)
+const categories = computed(() => productCatalogCategories.map(item => ({
+  key: item.key, label: productCategoryName(item, locale.value),
+  to: productCategoryPath(locale.value, item.key),
+  src: productCategoryCover(item.key === 'mining' ? 'drill-rigs' : item.key)
+})))
+const languages = computed(() => portalLocales.map(key => ({
+  key, ...localeMetadata[key],
+  to: languageSwitchPath(key, route.path, ready.value ? route.hash : '', route.query.category)
+})))
+
+// 鼠标刚移入时已预览菜单，第一次点击应保持展开。
+let preview: Menu | null = null
+function toggle(key: Menu) {
+  open.value = open.value === key && preview !== key ? null : key
+  preview = null
 }
+function hover(event: PointerEvent, key: Menu) {
+  if (event.pointerType === 'mouse' && open.value !== key) {
+    preview = key
+    open.value = key
+  }
+}
+function leaveGroup(event: PointerEvent) {
+  preview = null
+  if (event.pointerType === 'mouse' && !(event.currentTarget as HTMLElement).contains(document.activeElement)) open.value = null
+}
+function leaveMenu(event: FocusEvent) {
+  const group = (event.target as Element).closest('.menu-group')
+  if (group && (!(event.relatedTarget instanceof Node) || !group.contains(event.relatedTarget))) open.value = null
+}
+function dismiss() {
+  if (!open.value) return
+  preview = null
+  const toggle = open.value === 'catalog' ? catalogToggle : languageToggle
+  open.value = null
+  toggle.value?.focus()
+}
+async function expand(key: Menu) {
+  preview = null
+  open.value = key
+  await nextTick()
+  const id = key === 'catalog' ? '#nav-products' : '#nav-languages'
+  menu.value?.querySelector<HTMLElement>(id + ' a')?.focus()
+}
+function openDrawer() {
+  open.value = null
+  drawer.value?.showModal()
+  drawerOpen.value = true
+}
+function closeDrawer() {
+  if (!drawer.value?.open) return
+  drawer.value.close()
+  drawerOpen.value = false
+  burger.value?.focus()
+}
+function contact() {
+  closeDrawer()
+  open.value = null
+  if (!onHome.value) inquiry.value?.open()
+}
+function selectLanguage(key: PortalLocale) {
+  preference.value = key
+  open.value = null
+  closeDrawer()
+}
+watch(() => route.fullPath, () => {
+  open.value = null
+  closeDrawer()
+})
+onMounted(() => {
+  ready.value = true
+  const outside = (e: Event) => {
+    if (e.target instanceof Node && !menu.value?.contains(e.target)) open.value = null
+  }
+  const onScroll = () => { scrolled.value = window.scrollY > 8 }
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  document.addEventListener('pointerdown', outside)
+  onUnmounted(() => {
+    window.removeEventListener('scroll', onScroll)
+    document.removeEventListener('pointerdown', outside)
+  })
+})
 </script>
 
 <style scoped>
@@ -89,161 +227,127 @@ function selectLanguage(locale: PortalLocale) {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-card);
-  box-shadow: inset 0 3px 0 var(--color-primary-600), 0 3px 12px rgb(36 37 35 / 9%);
-}
-
-.header-inner {
-  min-height: var(--header-height);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 24px;
+  height: var(--header-height);
+  background: white;
+  transition: box-shadow var(--duration-menu);
 }
-
+.is-scrolled { box-shadow: 0 5px 22px #0c221613; }
+.skip-link { position: absolute; top: -200px; left: 16px; background: white; padding: 12px; }
+.skip-link:focus { top: 12px; z-index: 1; }
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.25;
+  justify-content: center;
+  width: clamp(310px, 29vw, 420px);
+  padding-inline: 12px;
+  height: 100%;
+  border-right: 1px solid var(--color-border-light);
 }
-
-.header-brand img {
-  flex: 0 0 38px;
-  object-fit: contain;
+.drawer-content > a { display: block; width: min(310px, 100% - 40px); }
+.header-nav, .menu-group, .language-toggle { display: flex; height: 100%; align-items: center; }
+.header-nav {
+  margin-inline: clamp(20px, 3.2vw, 60px) auto;
+  gap: clamp(14px, 1.65vw, 36px);
+  font-weight: 500;
+  font-size: var(--text-nav);
 }
-
-.header-brand span {
-  overflow-wrap: anywhere;
-}
-
-.header-nav,
-.language-nav {
+button:not(.portal-btn) { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.header-nav > a, .contact, .menu-group > a, .language-toggle {
+  position: relative;
+  height: 100%;
   display: flex;
   align-items: center;
-  font-size: 14px;
-  font-weight: 600;
+  transition: color var(--duration-hover);
 }
-
-.header-nav {
-  gap: clamp(4px, 1vw, 14px);
-}
-
-.language-nav {
-  justify-self: end;
-  gap: 0;
-  border: 1px solid var(--color-border);
-}
-
-.language-nav > * {
-  min-width: 43px;
-  min-height: 40px;
-  display: grid;
-  place-items: center;
-  padding: 0 7px;
-}
-
-.language-nav [aria-current] {
-  background: var(--color-text-primary);
-  color: white;
-}
-
-.header-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 3px clamp(8px, 1.2vw, 16px) 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 5px 5px 0 0;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.header-nav a:hover {
-  background: var(--surface-card-alt);
-  color: var(--color-primary-700);
-}
-
-.header-nav a.active {
-  border-bottom-color: var(--color-primary-600);
-  background: var(--color-primary-50);
-  color: var(--color-primary-800);
-  font-weight: 700;
-}
-
-.language-nav a:hover {
-  color: var(--color-primary-700);
-}
-
-.skip-link {
+.header-nav > a::before, .contact::before, .menu-group > a::before, .language-toggle::before {
+  content: "";
   position: absolute;
-  z-index: 1;
-  top: 8px;
-  left: 12px;
-  padding: 10px 16px;
-  background: var(--color-text-primary);
-  color: white;
-  transform: translateY(-150%);
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-primary-600);
+  transform: scaleX(0);
+  transition: transform var(--duration-hover);
 }
-
-.skip-link:focus {
-  transform: translateY(0);
+.header-nav :is(.active, a:hover, button:hover, [aria-expanded=true]), .menu-group:hover > a,
+.drawer a:hover, .drawer [aria-current="page"], .header-burger:hover { color: var(--color-primary-600); }
+.header-nav :is(.active, a:hover, button:hover, [aria-expanded=true])::before,
+.menu-group:hover > a::before { transform: scaleX(1); }
+.header-nav :focus-visible { outline-offset: -2px; }
+.menu-group { position: relative; }
+.chevron { display: grid; place-items: center; width: 28px; height: 44px; }
+.chevron::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--duration-hover);
 }
-
+[aria-expanded=true] .chevron::after, .chevron[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: -18px;
+  width: 310px;
+  max-height: calc(100dvh - var(--header-height) - 16px);
+  overflow-y: auto;
+  background: white;
+  box-shadow: 0 12px 26px #071d171a;
+  animation: drop var(--duration-menu) ease-out;
+}
+@keyframes drop { from { opacity: 0; transform: translateY(-7px); } }
+.language-nav { width: 150px; }
+.dropdown a, .mobile-links > *, details a {
+  display: block;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 16px;
+}
+.dropdown a:hover, .dropdown a[aria-current=true] { background: var(--color-primary-50); }
+.header-cta { min-height: 48px; }
+.header-burger { display: grid; place-items: center; width: clamp(72px, 6vw, 106px); height: 100%; }
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(400px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.drawer[open] { animation: slide-in var(--duration-drawer) ease-out; }
+.drawer::backdrop { background: #101b1766; }
+@keyframes slide-in { from { transform: translateX(100%); } }
+.drawer-content { padding: 32px; min-height: 100%; }
+button.drawer-close { position: absolute; top: 20px; right: 16px; width: 44px; height: 44px; color: var(--color-primary-600); font-size: 32px; }
+.drawer-preview p { margin: 28px 0; line-height: 1.7; }
+.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.thumbs img { display: block; width: 100%; object-fit: cover; }
+.drawer-info { display: grid; gap: 14px; margin-top: 32px; }
+.drawer-info span { color: var(--color-text-secondary); font-size: 14px; }
+.mobile-links { display: none; }
+.mobile-links > * { padding-inline: 0; }
+.mobile-links button { text-align: left; border-bottom: 1px solid var(--color-border-light); }
+.mobile-links summary { cursor: pointer; }
+.drawer-languages { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 1359px) { .header-cta { display: none; } }
+@media (max-width: 1140px) { .header-nav { gap: 14px; margin-left: 16px; font-size: 16px; } }
+@media (min-width: 901px) and (max-width: 980px) {
+  .header-brand { width: 280px; padding-inline: 4px; }
+  .header-nav { gap: 10px; }
+}
 @media (max-width: 900px) {
-  .header-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 16px;
-    padding-top: 10px;
-  }
-
-  .header-nav {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: auto minmax(0, max-content) repeat(2, minmax(0, max-content));
-    margin-top: 4px;
-    justify-content: start;
-  }
-
-  .header-nav a {
-    justify-content: center;
-  }
-}
-
-@media (max-width: 420px) {
-  .header-inner {
-    column-gap: 8px;
-  }
-
-  .header-brand {
-    gap: 6px;
-    font-size: 14px;
-  }
-
-  .header-brand img {
-    flex-basis: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  .language-nav > * {
-    min-width: 32px;
-    padding-inline: 4px;
-  }
-
-  .header-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    font-size: 13px;
-  }
-
-  .header-nav a {
-    padding-inline: 2px;
-    overflow-wrap: anywhere;
-  }
+  .header-nav, .drawer-preview { display: none; }
+  .mobile-links { display: grid; margin-top: 24px; }
+  .drawer { width: 100%; }
+  .header-brand { width: min(360px, 100% - 60px); padding-inline: 6px 0; border: none; }
+  .header-burger { width: 60px; margin-left: auto; }
+  .drawer-content { padding: 24px; }
 }
 </style>

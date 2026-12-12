@@ -15,10 +15,7 @@ import { applyWeightOverride } from './font-weights.mjs'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 // 与 components/home/SiteHero.vue 的标题保持同步。
-const HERO_TEXT = {
-  zh: '工程车之家',
-  en: 'Heavy Equipment Home'
-}
+const HERO_TEXT = JSON.parse(readFileSync(join(root, 'config/hero-titles.json'), 'utf8'))
 
 /** 解析 @font-face 列表（weight / src url / unicode-range） */
 function parseFaces(cssPath) {

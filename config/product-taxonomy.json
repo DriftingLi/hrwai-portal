@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 4,
   "categories": [
     {"key":"forklifts","parent":"","name":"叉车与仓储搬运","en":"Forklifts & Warehouse Equipment","ru":"Вилочные погрузчики и складская техника","order":1},
     {"key":"large-forklifts","parent":"forklifts","name":"大型叉车","en":"Large Forklifts","ru":"Крупногабаритные вилочные погрузчики","order":1,"mall_id":"c1","mall_name":"大型整车搬运设备平衡重"},
@@ -130,8 +130,7 @@
     {"key":"mall-c149","parent":"mall-c141","name":"砖块夹","en":"Block Clamps","ru":"Захваты для блоков","order":5,"mall_id":"c149","mall_name":"砖块夹"},
     {"key":"mall-c244","parent":"mall-c141","name":"鹰嘴夹","en":"Beak Drum Grabs","ru":"Клювовые захваты для бочек","order":6,"mall_id":"c244","mall_name":"鹰嘴夹"},
     {"key":"mall-c142","parent":"attachments-accessories","name":"叉类","en":"Fork Attachments","ru":"Вилочное навесное оборудование","order":2,"mall_id":"c142","mall_name":"叉类"},
-    {"key":"mall-c151","parent":"mall-c142","name":"调距叉","en":"Fork Positioners","ru":"Позиционеры вил","order":1,"mall_id":"c151","mall_name":"调距叉"},
-    {"key":"mall-c152","parent":"mall-c142","name":"侧移器","en":"Sideshifters","ru":"Каретки бокового смещения","order":2,"mall_id":"c152","mall_name":"侧移器"},
+    {"key":"mall-c151","parent":"mall-c142","name":"侧移调距叉","en":"Side Shift Fork Positioners","ru":"Позиционеры вил с боковым смещением","order":1,"mall_id":"c151","mall_name":"侧移调距叉"},
     {"key":"mall-c154","parent":"mall-c142","name":"倾翻叉","en":"Tilting Forks","ru":"Наклонные вилы","order":3,"mall_id":"c154","mall_name":"倾翻叉"},
     {"key":"mall-c155","parent":"mall-c142","name":"旋转器","en":"Rotators","ru":"Ротаторы","order":4,"mall_id":"c155","mall_name":"旋转器"},
     {"key":"mall-c214","parent":"mall-c142","name":"前伸叉","en":"Reach Forks","ru":"Выдвижные вилы","order":5,"mall_id":"c214","mall_name":"前伸叉"},
@@ -169,9 +168,9 @@
     {"key":"bulldozers","parent":"construction","name":"推土机","en":"Bulldozers","ru":"Бульдозеры","order":3},
     {"key":"motor-graders","parent":"construction","name":"平地机","en":"Motor Graders","ru":"Автогрейдеры","order":4},
     {"key":"specialty-trucks","parent":"construction","name":"专用车辆","en":"Specialty Trucks","ru":"Спецавтомобили","order":5},
+    {"key":"mining-trucks","parent":"specialty-trucks","name":"矿用自卸车","en":"Mining Trucks","ru":"Карьерные самосвалы","order":1},
     {"key":"mining","parent":"","name":"矿山设备","en":"Mining Equipment","ru":"Горное оборудование","order":4},
     {"key":"drill-rigs","parent":"mining","name":"钻机","en":"Drill Rigs","ru":"Буровые установки","order":1},
-    {"key":"mining-trucks","parent":"mining","name":"矿用自卸车","en":"Mining Trucks","ru":"Карьерные самосвалы","order":2},
     {"key":"crushing-screening","parent":"mining","name":"破碎筛分设备","en":"Crushing & Screening","ru":"Дробление и грохочение","order":3},
     {"key":"feeding-conveying","parent":"mining","name":"给料输送设备","en":"Feeding & Conveying","ru":"Питатели и конвейеры","order":4},
     {"key":"mineral-processing","parent":"mining","name":"选矿设备","en":"Mineral Processing","ru":"Обогатительное оборудование","order":5},

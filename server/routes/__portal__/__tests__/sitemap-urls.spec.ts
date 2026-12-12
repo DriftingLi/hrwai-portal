@@ -41,7 +41,9 @@ describe('sitemap 静态路由', () => {
 
   it('收录四个大类，保留完整商城分类和同语言的分享路径', () => {
     expect(productGroups.map(group => group.key)).toEqual(['forklifts', 'parts-tools', 'construction', 'mining'])
-    expect(productCategories.filter(category => category.mall_id)).toHaveLength(162)
+    expect(productCategories.filter(category => category.mall_id)).toHaveLength(161)
+    expect(productCategories.find(category => category.key === 'mall-c151')?.name).toBe('侧移调距叉')
+    expect(STATIC_URLS.some(url => url.loc.endsWith('/mall-c152'))).toBe(false)
     const keys = new Set(productCategories.map(category => category.key))
     expect(keys.size).toBe(productCategories.length)
     for (const category of productCategories) {

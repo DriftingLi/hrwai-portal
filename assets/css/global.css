@@ -46,6 +46,8 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--color-primary-100);
 }
 
+#about,
+#inquiry,
 #main-content,
 #products,
 #featured,
@@ -95,14 +97,227 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 900px) {
-  #main-content,
-  #products,
-  #featured,
-  #footer {
-    scroll-margin-top: 106px;
+/* ===== 首页改版共享类（见 DESIGN.md §4 / §5） ===== */
+
+/* 按钮：参考站同款 ::before 横向滑动填充 */
+.portal-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--color-primary-600);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color var(--duration-hover) ease, border-color var(--duration-hover) ease;
+}
+
+.portal-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-fill);
+  transform: translateX(-100%);
+  transition: transform var(--duration-fill) ease;
+}
+
+.portal-btn > * {
+  position: relative;
+}
+
+.portal-btn:hover::before,
+.portal-btn:focus-visible::before {
+  transform: translateX(0);
+}
+
+.portal-btn:hover {
+  color: var(--color-text-inverse);
+}
+
+.portal-btn--dark {
+  background: var(--surface-dark);
+}
+
+.portal-btn--dark::before {
+  background: var(--btn-fill-dark);
+}
+
+.portal-btn--ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.portal-btn--ghost::before {
+  background: var(--color-text-primary);
+}
+
+.portal-btn--ghost:hover,
+.portal-btn--ghost:focus-visible {
+  color: var(--color-text-inverse);
+}
+
+.portal-btn--on-dark {
+  background: rgb(9 18 16 / 38%);
+  border-color: rgb(255 255 255 / 70%);
+  color: #fff;
+}
+
+.portal-btn--on-dark::before {
+  background: #fff;
+}
+
+.portal-btn--on-dark:hover,
+.portal-btn--on-dark:focus-visible {
+  color: var(--surface-hero-ink);
+}
+
+.portal-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* 按钮内箭头：hover 右移 */
+.portal-btn .portal-btn__arrow {
+  transition: transform var(--duration-hover) ease;
+}
+
+.portal-btn:hover .portal-btn__arrow,
+.portal-btn:focus-visible .portal-btn__arrow {
+  transform: translateX(4px);
+}
+
+/* Eyebrow 小标题 */
+.portal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-primary-700);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.portal-eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+}
+
+.portal-eyebrow--on-dark {
+  color: white;
+}
+
+/* 跑马灯：纯 CSS，reduced-motion 静止 */
+.portal-marquee {
+  display: flex;
+  gap: clamp(24px, 4vw, 56px);
+  overflow: hidden;
+  padding-block: clamp(10px, 1.6vw, 18px);
+  border-block: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-size: clamp(14px, 1.6vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.portal-marquee__track {
+  display: flex;
+  flex: 0 0 auto;
+  gap: inherit;
+  align-items: center;
+  animation: portal-marquee var(--marquee-duration) linear infinite;
+}
+
+.portal-marquee:hover .portal-marquee__track,
+.portal-marquee:focus-within .portal-marquee__track {
+  animation-play-state: paused;
+}
+
+.portal-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.portal-marquee__item::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary-500);
+}
+
+@keyframes portal-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+/* 数字计数条 */
+.portal-stat {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.portal-stat__value {
+  color: var(--color-primary-600);
+  font-family: 'Space Grotesk', var(--font-display);
+  font-size: clamp(30px, 4vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.portal-stat__label {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-btn::before,
+  .portal-btn .portal-btn__arrow,
+  .portal-reveal {
+    transition: none;
+  }
+
+  .portal-btn::before {
+    transform: none;
+    opacity: 0;
+  }
+
+  .portal-btn:hover::before,
+  .portal-btn:focus-visible::before {
+    opacity: 1;
+  }
+
+  .portal-reveal {
+    transform: none;
+  }
+
+  .portal-marquee__track {
+    animation: none;
   }
 }
+
 
 @media (max-width: 760px) {
   .portal-news-grid {
@@ -114,4 +329,30 @@ h1, h2, h3, h4, h5, h6 {
   .portal-news-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.home-section .portal-shell, .site-hero .portal-shell, .portal-inquiry--inline .portal-shell {
+  width: calc(100% - 2 * var(--home-gutter));
+}
+.home-section { padding-block: var(--home-spacing); }
+.home-section .portal-section-heading { margin-bottom: clamp(24px, 3vw, 44px); }
+.home-section h2, .inquiry-aside h2 {
+  font-size: var(--text-section);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.18;
+}
+.home-section .portal-text-link { font-size: var(--text-base); font-weight: 500; }
+html:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-section.is-visible, .portal-inquiry--inline.is-visible {
+    animation: section-in var(--duration-reveal) var(--ease-out-expo);
+  }
+  @keyframes section-in {
+    from { opacity: .1; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

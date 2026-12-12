@@ -8,7 +8,7 @@ const groupCovers = {
   forklifts: 'large-forklifts',
   'parts-tools': 'forklift-parts',
   construction: 'excavators',
-  mining: 'mining-trucks'
+  mining: 'drill-rigs'
 } satisfies Record<string, EquipmentCategory>
 
 export type ProductCategory = typeof productCategories[number]

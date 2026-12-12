@@ -1,8 +1,11 @@
 <template>
-  <section id="products" class="equipment-section" aria-labelledby="equipment-title">
+  <section id="products" class="home-section equipment-section" aria-labelledby="equipment-title">
     <div class="portal-shell">
       <header class="portal-section-heading">
-        <h2 id="equipment-title">{{ identity.products }}</h2>
+        <div>
+          <p class="portal-eyebrow">HRWAI-TECH</p>
+          <h2 id="equipment-title">{{ headings[locale] }}</h2>
+        </div>
         <NuxtLink :to="catalogPath" class="portal-text-link">
           {{ catalogLabels[locale] }} <span aria-hidden="true">→</span>
         </NuxtLink>
@@ -14,23 +17,22 @@
             :to="productCategoryPath(locale, category.key)"
             :aria-labelledby="'category-title-' + category.key"
             :aria-describedby="'category-count-' + category.key"
-            class="category-card"
+            class="category-card" :class="{ compact: !category.src }"
           >
             <div class="category-figure">
-              <EquipmentSilhouette :category="category.cover" />
+              <img v-if="category.src" :src="category.src" alt="" loading="lazy" decoding="async" />
+              <EquipmentSilhouette v-else :category="category.cover" />
             </div>
             <span :id="'category-title-' + category.key" class="category-title">
               {{ productCategoryName(category, locale) }}
             </span>
-            <div v-if="category.count" class="category-footer">
-              <span class="category-action" aria-hidden="true">{{ actions[locale] }} <span>→</span></span>
+            <div class="category-footer">
               <span :id="'category-count-' + category.key" class="category-count">
-                <strong>{{ category.count }}</strong> {{ countLabel(category.count) }}
+                <template v-if="category.count">{{ category.count }} {{ countLabel(category.count) }}</template>
+                <template v-else>{{ countsError ? actions[locale] : emptyLabels[locale] }}</template>
               </span>
+              <span class="category-arrow" aria-hidden="true">→</span>
             </div>
-            <span v-else :id="'category-count-' + category.key" class="category-empty">
-              {{ countsError ? actions[locale] : emptyLabels[locale] }} <span aria-hidden="true">→</span>
-            </span>
           </NuxtLink>
         </li>
       </ul>
@@ -40,6 +42,7 @@
 
 <script setup lang="ts">
 import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
+import { productCategoryCover } from '~/composables/useProductCatalog'
 import { usePortalProducts } from '~/api/portalProducts'
 import { isEquipmentCategory } from '~/config/equipment'
 import { productCatalogCategories, productCategoryName, productScopeCount } from '~/config/productTaxonomy'
@@ -47,16 +50,18 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCategoryPath } from '~/utils/portalLocale'
 import { productCountLabel } from '~/utils/productCount'
 
-const { catalogPath, identity, locale } = usePortalLocale()
+const { catalogPath, locale } = usePortalLocale()
 const catalog = usePortalProducts()
 const { data: counts, error: countsError } = await useAsyncData('portal-product-counts', catalog.counts, {
   default: () => ({} as Record<string, number>)
 })
 const categories = computed(() => productCatalogCategories.map(category => ({
   ...category,
-  cover: isEquipmentCategory(category.key) ? category.key : 'mining-trucks' as const,
+  src: productCategoryCover(category.key === 'mining' ? 'drill-rigs' : category.key),
+  cover: isEquipmentCategory(category.key) ? category.key : 'drill-rigs' as const,
   count: productScopeCount(category.key, counts.value)
-})))
+})).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || Number(!!b.src) - Number(!!a.src)))
+const headings = { zh: '设备', en: 'Equipment categories', ru: 'Категории техники' }
 const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
 const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }
 const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
@@ -66,122 +71,77 @@ function countLabel(count: number) {
 </script>
 
 <style scoped>
-.equipment-section {
-  padding: clamp(24px, 4vw, 52px) 0;
-  background: var(--color-bg-page);
-}
-
+.portal-section-heading { align-items: end; }
+h2 { margin-top: 12px; }
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vw, 22px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
   list-style: none;
-  margin-top: clamp(12px, 2vw, 24px);
 }
-
 .category-card {
-  --category-surface: var(--color-bg-card);
-  --category-ink: #303b42;
-  --category-count-opacity: 0;
-  height: 100%;
   display: grid;
+  height: 100%;
   grid-template-rows: auto 1fr auto;
-  gap: clamp(9px, 1.4vw, 20px);
-  padding: clamp(10px, 1.7vw, 24px);
-  text-decoration: none;
-  text-align: center;
-  color: var(--category-ink);
-  background: var(--category-surface);
-  box-shadow: 0 3px 18px rgb(36 37 35 / 8%);
-  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 16px;
+  transition: border-color var(--duration-hover);
 }
-
-.category-card:focus-visible {
-  --category-surface: #303b42;
-  --category-ink: #f4f6f7;
-  --category-count-opacity: 1;
-  box-shadow: 0 6px 20px rgb(36 37 35 / 15%);
-}
-
-@media (hover: hover) {
-  .category-card:hover {
-    --category-surface: #303b42;
-    --category-ink: #f4f6f7;
-    --category-count-opacity: 1;
-    box-shadow: 0 6px 20px rgb(36 37 35 / 15%);
-  }
-}
-
 .category-figure {
+  position: relative;
   display: grid;
   place-items: center;
-  height: clamp(64px, 8.5vw, 120px);
+  overflow: hidden;
+  margin-bottom: 12px;
+  aspect-ratio: 1.6;
+  border-radius: var(--radius-lg);
+  background: #f4f6f5;
 }
-
-.category-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: clamp(44px, 4vw, 56px);
-  font-size: 13px;
+.category-figure img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform var(--duration-slow) ease-out;
 }
-
-.category-figure svg {
-  width: min(78%, 156px);
-  max-height: 100%;
-}
-
-.category-title {
-  align-self: center;
-  font-size: clamp(14px, 1.45vw, 21px);
-  line-height: 1.25;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.category-footer {
+.category-title { font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.category-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.category-count { font-size: var(--text-sm); color: var(--color-text-secondary); }
+.category-arrow {
   display: grid;
-  min-height: clamp(44px, 4vw, 56px);
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-button);
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  font-size: 22px;
+  transition: color var(--duration-hover), background var(--duration-hover);
 }
-
-.category-footer > span {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 7px;
-  font-size: clamp(12px, 1.05vw, 15px);
-  line-height: 1.2;
-  transition: opacity 180ms ease;
+.category-card:is(:hover,:focus-visible) { border-color: var(--color-primary-600); }
+.category-card:is(:hover,:focus-visible) img { transform: scale(1.05); }
+.category-card:is(:hover,:focus-visible) .category-arrow { color: white; background: var(--color-primary-600); }
+.compact { grid-template-columns: 26% 1fr; grid-template-rows: 1fr auto; align-items: center; }
+.compact .category-title { font-size: var(--text-lg); }
+.compact .category-figure { grid-row: span 2; background: transparent; margin: 0; color: #30443c; }
+.compact svg { width: 90%; }
+@media (max-width: 900px) {
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.category-action {
-  border: 1px solid var(--color-border-light);
-  padding: 4px;
-  opacity: calc(1 - var(--category-count-opacity));
+@media (max-width: 600px) {
+  .category-title, .compact .category-title { font-size: var(--text-base); }
+  .category-figure { margin: 0; aspect-ratio: 1.32; }
+  .compact { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  .compact .category-figure { grid-row: auto; width: 66%; aspect-ratio: 2; }
+  .category-card { padding-bottom: 10px; }
+  .category-arrow { width: 30px; height: 30px; }
+  .category-count { font-size: 13px; }
 }
-
-.category-count {
-  opacity: var(--category-count-opacity);
-}
-
-.category-count strong {
-  color: #ffbf57;
-  font-size: clamp(25px, 3vw, 46px);
-  line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .category-card, .category-footer > span {
-    transition: none;
-  }
-}
-
-@media (max-width: 920px) {
-  .category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (max-width: 359px) {
+  .category-grid { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

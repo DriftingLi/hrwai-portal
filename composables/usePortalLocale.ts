@@ -2,6 +2,7 @@ import { archivePaths, homePaths, localeForPath, localeMetadata, productCatalogP
 
 const identity = {
   zh: {
+    about: '关于我们',
     name: '工程车之家',
     brand: '和润天下 / 工程车之家',
     company: '和润天下（广州）人工智能科技有限公司',
@@ -11,6 +12,7 @@ const identity = {
     contact: '联系我们'
   },
   en: {
+    about: 'About us',
     name: 'Heavy Equipment Home',
     brand: 'HRWAI-TECH / Heavy Equipment Home',
     company: 'HRWAI (Guangzhou) Artificial Intelligence Technology Co., Ltd.',
@@ -20,6 +22,7 @@ const identity = {
     contact: 'Contact'
   },
   ru: {
+    about: 'О нас',
     name: 'Центр спецтехники',
     brand: 'HRWAI-TECH / Центр спецтехники',
     company: 'HRWAI (Гуанчжоу), компания по технологиям искусственного интеллекта',

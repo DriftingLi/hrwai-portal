@@ -14,6 +14,9 @@ const trainingBase = (process.env.PORTAL_TRAINING_URL || 'https://training.gdyid
 // 需要临时切换域名时可经 PORTAL_ICP 覆盖，留空则不输出备案信息。
 const icp = process.env.PORTAL_ICP ?? '粤ICP备2026161235号-1'
 
+// 开发时必须让服务端 HTML 跟随组件热更新，否则旧页面与新脚本会在水合时错位。
+const pageCache = (seconds: number) => process.env.NODE_ENV === 'development' ? {} : { swr: seconds }
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-01',
 
@@ -66,6 +69,9 @@ export default defineNuxtConfig({
 
   // 全站使用系统字体。首页标题按语言预加载精简的自托管字形。
   css: [
+    '@fontsource/space-grotesk/latin-400.css',
+    '@fontsource/space-grotesk/latin-500.css',
+    '@fontsource/space-grotesk/latin-700.css',
     '~/assets/css/hero-fonts.css',
     '~/assets/css/design-tokens.css',
     '~/assets/css/global.css',
@@ -75,20 +81,20 @@ export default defineNuxtConfig({
 
   // ===== 混合渲染策略 =====
   routeRules: {
-    '/zh': { swr: 60 },
-    '/en': { swr: 60 },
-    '/ru': { swr: 60 },
+    '/zh': pageCache(60),
+    '/en': pageCache(60),
+    '/ru': pageCache(60),
     '/products/**': { headers: { 'Cache-Control': 'no-store' } },
     '/en/products/**': { headers: { 'Cache-Control': 'no-store' } },
     '/ru/products/**': { headers: { 'Cache-Control': 'no-store' } },
     '/robots.txt': { prerender: true },
-    '/news': { swr: 60 },
-    '/news/**': { swr: 60 },
-    '/en/news': { swr: 60 },
-    '/ru/news': { swr: 60 },
-    '/content/**': { swr: 600 },
-    '/en/content/**': { swr: 600 },
-    '/ru/content/**': { swr: 600 }
+    '/news': pageCache(60),
+    '/news/**': pageCache(60),
+    '/en/news': pageCache(60),
+    '/ru/news': pageCache(60),
+    '/content/**': pageCache(600),
+    '/en/content/**': pageCache(600),
+    '/ru/content/**': pageCache(600)
   },
 
   // ===== 类型检查 =====
