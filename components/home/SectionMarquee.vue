@@ -17,9 +17,9 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 const { locale } = usePortalLocale()
 
 const marqueeCopy = {
-  zh: { label: '设备类别' },
-  en: { label: 'Equipment categories' },
-  ru: { label: 'Категории техники' }
+  zh: { label: '产品类别' },
+  en: { label: 'Product categories' },
+  ru: { label: 'Категории продукции' }
 }
 const copy = computed(() => marqueeCopy[locale.value])
 const items = computed(() =>

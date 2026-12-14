@@ -95,7 +95,7 @@ const { archivePath, catalogPath, homePath, identity, locale } = usePortalLocale
 const navLabels = {
   zh: {
     skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯',
-    products: '设备目录', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
+    products: '产品目录', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
     whatsapp: 'WhatsApp 咨询'
   },
   en: {
@@ -120,7 +120,7 @@ const preference = useCookie<PortalLocale | null>(localeCookie, {
 const onHome = computed(() => route.path.replace(/\/$/, '') === homePath.value)
 const ready = ref(false)
 const onAbout = computed(() => ready.value && onHome.value && route.hash === '#about')
-const onProducts = computed(() => route.path === catalogPath.value || route.path.startsWith(catalogPath.value + '/'))
+const onProducts = computed(() => route.path.includes('/product/') || route.path === catalogPath.value || route.path.startsWith(catalogPath.value + '/'))
 const onNews = computed(() =>
   route.path === archivePath.value ||
   route.path.startsWith(archivePath.value + '/') ||

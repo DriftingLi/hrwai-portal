@@ -6,9 +6,9 @@ import { portalFullLogo, equipmentBrandLogos } from '~/config/portalBrand'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 
 const headings = {
-  zh: ['快速链接', '微信 · 扫码关注', '联系我们'],
-  en: ['Explore', 'Find us on WeChat', 'Contact'],
-  ru: ['Полезные ссылки', 'Мы в WeChat', 'Контакты']
+  zh: ['快速链接', '联系我们'],
+  en: ['Explore', 'Contact'],
+  ru: ['Полезные ссылки', 'Контакты']
 } as const
 const chats = { zh: '发起 WhatsApp 聊天', en: 'Chat on WhatsApp', ru: 'Написать в WhatsApp' } as const
 
@@ -28,10 +28,10 @@ describe('PortalFooter', () => {
       expect(chat[0]!.text()).toContain(chats[locale])
       expect(footer.get('.footer-whatsapp-number').text()).toBe(portalWhatsApp.displayNumber)
       expect(footer.get('.footer-whatsapp-qr img').attributes('src')).toBe(portalWhatsApp.qr)
-      const [links, wechat, contact] = headings[locale]
-      expect(footer.findAll('.footer-grid h2').map(heading => heading.text())).toEqual([links, contact])
-      expect(footer.get('.footer-reach details:last-child summary').text()).toBe(wechat)
-      expect(footer.findAll('details[open]')).toHaveLength(0)
+      expect(footer.findAll('.footer-grid h2').map(heading => heading.text())).toEqual(headings[locale])
+      expect(footer.get('.footer-phones').text()).toContain('09:00–18:00')
+      expect(footer.findAll('.footer-qr img')).toHaveLength(3)
+      expect(footer.find('details').exists()).toBe(false)
       expect(footer.text()).not.toContain('WhatsApp Number')
     } finally {
       footer.unmount()

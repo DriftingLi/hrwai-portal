@@ -19,6 +19,7 @@
     "@nuxtjs/robots": "^7.1.0",
     "@nuxtjs/sitemap": "^9.3.0",
     "docx-preview": "^0.4.1",
+    "libphonenumber-js": "^1.13.18",
     "marked": "^18.4.0",
     "misans": "^5.0.0",
     "nuxt": "^4.7.1",

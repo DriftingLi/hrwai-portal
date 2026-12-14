@@ -76,13 +76,11 @@ describe('HeroSlider', () => {
     }
     slider.unmount()
   })
-  it('supports pause, resume and horizontal swipes without hijacking scrolling', async () => {
+  it('supports horizontal swipes without a pause button or hijacking scrolling', async () => {
     const slider = await mountSuspended(HeroSlider, {
       props: { slides: portalHeroSlides, alts: ['甲', '乙'] }
     })
-    const pause = slider.get('.play-control')
-    await pause.trigger('click')
-    expect(pause.attributes('aria-label')).toBe('继续轮播')
+    expect(slider.find('.play-control').exists()).toBe(false)
     const swipe = async (clientX: number, clientY: number) => {
       await slider.trigger('touchstart', { touches: [{ clientX: 200, clientY: 150 }] })
       await slider.trigger('touchend', { changedTouches: [{ clientX, clientY }] })
@@ -91,8 +89,6 @@ describe('HeroSlider', () => {
     expect(slider.get('.is-active').attributes('alt')).toBe('甲')
     await swipe(60, 155)
     expect(slider.get('.is-active').attributes('alt')).toBe('乙')
-    await pause.trigger('click')
-    expect(pause.attributes('aria-label')).toBe('暂停轮播')
     slider.unmount()
   })
 })

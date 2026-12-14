@@ -17,6 +17,10 @@ export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en', r
 export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news', ru: '/ru/news' }
 export const productCatalogPaths: Record<PortalLocale, string> = { zh: '/products', en: '/en/products', ru: '/ru/products' }
 
+export function productPath(locale: PortalLocale, code: string) {
+  return (locale === 'zh' ? '' : '/' + locale) + '/product/' + encodeURIComponent(code)
+}
+
 export function productCategoryPath(locale: PortalLocale, category: string): string {
   return productCatalogPaths[locale] + '/' + category
 }
@@ -68,12 +72,14 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
 
   const region = country?.toUpperCase() ?? ''
   if (region === 'RU') return 'ru'
-  if (!/^[A-Z]{2}$/.test(region) || ['XX', 'ZZ', 'CN', 'HK', 'MO', 'TW'].includes(region)) return 'zh'
+  if (['CN', 'HK', 'MO', 'TW'].includes(region)) return 'zh'
   return 'en'
 }
 
 export function languageSwitchPath(locale: PortalLocale, path: string, hash: string, productFilter?: unknown): string {
   const normalized = path.replace(/\/$/, '')
+  const product = normalized.match(/^\/(?:en\/|ru\/)?product\/([a-z0-9_-]+)$/i)
+  if (product) return productPath(locale, product[1]!) + hash
   const isHome = !normalized || Object.values(homePaths).includes(normalized)
   const category = productCategoryFromPath(path)
   const group = productGroupFromPath(path)

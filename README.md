@@ -1,6 +1,6 @@
 # 工程车之家官网（HRWAI Portal）
 
-独立 Nuxt 4 应用，提供中、英、俄文首页、设备图册、资讯归档及文章详情。门户从 `../FL` 对应服务读取公开资讯，通过 `language` 参数选择语言。
+独立 Nuxt 4 应用，提供中、英、俄文首页、产品目录及详情、资讯归档及文章详情。门户从 `../FL` 对应服务读取公开资讯，通过 `language` 参数选择语言。
 
 ## 技术栈
 
@@ -64,7 +64,7 @@ node .output/server/index.mjs
 | `NUXT_PUBLIC_BAIDU_VERIFICATION` | 否 | 百度站长验证码，留空不输出验证 meta |
 | `NUXT_PUBLIC_PRODUCT_CATALOG` | 否 | 设置为 `true` 后，从 FL 读取已发布产品。缺省使用随站点部署的原有产品清单 |
 
-启用产品后台时，先部署包含 `000094_portal_products` 迁移和 `/api/portal/products` 的 FL 后端，确认接口返回原有 57 款产品，再设置 `NUXT_PUBLIC_PRODUCT_CATALOG=true` 并重新部署门户。通过 FL 的「角色权限」给运营账号分配「官网产品管理」，再在「官网产品」验证一次上架与下架。启用后，分类页每次请求读取已发布记录，首页数量最多按现有 60 秒 SWR 更新。
+启用产品后台时，先部署包含 `000094_portal_products` 迁移和 `/api/portal/products`、`/api/portal/products/{code}` 的 FL 后端，确认接口返回原有 57 款产品，再设置 `NUXT_PUBLIC_PRODUCT_CATALOG=true` 并重新部署门户。通过 FL 的「角色权限」给运营账号分配「官网产品管理」，再在「官网产品」验证一次上架与下架。启用后，分类页每次请求读取已发布记录，首页数量最多按现有 60 秒 SWR 更新。
 
 产品分类在 FL 的 `backend/internal/portalproduct/taxonomy/` 维护。新增的 `mall-c262`（燃油装载机）只写进了本仓库的分类快照，**必须同步到 FL 后端**；后端未同步时后台模式下该卡片为空，燃油装载机产品按「本级产品」落在装载机一级页，不会报错。随站点部署的静态清单通过 `config/equipment.ts` 的 `subcategory` 字段把产品归入细分类。调整后递增同级 `taxonomy.json` 清单的版本，按清单中的顺序合并分类数组，将版本和合并后的 `categories` 写入本仓库的 `config/product-taxonomy.json`。先部署 FL，确认 `/api/portal/products?category=construction&scope=subtree` 返回子分类产品，再部署 EdgeOne 门户。静态模式也使用这份分类快照。
 
@@ -108,10 +108,11 @@ EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=
 | `/products/[category]/[sub]`、`/en/...`、`/ru/...` | SSR + SWR 600s | 细分类深层页：面包屑 + 产品卡片与咨询联系方式。路径只取「一级分类 + 节点」两段 |
 | `/content/[id]`、`/en/content/[id]`、`/ru/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章语言选定路径。阅读量在浏览器水合后计数 |
 | `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + SWR 60s | 资讯归档、排序和分页 |
-| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、设备类别、资讯归档及已发布文章 |
+| `/product/{code}`、`/en/product/{code}`、`/ru/product/{code}` | SSR，no-store | 已发布产品详情，未上架或不存在返回 404 |
+| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、产品类别、产品详情、资讯归档及已发布文章 |
 | `/robots.txt` | 预渲染 | 搜索引擎规则及 sitemap 入口 |
 
-EdgeOne Pages 根目录中间件读取 `geo.countryCodeAlpha2`。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。
+EdgeOne Pages 根目录中间件优先使用手动选择的语言，其次按浏览器语言权重匹配，未匹配时根据 IP 地区 `geo.countryCodeAlpha2` 判断（CN/HK/MO/TW 为中文，RU 为俄文），默认英语。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。
 
 ## 目录结构
 

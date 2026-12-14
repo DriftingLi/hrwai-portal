@@ -7,7 +7,7 @@
             <PortalBrandPair />
           </NuxtLink>
           <p class="footer-description">{{ identity.description }}</p>
-          <p>{{ labels.location }} · {{ labels.hours }}</p>
+          <p>{{ labels.location }}</p>
         </div>
         <nav class="footer-links" :aria-label="labels.links">
           <h2>{{ labels.links }}</h2>
@@ -21,6 +21,7 @@
         <section class="footer-reach">
           <h2>{{ identity.contact }}</h2>
           <div class="footer-phones">
+            <span>{{ labels.hours }}</span>
             <a v-for="phone in portalPhones" :key="phone.href" :href="phone.href">
               {{ locale === 'zh' ? phone.local : phone.international }}
             </a>
@@ -30,23 +31,20 @@
             {{ labels.chat }} <span aria-hidden="true">↗</span>
             <span class="footer-whatsapp-number">{{ portalWhatsApp.displayNumber }}</span>
           </a>
-          <details class="footer-whatsapp-qr">
-            <summary>WhatsApp · {{ labels.scan }}</summary>
-            <img :src="portalWhatsApp.qr" :alt="labels.whatsappQr" width="144" height="144" loading="lazy" />
-          </details>
-          <details>
-            <summary>{{ labels.wechat }}</summary>
-            <div class="footer-qr">
-              <figure>
-                <img :src="portalWechatQr" :alt="labels.accountQr" width="124" height="124" loading="lazy" />
-                <figcaption>{{ labels.account }}</figcaption>
-              </figure>
-              <figure>
-                <img src="/images/小程序.png" :alt="labels.miniQr" width="124" height="124" loading="lazy" />
-                <figcaption>{{ labels.mini }}</figcaption>
-              </figure>
-            </div>
-          </details>
+          <div class="footer-qr">
+            <figure class="footer-whatsapp-qr">
+              <img :src="portalWhatsApp.qr" :alt="labels.whatsappQr" width="124" height="124" loading="lazy" />
+              <figcaption>WhatsApp</figcaption>
+            </figure>
+            <figure>
+              <img :src="portalWechatQr" :alt="labels.accountQr" width="124" height="124" loading="lazy" />
+              <figcaption>{{ labels.account }}</figcaption>
+            </figure>
+            <figure>
+              <img src="/images/小程序.png" :alt="labels.miniQr" width="124" height="124" loading="lazy" />
+              <figcaption>{{ labels.mini }}</figcaption>
+            </figure>
+          </div>
         </section>
       </div>
       <div class="footer-legal">
@@ -70,20 +68,20 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 const { locale, identity, homePath, archivePath, catalogPath } = usePortalLocale()
 const footerLabels = {
   zh: {
-    chat: '发起 WhatsApp 聊天', scan: '扫码聊天', whatsappQr: 'Harry 的 WhatsApp 二维码',
-    location: '中国 · 广州', hours: '服务热线 09:00–18:00', links: '快速链接', wechat: '微信 · 扫码关注',
+    chat: '发起 WhatsApp 聊天', whatsappQr: 'Harry 的 WhatsApp 二维码',
+    location: '中国 · 广州', hours: '服务热线 09:00–18:00', links: '快速链接',
     account: '公众号', accountQr: '公众号二维码', mini: '小程序', miniQr: '小程序二维码'
   },
   en: {
-    chat: 'Chat on WhatsApp', scan: 'Scan to chat', whatsappQr: 'QR code for Harry’s WhatsApp',
-    location: 'Guangzhou, China', hours: 'Service hours 09:00–18:00 (China time)', links: 'Explore', wechat: 'Find us on WeChat',
-    account: 'Official account', accountQr: 'WeChat official account QR code', mini: 'Mini program', miniQr: 'WeChat mini program QR code'
+    chat: 'Chat on WhatsApp', whatsappQr: 'QR code for Harry’s WhatsApp',
+    location: 'Guangzhou, China', hours: 'Service hours 09:00–18:00 (China time)', links: 'Explore',
+    account: 'WeChat official account', accountQr: 'WeChat official account QR code', mini: 'WeChat mini program', miniQr: 'WeChat mini program QR code'
   },
   ru: {
-    chat: 'Написать в WhatsApp', scan: 'Сканируйте для чата', whatsappQr: 'QR-код WhatsApp для связи с Гарри',
-    location: 'Гуанчжоу, Китай', hours: 'Часы работы: 09:00–18:00 (UTC+8)', links: 'Полезные ссылки', wechat: 'Мы в WeChat',
-    account: 'Официальный аккаунт', accountQr: 'QR-код официального аккаунта WeChat',
-    mini: 'Мини-приложение', miniQr: 'QR-код мини-приложения WeChat'
+    chat: 'Написать в WhatsApp', whatsappQr: 'QR-код WhatsApp для связи с Гарри',
+    location: 'Гуанчжоу, Китай', hours: 'Часы работы: 09:00–18:00 (UTC+8)', links: 'Полезные ссылки',
+    account: 'Официальный аккаунт WeChat', accountQr: 'QR-код официального аккаунта WeChat',
+    mini: 'Мини-приложение WeChat', miniQr: 'QR-код мини-приложения WeChat'
   }
 }
 const labels = computed(() => footerLabels[locale.value])
@@ -122,15 +120,14 @@ onMounted(() => {
 .footer-description { margin-block: 24px 18px; }
 h2 { color: white; font-size: 22px; margin-bottom: 12px; }
 .footer-links, .footer-reach { display: grid; align-content: start; gap: 12px; }
-.footer-phones, .footer-qr { display: flex; gap: 8px 16px; flex-wrap: wrap; }
+.footer-phones { display: grid; gap: 4px; }
+.footer-qr { display: grid; grid-template-columns: repeat(3, minmax(0, 124px)); gap: 12px; margin-top: 8px; }
 .footer-whatsapp-number { display: block; }
-summary { cursor: pointer; }
-details img { margin-top: 12px; }
-figcaption { text-align: center; font-size: var(--text-sm); }
-figure { max-width: 45%; }
-figure img { height: auto; }
-a, summary { transition: color var(--duration-hover); }
-a:hover, summary:hover { color: var(--color-primary-200); }
+figcaption { margin-top: 6px; text-align: center; font-size: var(--text-sm); overflow-wrap: anywhere; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; }
+a { transition: color var(--duration-hover); }
+a:hover { color: var(--color-primary-200); }
 :focus-visible { outline-color: white; }
 .footer-legal {
   padding: 26px 48px;

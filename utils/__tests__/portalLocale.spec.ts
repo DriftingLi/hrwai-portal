@@ -18,13 +18,15 @@ describe('language negotiation', () => {
     expect(negotiateLocale(undefined, 'fr', 'RU')).toBe('ru')
     expect(negotiateLocale(undefined, 'fr', 'DE')).toBe('en')
     expect(negotiateLocale(undefined, '*', 'MO')).toBe('zh')
-    expect(negotiateLocale(undefined, 'fr', 'ZZ')).toBe('zh')
-    expect(negotiateLocale(undefined, undefined)).toBe('zh')
+    expect(negotiateLocale(undefined, 'fr', 'ZZ')).toBe('en')
+    expect(negotiateLocale(undefined, undefined)).toBe('en')
   })
 })
 
 describe('language switch paths', () => {
   it('keeps home anchors and sends articles to the target language archive', () => {
+    expect(languageSwitchPath('en', '/ru/product/prd-000001', '')).toBe('/en/product/prd-000001')
+    expect(languageSwitchPath('zh', '/en/product/nte240', '')).toBe('/product/nte240')
     expect(languageSwitchPath('ru', '/en', '#products')).toBe('/ru#products')
     expect(languageSwitchPath('ru', '/en', '#featured')).toBe('/ru#featured')
     expect(languageSwitchPath('ru', '/en/content/45', '')).toBe('/ru/news')

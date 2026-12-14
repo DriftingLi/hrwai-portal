@@ -45,26 +45,36 @@
             <input v-model="name" name="name" autocomplete="name" required maxlength="80" :readonly="status === 'sending'" :autofocus="!inline" />
           </label>
           <div class="inquiry-contact">
-            <label>
-              <span>{{ labels.contact }} <span class="field-note">{{ labels.required }}</span></span>
+            <div class="contact-methods" role="group" :aria-label="labels.contact">
+              <button v-for="method in ['whatsapp', 'email'] as const" :key="method" type="button"
+                :aria-pressed="channel === method" :disabled="status === 'sending'"
+                @click="channel = method; contactTouched = false">
+                {{ method === 'whatsapp' ? 'WhatsApp' : labels.channelEmail }}
+              </button>
+            </div>
+            <div class="contact-entry">
+              <DialCodePicker v-if="channel === 'whatsapp'" :model-value="region" :locale="locale"
+                :label="labels.code" :disabled="status === 'sending'" @select="fillCountry" />
               <input
-                ref="contactInput" v-model="contact" type="text" name="contact" required maxlength="160"
+                ref="contactInput" v-model="contacts[channel]" name="contact" required maxlength="160"
+                :type="channel === 'email' ? 'email' : 'tel'" :autocomplete="channel === 'email' ? 'email' : 'tel-national'"
+                :aria-label="channel === 'email' ? labels.channelEmail : labels.number"
+                :placeholder="channel === 'email' ? labels.channelEmail : labels.number"
                 autocapitalize="off" spellcheck="false" :readonly="status === 'sending'"
                 :aria-invalid="contactError ? 'true' : undefined"
-                :aria-describedby="contactError ? contactHintId + ' ' + contactErrorId : contactHintId"
+                :aria-describedby="contactError ? contactErrorId : undefined"
                 @blur="contactTouched = true" @invalid="contactTouched = true"
               />
-            </label>
-            <small :id="contactHintId" class="field-note">{{ labels.contactHint }}</small>
+            </div>
             <p v-if="contactError" :id="contactErrorId" class="inquiry-error" role="alert">{{ contactError }}</p>
           </div>
-          <div class="inquiry-optional">
+          <div class="inquiry-details-row">
             <label>
-              <span>{{ labels.country }} <span class="field-note">{{ labels.optional }}</span></span>
-              <input v-model="country" name="country" autocomplete="country-name" maxlength="80" :readonly="status === 'sending'" />
+              {{ labels.country }}
+              <input v-model="country" name="country" autocomplete="country-name" required maxlength="80" :readonly="status === 'sending'" />
             </label>
             <label>
-              <span>{{ labels.industry }} <span class="field-note">{{ labels.optional }}</span></span>
+              {{ labels.industry }}
               <input v-model="industry" name="industry" maxlength="120" :readonly="status === 'sending'" />
             </label>
           </div>
@@ -85,64 +95,54 @@
 </template>
 
 <script setup lang="ts">
+import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min'
+import DialCodePicker from './DialCodePicker.vue'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 
 const props = defineProps<{ locale: 'zh' | 'en' | 'ru', buttonOnly?: boolean, dialogOnly?: boolean, inline?: boolean }>()
 const dialogTitleId = useId()
-const contactHintId = useId()
 const contactErrorId = useId()
 
 const emailPattern = /^[a-z0-9!#$%&'*+=?_\x2f\x60{|}~-]+(?:\.[a-z0-9!#$%&'*+=?_\x2f\x60{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i
-const phonePattern = /^\+?(?:\([0-9]+\)|[0-9])(?:[ .-]?(?:[0-9]|\([0-9]+\)))*$/
-
-function validContact(value: string) {
-  if (emailPattern.test(value)) return true
-  const digits = value.replace(/\D/g, '')
-  return phonePattern.test(value) && digits.length >= 7 && digits.length <= 15 &&
-    (!value.startsWith('+') || !digits.startsWith('0'))
-}
 
 const copy = {
   zh: {
-    question: '想了解哪类设备？', intro: '告诉我们您的工况和设备需求，我们将为您提供选型建议。',
+    question: '想了解哪类产品？', intro: '告诉我们您的工况和产品需求，我们将为您提供选型建议。',
     heading: '填写您的信息，我们会第一时间联系您',
     eyebrow: '联系我们',
     channelPhone: '电话', channelEmail: '邮箱',
     open: '留下联系方式', close: '关闭',
     name: '称呼', contact: '联系方式',
-    required: '（必填）', optional: '（选填）', country: '国家', industry: '行业',
-    contactHint: '填写电子邮箱、WhatsApp 号码或手机号。国际号码请带国家区号，例如 +86 138 0013 8000。',
-    contactRequired: '请输入联系方式。', contactInvalid: '请输入有效的电子邮箱、WhatsApp 号码或手机号。',
+    code: '区号', number: 'WhatsApp 号码', country: '国家或地区', industry: '行业',
+    contactRequired: '请输入联系方式。', contactInvalid: '请输入有效的 WhatsApp 号码或邮箱。',
     message: '需求', submit: '提交需求', sending: '提交中…', sent: '已收到您的需求，我们会尽快联系您。',
-    invalid: '请填写称呼、联系方式和需求。', limited: '提交过于频繁，请稍后再试。',
+    invalid: '请填写称呼、国家或地区和需求。', limited: '提交过于频繁，请稍后再试。',
     failed: '暂时无法提交，请稍后再试或通过页脚邮箱联系我们。'
   },
   en: {
-    question: 'What equipment do you need?', intro: 'Tell us about your site and requirements. We can help you choose a model.',
+    question: 'What products do you need?', intro: 'Tell us about your site and requirements. We can help you choose a model.',
     heading: 'Leave your details and we’ll get back to you as soon as possible',
     eyebrow: 'Contact us',
     channelPhone: 'Phone', channelEmail: 'Email',
     open: 'Leave your contact details', close: 'Close',
     name: 'Name', contact: 'Contact details',
-    required: '(required)', optional: '(optional)', country: 'Country', industry: 'Industry',
-    contactHint: 'Enter an email address, WhatsApp number, or mobile number. Include the country code for international numbers, e.g. +86 138 0013 8000.',
-    contactRequired: 'Enter your contact details.', contactInvalid: 'Enter a valid email address, WhatsApp number, or mobile number.',
+    code: 'Dial code', number: 'WhatsApp number', country: 'Country or region', industry: 'Industry',
+    contactRequired: 'Enter your contact details.', contactInvalid: 'Enter a valid WhatsApp number or email address.',
     message: 'What do you need?', submit: 'Send inquiry', sending: 'Sending…', sent: 'We’ve received your inquiry and will be in touch soon.',
-    invalid: 'Please enter your name, contact details, and message.', limited: 'Too many submissions. Please try again shortly.',
+    invalid: 'Enter your name, country or region, and message.', limited: 'Too many submissions. Please try again shortly.',
     failed: 'We couldn’t send your inquiry. Please try again later or use the email address in the footer.'
   },
   ru: {
-    question: 'Какая техника вам нужна?', intro: 'Расскажите об условиях работы и требованиях. Мы поможем подобрать модель.',
+    question: 'Какая продукция вам нужна?', intro: 'Расскажите об условиях работы и требованиях. Мы поможем подобрать модель.',
     heading: 'Оставьте свои данные, и мы свяжемся с вами как можно скорее',
     eyebrow: 'Свяжитесь с нами',
     channelPhone: 'Телефон', channelEmail: 'Электронная почта',
     open: 'Оставить контакты', close: 'Закрыть',
     name: 'Как к вам обращаться', contact: 'Контактные данные',
-    required: '(обязательно)', optional: '(необязательно)', country: 'Страна', industry: 'Отрасль',
-    contactHint: 'Укажите электронную почту, номер WhatsApp или мобильного телефона. Для международного номера укажите код страны, например +86 138 0013 8000.',
-    contactRequired: 'Укажите контактные данные.', contactInvalid: 'Укажите действительный адрес электронной почты, номер WhatsApp или мобильного телефона.',
+    code: 'Код страны', number: 'Номер WhatsApp', country: 'Страна или регион', industry: 'Отрасль',
+    contactRequired: 'Укажите контактные данные.', contactInvalid: 'Укажите действительный номер WhatsApp или адрес электронной почты.',
     message: 'Ваш запрос', submit: 'Отправить запрос', sending: 'Отправка…', sent: 'Мы получили ваш запрос и скоро свяжемся с вами.',
-    invalid: 'Укажите имя, контактные данные и текст запроса.', limited: 'Слишком много запросов. Попробуйте чуть позже.',
+    invalid: 'Укажите имя, страну или регион и текст запроса.', limited: 'Слишком много запросов. Попробуйте чуть позже.',
     failed: 'Не удалось отправить запрос. Попробуйте позже или напишите на электронную почту, указанную внизу страницы.'
   }
 }
@@ -155,17 +155,30 @@ defineExpose({ open })
 const confirmation = ref<HTMLParagraphElement>()
 const contactInput = ref<HTMLInputElement>()
 const name = ref('')
-const contact = ref('')
+const channel = ref<'whatsapp' | 'email'>('whatsapp')
+const contacts = reactive({ whatsapp: '', email: '' })
+const region = ref<CountryCode | ''>('')
+function fillCountry(id: CountryCode, countryName: string) {
+  region.value = id
+  country.value = countryName
+  contactInput.value?.focus()
+}
 const contactTouched = ref(false)
 const country = ref('')
 const industry = ref('')
 const message = ref('')
 const status = ref<'idle' | 'sending' | 'sent' | 'invalid' | 'limited' | 'failed'>('idle')
 
+const contact = computed(() => {
+  const value = contacts[channel.value].trim()
+  if (channel.value === 'email') return emailPattern.test(value) ? value : ''
+  if (!region.value || !/^\+?[\d ().-]+$/.test(value)) return ''
+  const phone = parsePhoneNumberFromString(value, { defaultCountry: region.value, extract: false })
+  return phone?.isPossible() && phone.countryCallingCode === getCountryCallingCode(region.value) ? phone.number : ''
+})
 const contactProblem = computed(() => {
-  const value = contact.value.trim()
-  if (!value) return labels.value.contactRequired
-  return validContact(value) ? '' : labels.value.contactInvalid
+  if (!contacts[channel.value].trim()) return labels.value.contactRequired
+  return contact.value ? '' : labels.value.contactInvalid
 })
 const contactError = computed(() => contactTouched.value ? contactProblem.value : '')
 
@@ -179,10 +192,10 @@ async function submit() {
     return
   }
   const body = {
-    name: name.value.trim(), contact: contact.value.trim(), message: message.value.trim(),
+    name: name.value.trim(), contact: contact.value, message: message.value.trim(),
     country: country.value.trim(), industry: industry.value.trim()
   }
-  if (!body.name || !body.message) {
+  if (!body.name || !body.country || !body.message) {
     status.value = 'invalid'
     return
   }
@@ -198,7 +211,9 @@ async function submit() {
       return
     }
     name.value = ''
-    contact.value = ''
+    contacts.whatsapp = ''
+    contacts.email = ''
+    region.value = ''
     contactTouched.value = false
     country.value = ''
     industry.value = ''
@@ -266,10 +281,24 @@ async function submit() {
 .inquiry-dialog-heading { display: flex; align-items: center; gap: 16px; justify-content: space-between; margin-bottom: 20px; }
 .inquiry-dialog-heading h2 { color: inherit; font-size: clamp(23px, 2.2vw, 32px); }
 .inquiry-close { font-size: 30px; border: none; color: inherit; background: none; cursor: pointer; min-width: 44px; height: 44px; }
-.inquiry-form, .inquiry-optional { display: grid; gap: 16px; }
-.inquiry-optional { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.inquiry-form, .inquiry-details-row { display: grid; gap: 16px; }
+.inquiry-details-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.contact-methods, .contact-entry { display: flex; gap: 10px; min-width: 0; }
+.contact-methods button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.contact-methods button[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
+.contact-entry { container-type: inline-size; }
+.inquiry-main .contact-entry { --dial-bg: #ffffff14; --dial-border: #ffffff91; }
+.contact-entry input::placeholder { color: inherit; opacity: .8; }
 .inquiry-form label, .inquiry-contact { display: grid; min-width: 0; gap: 6px; }
-.inquiry-form input, .inquiry-form textarea {
+.inquiry-form :is(input, textarea) {
   min-width: 0;
   width: 100%;
   height: 52px;
@@ -280,9 +309,9 @@ async function submit() {
   color: inherit;
 }
 .inquiry-form textarea { height: 120px; min-height: 120px; resize: vertical; }
+.inquiry-form .contact-entry input { border-radius: 6px; }
 .inquiry-main :is(input, textarea) { border-color: #ffffff91; background: #ffffff14; }
 .inquiry-main :is(input, textarea):focus { background: #ffffff24; }
-.field-note { text-wrap: balance; font-size: 13px; opacity: .9; }
 .inquiry-error { color: #931723; background: #fff1ef; padding: 6px 10px; font-size: 14px; }
 .inquiry-button { justify-self: start; min-height: 52px; padding-inline: 26px; }
 .inquiry-main .inquiry-button { color: var(--color-primary-700); background: white; --btn-fill: var(--color-primary-100); }
@@ -296,7 +325,8 @@ async function submit() {
   .inquiry-main { padding: 24px 18px; }
 }
 @media (max-width: 480px) {
-  .inquiry-optional { grid-template-columns: minmax(0, 1fr); }
+  .inquiry-details-row { grid-template-columns: minmax(0, 1fr); }
+  .contact-entry input { padding-inline: 6px; }
   .inquiry-channels a { font-size: 16px; }
 }
 </style>

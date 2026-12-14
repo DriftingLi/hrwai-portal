@@ -21,17 +21,17 @@ const labels = {
     ownProducts: '本级产品', breadcrumb: '面包屑'
   },
   en: {
-    categories: 'Equipment categories', description: 'Browse forklifts, parts, construction machinery and mining equipment by category.',
+    categories: 'Product categories', description: 'Browse forklifts, parts, construction machinery and mining equipment by category.',
     empty: 'There are no products in this category yet.', loading: 'Loading products…', unavailable: 'Unable to load products.', retry: 'Try again',
     search: 'Search products', searchHint: 'Search by category, product name, or model', clearSearch: 'Clear',
     searchResults: 'Search results', productResults: 'Matching products', noResults: 'No matching categories or products.',
     ownProducts: 'Products in this category', breadcrumb: 'Breadcrumb'
   },
   ru: {
-    categories: 'Категории техники', description: 'Вилочные погрузчики, запчасти, строительная и горная техника по категориям.',
+    categories: 'Категории продукции', description: 'Вилочные погрузчики, запчасти, строительная и горная техника по категориям.',
     empty: 'В этой категории пока нет товаров.', loading: 'Загрузка товаров…', unavailable: 'Не удалось загрузить товары.', retry: 'Повторить',
-    search: 'Поиск техники', searchHint: 'Категория, название или модель', clearSearch: 'Очистить',
-    searchResults: 'Результаты поиска', productResults: 'Найденная техника', noResults: 'Подходящих категорий или товаров нет.',
+    search: 'Поиск продукции', searchHint: 'Категория, название или модель', clearSearch: 'Очистить',
+    searchResults: 'Результаты поиска', productResults: 'Найденные товары', noResults: 'Подходящих категорий или товаров нет.',
     ownProducts: 'Товары этой категории', breadcrumb: 'Хлебные крошки'
   }
 }

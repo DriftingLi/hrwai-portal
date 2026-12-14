@@ -11,6 +11,10 @@ export type PortalProduct = Omit<Equipment, 'category'> & {
   description_i18n?: Partial<Record<PortalLocale, string>>
 }
 
+export type ProductDetail = PortalProduct & {
+  detail_images?: Partial<Record<PortalLocale | 'common', string[]>>
+}
+
 type Envelope<T> = { data: T }
 
 /** 随站点部署的清单：产品按细分类（subcategory）归档，缺省时回落到所属大类。 */
@@ -35,6 +39,15 @@ export function usePortalProducts() {
         query: category ? { category, scope: 'subtree' } : undefined
       })
       return data
+    },
+    async detail(code: string): Promise<ProductDetail> {
+      if (enabled) {
+        const { data } = await fetch<Envelope<ProductDetail>>('/api/portal/products/' + encodeURIComponent(code))
+        return data
+      }
+      const item = staticProducts().find(product => product.id === code)
+      if (!item) throw createError({ statusCode: 404, statusMessage: 'Product not found' })
+      return item
     },
     async counts(): Promise<Record<string, number>> {
       if (!enabled) {

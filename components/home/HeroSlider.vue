@@ -46,9 +46,6 @@
       <button type="button" class="hero-slider__arrow" :aria-label="labels.next" @click="move(1)">
         <span aria-hidden="true">→</span>
       </button>
-      <button v-if="!reducedMotion" type="button" class="hero-slider__arrow play-control" :aria-label="paused ? labels.play : labels.pause" @click="paused = !paused">
-        <span aria-hidden="true">{{ paused ? '▶' : 'Ⅱ' }}</span>
-      </button>
     </div>
   </div>
 </template>
@@ -62,27 +59,26 @@ const { locale } = usePortalLocale()
 
 const controlCopy = {
   zh: {
-    pause: '暂停轮播', play: '继续轮播', carousel: '轮播', label: '矿山与工程设备作业场景',
+    carousel: '轮播', label: '矿山与工程设备作业场景',
     previous: '上一张背景图', next: '下一张背景图', goTo: (index: number) => '切换到第 ' + (index + 1) + ' 张背景图'
   },
   en: {
-    pause: 'Pause slideshow', play: 'Resume slideshow', carousel: 'carousel', label: 'Mining and construction equipment at work',
+    carousel: 'carousel', label: 'Mining and construction equipment at work',
     previous: 'Previous background image', next: 'Next background image', goTo: (index: number) => 'Show background image ' + (index + 1)
   },
   ru: {
-    pause: 'Приостановить показ', play: 'Продолжить показ', carousel: 'карусель', label: 'Горная и строительная техника в работе',
+    carousel: 'карусель', label: 'Горная и строительная техника в работе',
     previous: 'Предыдущее фоновое изображение', next: 'Следующее фоновое изображение', goTo: (index: number) => 'Показать фоновое изображение ' + (index + 1)
   }
 }
 const labels = computed(() => controlCopy[locale.value])
 
-const paused = ref(false)
 const active = ref(0)
 const reducedMotion = ref(false)
 const pageVisible = ref(false)
 
 const rotating = computed(() =>
-  props.slides.length > 1 && !paused.value && !reducedMotion.value && pageVisible.value
+  props.slides.length > 1 && !reducedMotion.value && pageVisible.value
 )
 
 function goTo(index: number) {
@@ -195,14 +191,13 @@ onMounted(() => {
 .hero-slider__arrow:nth-of-type(2):hover { background: var(--btn-fill); }
 .hero-slider__controls :focus-visible { outline-color: white; }
 .hero-slider__dots { display: none; list-style: none; }
-.play-control { font-size: 16px; }
 @media (max-width: 900px) {
   .hero-slider__controls { bottom: 22px; }
   .hero-slider__arrow { min-height: 44px; min-width: 44px; }
 }
 @media (max-width: 600px) {
   .hero-slider__controls { bottom: 14px; right: 50%; transform: translateX(50%); gap: 4px; }
-  .hero-slider__arrow:not(.play-control) { display: none; }
+  .hero-slider__arrow { display: none; }
   .hero-slider__dots { display: flex; }
   .hero-slider__dot { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; }
   .hero-slider__dot::before {

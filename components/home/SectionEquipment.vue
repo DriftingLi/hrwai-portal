@@ -4,7 +4,7 @@
       <header class="portal-section-heading">
         <div>
           <p class="portal-eyebrow">HRWAI-TECH</p>
-          <h2 id="equipment-title">{{ headings[locale] }}</h2>
+          <h2 id="equipment-title">{{ identity.products }}</h2>
         </div>
         <NuxtLink :to="catalogPath" class="portal-text-link">
           {{ catalogLabels[locale] }} <span aria-hidden="true">→</span>
@@ -51,7 +51,7 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCategoryPath } from '~/utils/portalLocale'
 import { productCountLabel } from '~/utils/productCount'
 
-const { catalogPath, locale } = usePortalLocale()
+const { catalogPath, locale, identity } = usePortalLocale()
 const catalog = usePortalProducts()
 const live = useRuntimeConfig().public.productCatalog
 const primaryKeys = new Set(productCatalogCategories.map(category => category.key))
@@ -79,8 +79,7 @@ const categories = computed(() => productCatalogCategories.map(category => {
     .find(url => url && !failedImages.has(url))
   return { ...category, cover, src, count: productScopeCount(category.key, counts.value) }
 }).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || Number(!!b.src) - Number(!!a.src)))
-const headings = { zh: '设备', en: 'Equipment categories', ru: 'Категории техники' }
-const actions = { zh: '查看设备', en: 'View equipment', ru: 'Смотреть технику' }
+const actions = { zh: '查看产品', en: 'View products', ru: 'Смотреть продукцию' }
 const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }
 const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
 function countLabel(count: number) {

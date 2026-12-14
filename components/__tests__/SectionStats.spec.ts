@@ -1,21 +1,21 @@
 // @vitest-environment nuxt
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import SectionStats from '~/components/home/SectionStats.vue'
-import { productCatalogCategories } from '~/config/productTaxonomy'
-import { portalLocales } from '~/utils/portalLocale'
+
+vi.mock('~/api/portalProducts', () => ({
+  usePortalProducts: () => ({
+    counts: async () => ({ 'drill-rigs': 12, excavators: 5, 'forklift-parts': 6, 'mall-c151': 3 })
+  })
+}))
 
 describe('SectionStats', () => {
-  it('reports real category and language counts without inventing model numbers', async () => {
+  it('separates equipment and parts including models in nested categories', async () => {
     const stats = await mountSuspended(SectionStats, { route: '/zh' })
     const values = stats.findAll('.portal-stat__value').map((node) => node.text())
-    expect(values).toHaveLength(3)
-    expect(values[0]).toBe(String(productCatalogCategories.length))
-    expect(values[2]).toBe(String(portalLocales.length))
-    // 型号数要么是真实合计，要么在接口失败时为破折号，不允许出现编造数字。
-    expect(values[1]).toMatch(/^(\d+|—)$/)
+    expect(values).toEqual(['8', '17', '3', '9'])
     expect(stats.findAll('.portal-stat__label').map((node) => node.text())).toEqual([
-      '设备类别', '设备型号', '服务语言'
+      '设备类别', '设备型号', '配件类别', '配件型号'
     ])
     stats.unmount()
   })
@@ -23,13 +23,13 @@ describe('SectionStats', () => {
   it('localizes the labels for English and Russian', async () => {
     const en = await mountSuspended(SectionStats, { route: '/en' })
     expect(en.findAll('.portal-stat__label').map((node) => node.text())).toEqual([
-      'Equipment categories', 'Equipment models', 'Service languages'
+      'Equipment categories', 'Equipment models', 'Parts categories', 'Parts models'
     ])
     en.unmount()
 
     const ru = await mountSuspended(SectionStats, { route: '/ru' })
     expect(ru.findAll('.portal-stat__label').map((node) => node.text())).toEqual([
-      'Категории техники', 'Модели техники', 'Языки обслуживания'
+      'Категории техники', 'Модели техники', 'Категории запчастей', 'Модели запчастей'
     ])
     ru.unmount()
   })

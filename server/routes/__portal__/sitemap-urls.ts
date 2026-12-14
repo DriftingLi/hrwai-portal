@@ -1,12 +1,18 @@
 import { featuredApi, featuredArticlePath } from '~/api/featured'
-import { portalLocales, type PortalLocale } from '~/utils/portalLocale'
+import { equipment } from '~/config/equipment'
+import { portalLocales, productPath, type PortalLocale } from '~/utils/portalLocale'
 import type { SitemapUrl } from './staticUrls'
 import { STATIC_URLS } from './staticUrls'
 
 export default defineEventHandler(async (event) => {
-  const base = useRuntimeConfig(event).apiInternalBase
-  const sections = await Promise.all(portalLocales.map((language) => getArticleUrls(base, language)))
-  return [...STATIC_URLS, ...sections.flat()]
+  const config = useRuntimeConfig(event)
+  const products = config.public.productCatalog
+    ? await $fetch<{ data: { id: string }[] }>('/api/portal/products', { baseURL: config.apiInternalBase })
+      .then(result => result.data).catch(() => [])
+    : equipment
+  const details = products.flatMap(item => portalLocales.map(locale => ({ loc: productPath(locale, item.id) })))
+  const sections = await Promise.all(portalLocales.map(language => getArticleUrls(config.apiInternalBase, language)))
+  return [...STATIC_URLS, ...details, ...sections.flat()]
 })
 
 async function getArticleUrls(base: string, language: PortalLocale): Promise<SitemapUrl[]> {

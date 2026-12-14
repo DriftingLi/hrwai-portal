@@ -17,7 +17,6 @@
 import { usePortalProducts } from '~/api/portalProducts'
 import { productCatalogCategories, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
-import { portalLocales } from '~/utils/portalLocale'
 
 const { locale } = usePortalLocale()
 // 与 SectionEquipment 共用同一 useAsyncData key，命中 SSR 缓存，不额外发请求。
@@ -28,39 +27,49 @@ const { data: counts, error: countsError } = await useAsyncData('portal-product-
 
 const statsCopy = {
   zh: {
-    title: '我们能提供什么', categories: '设备类别', models: '设备型号', languages: '服务语言',
-    categoryNote: '涵盖矿山设备、挖掘机、叉车及配件等。',
-    modelNote: '目录中各类设备已收录的型号总数。',
-    languageNote: '网站支持中文、英文和俄文。',
+    title: '我们能提供什么', categories: '设备类别', models: '设备型号',
+    partsCategories: '配件类别', partsModels: '配件型号',
+    categoryNote: '涵盖叉车、工程机械和矿山设备。',
+    modelNote: '已收录的整机型号总数。',
+    partsCategoryNote: '包括叉车配件、属具及附件、工具耗材。',
+    partsModelNote: '已收录的配件、属具及工具型号总数。',
     unavailable: '型号数量暂时无法加载。'
   },
   en: {
-    title: 'What we offer', categories: 'Equipment categories', models: 'Equipment models', languages: 'Service languages',
-    categoryNote: 'Includes mining equipment, excavators, forklifts and parts.',
-    modelNote: 'Total models listed across all catalog categories.',
-    languageNote: 'Browse in Chinese, English or Russian.',
+    title: 'What we offer', categories: 'Equipment categories', models: 'Equipment models',
+    partsCategories: 'Parts categories', partsModels: 'Parts models',
+    categoryNote: 'Forklifts, construction machinery and mining equipment.',
+    modelNote: 'Total equipment models in the catalog.',
+    partsCategoryNote: 'Forklift parts, attachments, tools and consumables.',
+    partsModelNote: 'Total parts, attachment and tool models in the catalog.',
     unavailable: 'Model counts are temporarily unavailable.'
   },
   ru: {
-    title: 'Что мы предлагаем', categories: 'Категории техники', models: 'Модели техники', languages: 'Языки обслуживания',
-    categoryNote: 'В том числе горная техника, экскаваторы, погрузчики и запчасти.',
-    modelNote: 'Общее число моделей во всех категориях каталога.',
-    languageNote: 'Сайт доступен на китайском, английском и русском языках.',
+    title: 'Что мы предлагаем', categories: 'Категории техники', models: 'Модели техники',
+    partsCategories: 'Категории запчастей', partsModels: 'Модели запчастей',
+    categoryNote: 'Вилочные погрузчики, строительная и горная техника.',
+    modelNote: 'Всего моделей техники в каталоге.',
+    partsCategoryNote: 'Запчасти для погрузчиков, навесное оборудование, инструменты и расходные материалы.',
+    partsModelNote: 'Всего моделей запчастей, навесного оборудования и инструментов в каталоге.',
     unavailable: 'Количество моделей временно недоступно.'
   }
 }
 const copy = computed(() => statsCopy[locale.value])
+const equipment = productCatalogCategories.filter(category => category.parent !== 'parts-tools')
+const parts = productCatalogCategories.filter(category => category.parent === 'parts-tools')
 
-// 只统计真实数据：一级分类 + 型号总数；接口失败时型号数显示破折号，不编造数字。
-const totalModels = computed(() =>
-  productCatalogCategories.reduce((sum, category) => sum + productScopeCount(category.key, counts.value), 0)
-)
+function modelTotal(categories: typeof productCatalogCategories) {
+  if (countsError.value) return '—'
+  return String(categories.reduce((sum, category) => sum + productScopeCount(category.key, counts.value), 0))
+}
 
 const stats = computed(() => [
-  { key: 'categories', label: copy.value.categories, value: String(productCatalogCategories.length), note: copy.value.categoryNote },
-  { key: 'models', label: copy.value.models, value: countsError.value ? '—' : String(totalModels.value),
+  { key: 'categories', label: copy.value.categories, value: String(equipment.length), note: copy.value.categoryNote },
+  { key: 'models', label: copy.value.models, value: modelTotal(equipment),
     note: countsError.value ? copy.value.unavailable : copy.value.modelNote },
-  { key: 'languages', label: copy.value.languages, value: String(portalLocales.length), note: copy.value.languageNote }
+  { key: 'partsCategories', label: copy.value.partsCategories, value: String(parts.length), note: copy.value.partsCategoryNote },
+  { key: 'partsModels', label: copy.value.partsModels, value: modelTotal(parts),
+    note: countsError.value ? copy.value.unavailable : copy.value.partsModelNote }
 ])
 const section = ref<HTMLElement>()
 const progress = ref(1)
@@ -92,7 +101,7 @@ onMounted(() => {
 <style scoped>
 .section-stats__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(16px, 3vw, 40px);
   margin-top: clamp(20px, 3vw, 36px);
 }
@@ -110,7 +119,11 @@ onMounted(() => {
   font-size: 14px;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 900px) {
+  .section-stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
   .section-stats__grid {
     grid-template-columns: minmax(0, 1fr);
   }

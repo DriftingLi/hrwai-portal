@@ -32,14 +32,14 @@ const { catalogPath, locale } = usePortalLocale()
 const heroCopy = {
   zh: {
     eyebrow: '和润天下 · HRWAI-TECH',
-    description: '从矿用自卸车到破碎筛分设备，按工况查找设备、查看型号，或直接联系我们。',
-    action: '浏览设备', secondary: '联系我们',
+    description: '从矿用自卸车到破碎筛分设备，按工况查找产品、查看型号，或直接联系我们。',
+    action: '浏览产品', secondary: '联系我们',
     images: ['露天矿区的挖掘机正在给矿用自卸车装载矿石', '矿用自卸车沿露天矿山的台阶道路行驶']
   },
   en: {
     eyebrow: 'HRWAI-TECH',
-    description: 'From haul trucks to crushing and screening plants, explore equipment for your operating conditions or talk to our team.',
-    action: 'Browse equipment', secondary: 'Contact HRWAI',
+    description: 'From haul trucks to crushing and screening plants, explore products for your operating conditions or talk to our team.',
+    action: 'Browse products', secondary: 'Contact HRWAI',
     images: ['An excavator loading a haul truck in an open-pit mine', 'Haul trucks on terraced mine roads at sunrise']
   },
   ru: {
