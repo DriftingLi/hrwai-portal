@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { middleware } from '~/middleware'
-import { languageSwitchPath, negotiateLocale } from '../portalLocale'
+import { isProductDetailPath, languageSwitchPath, negotiateLocale } from '../portalLocale'
 
 describe('language negotiation', () => {
   it('prefers the remembered choice over browser language and country', () => {
@@ -36,6 +36,19 @@ describe('language switch paths', () => {
     expect(languageSwitchPath('ru', '/products/excavators/mall-c253', '')).toBe('/ru/products/excavators/mall-c253')
     expect(languageSwitchPath('zh', '/en/products/forklift-parts/mall-c93/', '#top')).toBe('/products/forklift-parts/mall-c93#top')
     expect(languageSwitchPath('en', '/ru', '#products')).toBe('/en#products')
+  })
+})
+
+describe('product detail paths', () => {
+  it('matches the three localized product detail routes only', () => {
+    expect(isProductDetailPath('/product/demo')).toBe(true)
+    expect(isProductDetailPath('/en/product/demo')).toBe(true)
+    expect(isProductDetailPath('/ru/product/demo/')).toBe(true)
+    expect(isProductDetailPath('/products/demo')).toBe(false)
+    expect(isProductDetailPath('/products')).toBe(false)
+    expect(isProductDetailPath('/product')).toBe(false)
+    expect(isProductDetailPath('/product/demo/gallery')).toBe(false)
+    expect(isProductDetailPath('/zh')).toBe(false)
   })
 })
 

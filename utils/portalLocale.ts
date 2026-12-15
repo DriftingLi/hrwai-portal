@@ -21,6 +21,10 @@ export function productPath(locale: PortalLocale, code: string) {
   return (locale === 'zh' ? '' : '/' + locale) + '/product/' + encodeURIComponent(code)
 }
 
+export function isProductDetailPath(path: string): boolean {
+  return /^\/(?:en\/|ru\/)?product\/[^/]+\/?$/.test(path)
+}
+
 export function productCategoryPath(locale: PortalLocale, category: string): string {
   return productCatalogPaths[locale] + '/' + category
 }

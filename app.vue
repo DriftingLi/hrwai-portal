@@ -4,7 +4,7 @@
     <main id="main-content" class="portal-main" tabindex="-1">
       <NuxtPage />
     </main>
-    <PortalFooter />
+    <PortalFooter v-if="showFooter" />
   </div>
 </template>
 
@@ -13,10 +13,13 @@ import { criticalCss } from '~/config/criticalCss'
 import { portalLogo } from '~/config/portalBrand'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { usePortalLocale } from '~/composables/usePortalLocale'
+import { isProductDetailPath } from '~/utils/portalLocale'
 
 const config = useRuntimeConfig()
 const { site } = useSiteLinks()
 const { identity, metadata, homePath } = usePortalLocale()
+const route = useRoute()
+const showFooter = computed(() => !isProductDetailPath(route.path))
 
 useHead(() => ({
   htmlAttrs: { lang: metadata.value.language },

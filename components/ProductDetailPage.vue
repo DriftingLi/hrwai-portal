@@ -1,13 +1,8 @@
 <template>
   <article class="portal-shell product-page">
-    <nav class="trail" :aria-label="copy.path">
-      <NuxtLink :to="homePath">{{ copy.home }}</NuxtLink>
-      <NuxtLink :to="catalogPath">{{ identity.products }}</NuxtLink>
-      <NuxtLink v-for="node in trail" :key="node.key" :to="categoryLink(node.key)">
-        {{ productCategoryName(node, locale) }}
-      </NuxtLink>
-      <span aria-current="page">{{ model || name }}</span>
-    </nav>
+    <button type="button" class="back" @click="goBack">
+      <span aria-hidden="true">←</span> {{ copy.back }}
+    </button>
     <div class="overview">
       <div class="gallery">
         <button class="hero-photo" type="button" :aria-label="copy.zoom" @click="zoom"
@@ -36,28 +31,29 @@
       <h2>{{ copy.details }}</h2>
       <template v-for="(image, index) in details" :key="image">
         <p v-if="failed.has(image)" role="status">{{ copy.failed }} · {{ index + 1 }}</p>
-        <img v-else :src="image" :alt="title + ' · ' + copy.details + ' ' + (index + 1)"
-          loading="lazy" decoding="async" @error="failed.add(image)" />
+        <button v-else type="button" class="detail-photo" :aria-label="copy.zoom + ' · ' + (index + 1)"
+          @click="openDetail(image)">
+          <img :src="image" :alt="title + ' · ' + copy.details + ' ' + (index + 1)"
+            loading="lazy" decoding="async" @error="failed.add(image)" />
+        </button>
       </template>
     </section>
     <div class="bottom-contact" :class="{ 'mobile-only': !details.length }">
       <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ identity.contact }} →</button>
     </div>
-    <dialog ref="viewer" :aria-label="title" @click.self="viewer?.close()">
-      <button type="button" :aria-label="copy.close" @click="viewer?.close()">×</button>
-      <img v-if="current" :src="current" :alt="title" @touchstart.passive="startSwipe" @touchend.passive="endSwipe" />
-    </dialog>
+    <ProductImageViewer ref="viewer" :locale="locale" />
     <ProductInquiryDialog ref="inquiry" :locale="locale" />
   </article>
 </template>
 
 <script setup lang="ts">
 import { usePortalProducts } from '~/api/portalProducts'
-import { productCatalogCategories, productCategoryName, productCategoryTrail } from '~/config/productTaxonomy'
-import { productCategoryPath, productGroupPath, productNodePath, productPath } from '~/utils/portalLocale'
+import { productPath } from '~/utils/portalLocale'
 import ProductInquiryDialog from './ProductInquiryDialog.vue'
+import ProductImageViewer from './ProductImageViewer.vue'
 
-const { locale, identity, catalogPath, homePath } = usePortalLocale()
+const { locale, identity, catalogPath } = usePortalLocale()
+const router = useRouter()
 const code = String(useRoute().params.code)
 if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(code)) throw createError({ statusCode: 404 })
 const catalog = usePortalProducts()
@@ -67,33 +63,35 @@ const { data, error } = await useAsyncData('product:' + locale.value + ':' + cod
 if (error.value || !data.value) throw createError({ statusCode: error.value?.statusCode || 404, fatal: true })
 const product = data.value
 const copy = {
-  zh: { home: '首页', path: '当前位置', details: '产品详情', zoom: '放大产品图', close: '关闭', failed: '图片暂时无法加载' },
-  en: { home: 'Home', path: 'Breadcrumb', details: 'Product details', zoom: 'Enlarge image', close: 'Close', failed: 'Image unavailable' },
-  ru: { home: 'Главная', path: 'Навигация', details: 'Описание товара', zoom: 'Увеличить фото', close: 'Закрыть', failed: 'Изображение недоступно' }
+  zh: { back: '返回', details: '产品详情', zoom: '放大产品图', failed: '图片暂时无法加载' },
+  en: { back: 'Back', details: 'Product details', zoom: 'Enlarge image', failed: 'Image unavailable' },
+  ru: { back: 'Назад', details: 'Описание товара', zoom: 'Увеличить фото', failed: 'Изображение недоступно' }
 }[locale.value]
 const name = product.name[locale.value] || product.name.zh
 const model = product.model_i18n?.[locale.value] || product.model
 const description = product.description_i18n?.[locale.value] || product.description
 const title = [name, model].filter(Boolean).join(' · ')
-const trail = productCategoryTrail(product.category)
-const primary = trail.find(node => productCatalogCategories.some(category => category.key === node.key))
-function categoryLink(key: string) {
-  if (primary && key !== primary.key && trail[0]?.key !== key) return productNodePath(locale.value, primary.key, key)
-  return primary?.key === key ? productCategoryPath(locale.value, key) : productGroupPath(locale.value, key)
-}
 
 const localized = product.detail_images?.[locale.value]
 const details = localized?.length ? localized : product.detail_images?.common ?? []
 const gallery = product.images?.length ? product.images : [product.image]
 const failed = reactive(new Set<string>())
 const photos = computed(() => gallery.filter(image => !failed.has(image)))
+const detailPhotos = computed(() => details.filter(image => !failed.has(image)))
 const active = ref(0)
 watch(photos, images => { active.value = Math.max(0, Math.min(active.value, images.length - 1)) })
 const current = computed(() => photos.value[active.value])
-const viewer = ref<HTMLDialogElement>()
+const viewer = ref<InstanceType<typeof ProductImageViewer>>()
 const inquiry = ref<InstanceType<typeof ProductInquiryDialog>>()
+function goBack() {
+  if (window.history.state?.back) {
+    router.back()
+    return
+  }
+  void navigateTo(catalogPath.value)
+}
 function contact(event: MouseEvent) {
-  inquiry.value?.openInquiry(product, event, Math.max(0, gallery.indexOf(current.value || product.image)))
+  inquiry.value?.openInquiry(product, event)
 }
 let start: Touch | undefined
 let swiped = false
@@ -110,8 +108,13 @@ function endSwipe(event: TouchEvent) {
   swiped = true
 }
 function zoom(event: MouseEvent) {
-  if (current.value && (!swiped || event.detail === 0)) viewer.value?.showModal()
+  if (current.value && (!swiped || event.detail === 0)) viewer.value?.open(photos.value, active.value)
   swiped = false
+}
+function openDetail(image: string) {
+  const list = detailPhotos.value
+  const index = list.indexOf(image)
+  if (index >= 0) viewer.value?.open(list, index)
 }
 
 const { site } = useSiteLinks()
@@ -128,13 +131,13 @@ useSeoMeta({
 
 <style scoped>
 .product-page { padding-block: clamp(24px, 4vw, 64px); overflow-wrap: anywhere; }
-.trail, .thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
-.trail { color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: 32px; }
-.trail > :not(:first-child)::before { content: '/'; margin-right: 10px; opacity: .5; }
-.trail a:hover { color: var(--color-primary-600); }
+.back { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; margin-bottom: 32px; }
+.back:hover { color: var(--color-primary-600); }
+.back:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 4px; border-radius: 4px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
 .overview { display: grid; grid-template-columns: 55fr 45fr; align-items: center; gap: 6%; }
 .gallery, .summary { min-width: 0; }
-.gallery button, dialog button { background: var(--surface-card-alt); border: 0; border-radius: 12px; cursor: pointer; }
+.gallery button { background: var(--surface-card-alt); border: 0; border-radius: 12px; cursor: pointer; }
 .gallery .hero-photo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; cursor: zoom-in; }
 .hero-photo svg { position: absolute; right: 16px; bottom: 16px; color: var(--color-primary-700); }
 .gallery img { width: 100%; height: 100%; object-fit: contain; }
@@ -147,14 +150,12 @@ useSeoMeta({
 .summary p { white-space: pre-line; line-height: 1.7; }
 .details { margin: 56px auto 0; max-width: 1040px; }
 .details h2 { margin-bottom: 24px; padding-top: 28px; border-top: 1px solid var(--color-border); }
+.detail-photo { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.detail-photo:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 4px; border-radius: 8px; }
 .details img { display: block; width: 100%; height: auto; }
 .details p { padding: 20px; text-align: center; background: var(--surface-card-alt); }
 .bottom-contact { text-align: center; margin-top: 36px; }
 .mobile-only { display: none; }
-dialog { margin: auto; border: 0; padding: 0; max-width: 96vw; max-height: 94dvh; }
-dialog::backdrop { background: #07140fd9; }
-dialog img { display: block; width: min(94vw, 1440px); max-height: 92dvh; object-fit: contain; }
-dialog button { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; font-size: 28px; }
 @media (max-width: 760px) {
   .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .summary .portal-btn { display: none; }
@@ -169,7 +170,5 @@ dialog button { position: absolute; right: 8px; top: 8px; width: 44px; height: 4
   }
   .bottom-contact button { width: 100%; }
   .product-page { padding-bottom: 88px; }
-  dialog img { width: 150vw; max-width: none; max-height: none; }
-  dialog button { position: fixed; right: 12px; top: 12px; z-index: 1; }
 }
 </style>
