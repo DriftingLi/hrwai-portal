@@ -1,8 +1,9 @@
 <template>
   <SiteHero />
   <SectionEquipment />
-  <SectionAbout />
   <SectionFeatured />
+  <StorySections />
+  <SectionAbout />
   <SectionStats />
   <PortalInquiryForm :locale="locale" inline />
 </template>

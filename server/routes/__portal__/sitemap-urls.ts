@@ -12,7 +12,15 @@ export default defineEventHandler(async (event) => {
     : equipment
   const details = products.flatMap(item => portalLocales.map(locale => ({ loc: productPath(locale, item.id) })))
   const sections = await Promise.all(portalLocales.map(language => getArticleUrls(config.apiInternalBase, language)))
-  return [...STATIC_URLS, ...details, ...sections.flat()]
+  const stories = await $fetch<{data:{items:{kind:string;data:{slug:string}}[]}}>('/api/portal/solutions?sitemap=1',{baseURL:config.apiInternalBase,retry:0}).then(r=>r.data.items).catch(()=>[])
+  const links = new Set<string>()
+  for (const item of stories) for(const lang of portalLocales){
+    const root=(lang==='zh'?'':'/'+lang)+'/'+item.kind+'s'
+    links.add(root)
+    links.add(root+'/'+item.data.slug)
+  }
+  return [...STATIC_URLS, ...details, ...sections.flat(), ...Array.from(links,loc=>({loc}))]
+
 })
 
 async function getArticleUrls(base: string, language: PortalLocale): Promise<SitemapUrl[]> {

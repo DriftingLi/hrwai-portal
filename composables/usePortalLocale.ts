@@ -1,5 +1,7 @@
 import { archivePaths, homePaths, localeForPath, localeMetadata, productCatalogPaths } from '~/utils/portalLocale'
 
+export const productContact = { zh: '联系我们', en: 'Contact Us', ru: 'Связаться с нами' }
+
 const identity = {
   zh: {
     about: '关于我们',

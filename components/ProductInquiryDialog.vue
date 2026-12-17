@@ -42,7 +42,7 @@
           <figcaption>{{ copy.whatsappQr }}</figcaption>
         </figure>
       </div>
-      <PortalInquiryForm class="inquiry-follow-up" :locale="locale" button-only />
+      <PortalInquiryForm class="inquiry-follow-up" :source="{source_type:'product',source_code:selected.id}" :locale="locale" button-only />
     </div>
   </dialog>
 </template>
