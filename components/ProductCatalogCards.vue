@@ -11,7 +11,7 @@
           <span class="catalog-card-count">
             <strong>{{ count(node.key) }}</strong> {{ productCountLabel(count(node.key), locale) }}
           </span>
-          <span class="catalog-card-arrow" aria-hidden="true">→</span>
+          <ProductArrow class="catalog-card-arrow"/>
         </span>
       </NuxtLink>
       <ProductCatalogCards
@@ -61,7 +61,7 @@ function count(key: string) {
   height: 100%;
   padding: clamp(10px, 1.4vw, 16px);
   border: 1px solid var(--color-border-light);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-bg-card);
   color: inherit;
   transition: border-color 180ms ease, box-shadow 180ms ease;

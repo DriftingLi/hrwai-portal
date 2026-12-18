@@ -11,7 +11,7 @@ import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContac
 import { languageSwitchPath } from '~/utils/portalLocale'
 import { productCatalogCategories, productCatalogEntry, productScopeCount } from '~/config/productTaxonomy'
 
-it('displays localized model and description with independent Chinese fallback', async () => {
+it('links to details and displays localized model without description', async () => {
   const page = await mountSuspended(ProductCatalogModels, { props: {
     locale: 'en',
     models: [{
@@ -23,9 +23,13 @@ it('displays localized model and description with independent Chinese fallback',
   } })
   try {
     const fields = () => page.findAll('.model-card .model-meta').map(field => field.text())
-    expect(fields()).toEqual(['Model EN', '中文简介'])
+    expect(fields()).toEqual(['Model EN'])
+    expect(page.text()).not.toContain('中文简介')
+    expect(page.get('.more').text()).toBe('Learn More')
     await page.setProps({ locale: 'ru' })
-    expect(fields()).toEqual(['中文型号', 'Описание'])
+    expect(fields()).toEqual(['中文型号'])
+    expect(page.text()).not.toContain('Описание')
+    expect(page.get('.more').text()).toBe('Подробнее')
   } finally {
     page.unmount()
   }
