@@ -1,9 +1,9 @@
 <template>
-  <article class="portal-shell product-page">
-    <button type="button" class="back" @click="goBack">
-      <span aria-hidden="true">←</span> {{ copy.back }}
-    </button>
+  <article class="product-page">
     <div class="overview">
+      <button type="button" class="back" @click="goBack">
+        <ProductArrow style="transform:rotate(180deg)"/> {{ copy.back }}
+      </button>
       <div class="gallery">
         <button class="hero-photo" type="button" :aria-label="copy.zoom" @click="zoom"
           @touchstart.passive="startSwipe" @touchend.passive="endSwipe">
@@ -21,14 +21,16 @@
         </div>
       </div>
       <div class="summary">
-        <h1>{{ model || name }}</h1>
-        <strong v-if="model" class="product-name">{{ name }}</strong>
+        <div class="product-heading">
+          <h1>{{ model || name }}</h1>
+          <strong v-if="model" class="product-name">{{ name }}</strong>
+        </div>
         <RichDescription v-if="rich" :doc="rich" />
         <p v-else-if="description" class="plain">{{ description }}</p>
-        <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} →</button>
+        <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} <ProductArrow/></button>
       </div>
     </div>
-    <section v-if="details.length" class="details">
+    <section v-if="details.length" class="portal-shell details">
       <h2>{{ copy.details }}</h2>
       <template v-for="(image, index) in details" :key="image">
         <p v-if="failed.has(image)" role="status">{{ copy.failed }} · {{ index + 1 }}</p>
@@ -40,9 +42,9 @@
       </template>
     </section>
     <div class="bottom-contact" :class="{ 'mobile-only': !details.length }">
-      <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} →</button>
+      <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} <ProductArrow/></button>
     </div>
-    <StorySections :product="code" />
+    <div class="portal-shell"><StorySections :product="code" /></div>
     <ProductImageViewer ref="viewer" :locale="locale" />
     <ProductInquiryDialog ref="inquiry" :locale="locale" />
   </article>
@@ -136,36 +138,61 @@ useSeoMeta({
 </script>
 
 <style scoped>
-.product-page { padding-block: clamp(24px, 4vw, 64px); overflow-wrap: anywhere; }
-.back { display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; margin-bottom: 32px; }
+.product-page { padding-bottom: clamp(24px, 4vw, 64px); overflow-wrap: anywhere; }
+.back { position: absolute; top: 24px; left: var(--inset); display: inline-flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--color-text-secondary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .back:hover { color: var(--color-primary-600); }
 .back:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 4px; border-radius: 4px; }
 .thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
-.overview { display: grid; grid-template-columns: 58fr 42fr; align-items: stretch; }
+.overview {
+  --inset: max(4vw, (100% - 1540px) / 2);
+  position: relative;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  min-height: clamp(540px, 78svh, 840px);
+  background: white;
+  border-bottom: 6px solid var(--color-primary-600);
+}
 .gallery, .summary { min-width: 0; }
 .gallery button { background: white; border: 0; border-radius: 12px; cursor: pointer; }
 .gallery .hero-photo { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; cursor: zoom-in; }
 .hero-photo svg { position: absolute; right: 16px; bottom: 16px; color: var(--color-primary-700); }
 .gallery img { width: 100%; height: 100%; object-fit: contain; }
-.hero-photo img { position: absolute; inset: 0; padding: 4%; }
+.hero-photo img { position: absolute; inset: 0; padding: 1.5%; }
 .thumbs { margin-top: 14px; }
 .thumbs button { width: min(26%, 104px); aspect-ratio: 4 / 3; padding: 5px; border: 2px solid transparent; }
 .thumbs button[aria-pressed="true"] { border-color: var(--color-primary-600); }
-.gallery { display: flex; align-items: center; background: white; gap: 12px; }
+.gallery { display: flex; align-items: center; gap: 12px; padding: 78px 16px 54px max(4vw, 50vw - 770px); }
 .gallery .hero-photo { min-width: 0; flex: 1; }
-.thumbs { order: -1; width: 17%; flex-direction: column; margin: 0; }
+.thumbs { order: -1; width: 16%; max-width:128px; flex-direction: column; margin: 0; }
 .thumbs button { width: 100%; border-radius: 4px; border-color: var(--color-border-light); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-photo img { animation: reveal .2s ease; }
 }
 @keyframes reveal { from { opacity: .4; } }
-.summary { display: grid; align-content: center; justify-items: start; gap: 20px; padding: clamp(40px, 4vw, 56px); background: var(--surface-card-alt); }
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(24px, 2.2vw, 40px);
+  padding: clamp(68px, 6vw, 110px) max(2.5vw, 45vw - 830px) clamp(52px, 5vw, 96px) clamp(24px, 2.5vw, 48px);
+  background: #f5f6f6;
+  container-type: inline-size;
+}
 .summary > * { min-width: 0; max-width: 100%; }
-.summary h1 { font-size: clamp(48px, 4vw, 64px); line-height: 1.1; font-weight: 800; letter-spacing: -.035em; }
-.product-name { color: var(--color-primary-700); font-size: clamp(20px, 2vw, 26px); }
-.plain { white-space: pre-line; line-height: 1.8; }
+.product-heading { display: flex; width: 100%; flex-wrap: wrap; align-items: baseline; gap: 8px clamp(12px, 3cqi, 24px); overflow-wrap: anywhere; }
+.product-heading > * { min-width: 0; max-width: 100%; }
+.summary h1 { font-size: clamp(40px, 10cqi, 68px); line-height: 1.1; font-weight: 800; letter-spacing: -.035em; }
+.product-name {
+  flex: 0 1 auto;
+  color: var(--color-primary-700);
+  font-size: clamp(19px, 4cqi, 27px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.summary .portal-btn {margin-top:auto;border-radius:4px;min-height:46px}
+.plain {font-size:clamp(16px,1.2vw,18px); white-space: pre-line; line-height: 1.8; }
 .details { margin: 56px auto 0; max-width: 1040px; }
-.details h2 { margin-bottom: 24px; padding-top: 28px; border-top: 1px solid var(--color-border); }
+.details h2 {text-align:center;font-size:clamp(24px,2.4vw,36px); margin-bottom: 24px; }
 .detail-photo { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .detail-photo:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 4px; border-radius: 8px; }
 .details img { display: block; width: 100%; height: auto; }
@@ -173,9 +200,10 @@ useSeoMeta({
 .bottom-contact { text-align: center; margin-top: 36px; }
 .mobile-only { display: none; }
 @media (max-width: 900px) {
-  .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .gallery { display: block; }
-  .thumbs { width: 100%; flex-direction: row; justify-content: center; }
+  .overview { grid-template-columns: minmax(0, 1fr); min-height: 0; border-width: 4px; }
+  .back { top: 10px; }
+  .gallery { display: block; padding: 50px 16px 24px; }
+  .thumbs { width: 100%; max-width:none; flex-direction: row; justify-content: center; }
   .thumbs button { width: min(24%, 94px); }
   .summary { padding: 24px; gap: 16px; }
   .summary h1 { font-size: 36px; }

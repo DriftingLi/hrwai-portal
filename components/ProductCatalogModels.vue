@@ -66,7 +66,7 @@ function productName(item: PortalProduct) {
   gap: 10px;
   padding: clamp(10px, 1.4vw, 16px);
   border: 1px solid var(--color-border-light);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-bg-card);
 }
 
@@ -129,7 +129,11 @@ function productName(item: PortalProduct) {
   .model-image:hover img { transform: scale(1.04); }
 }
 @media (min-width: 600.01px) {
-  .model-list { --catalog-card-min: 16rem; grid-auto-rows: 1fr; }
+  .model-list { --catalog-card-min: min(100%,17rem); grid-auto-rows: 1fr; }
+  .model-info .model-meta { background:transparent; color:var(--color-text-primary);font-size:clamp(20px,1.6vw,26px);font-weight:800;padding:0;line-height:1.2 }
+  .model-info h3 {color:var(--color-primary-700); font-weight:550;}
+  .model-card {gap:18px;padding:18px}
+  .actions .portal-btn {border-radius:4px;min-height:46px}
   .actions { display: grid; width: 100%; margin-top: auto; padding-top: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .actions .portal-btn { white-space: normal; overflow-wrap: anywhere; text-align: center; min-width: 0; padding: 8px 4px; font-size: 13px; line-height: 1.3; align-self: stretch; margin: 0; justify-content: center; }
   .actions .more { background: transparent; color: var(--color-primary-700); border: 1px solid var(--color-primary-600); }
