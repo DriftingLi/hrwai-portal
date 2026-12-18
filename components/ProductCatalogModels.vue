@@ -8,17 +8,21 @@
         <div class="model-info">
           <h3><NuxtLink :to="productPath(locale, item.id)">{{ item.name[locale] }}</NuxtLink></h3>
           <p v-if="modelOf(item)" class="model-meta">{{ modelOf(item) }}</p>
-          <p v-if="descriptionOf(item)" class="model-meta">{{ descriptionOf(item) }}</p>
+          <div class="actions">
+            <NuxtLink class="portal-btn more" :to="productPath(locale, item.id)">
+              <span>{{ more[locale] }}</span>
+            </NuxtLink>
           <button
             type="button"
             class="portal-btn inquiry-button"
             aria-haspopup="dialog"
-            :aria-label="identity.contact + ': ' + productName(item)"
+            :aria-label="productContact[locale] + ': ' + productName(item)"
             @click="dialog?.openInquiry(item, $event)"
           >
-            <span>{{ identity.contact }}</span>
+            <span>{{ productContact[locale] }}</span>
             <span class="portal-btn__arrow" aria-hidden="true">→</span>
           </button>
+          </div>
         </div>
       </li>
     </ul>
@@ -27,20 +31,19 @@
 </template>
 
 <script setup lang="ts">
+import { productContact } from "~/composables/usePortalLocale"
 import type { PortalProduct } from '~/api/portalProducts'
 import { productPath, type PortalLocale } from '~/utils/portalLocale'
 import ProductInquiryDialog from './ProductInquiryDialog.vue'
 
 const props = defineProps<{ models: PortalProduct[], locale: PortalLocale }>()
-const { identity } = usePortalLocale()
+
 const dialog = ref<InstanceType<typeof ProductInquiryDialog>>()
 function modelOf(item: PortalProduct) {
   return item.model_i18n?.[props.locale] || item.model
 }
 
-function descriptionOf(item: PortalProduct) {
-  return item.description_i18n?.[props.locale] || item.description
-}
+const more = { zh: '了解更多', en: 'Learn More', ru: 'Подробнее' }
 
 function productName(item: PortalProduct) {
   return [item.name[props.locale], modelOf(item)].filter(Boolean).join(' · ')
@@ -63,7 +66,7 @@ function productName(item: PortalProduct) {
   gap: 10px;
   padding: clamp(10px, 1.4vw, 16px);
   border: 1px solid var(--color-border-light);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-bg-card);
 }
 
@@ -120,7 +123,27 @@ function productName(item: PortalProduct) {
   font-size: var(--text-sm);
 }
 
+.model-meta { order: -1; }
+.model-image img { transition: transform .2s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .model-image:hover img { transform: scale(1.04); }
+}
+@media (min-width: 600.01px) {
+  .model-list { --catalog-card-min: min(100%,17rem); grid-auto-rows: 1fr; }
+  .model-info .model-meta { background:transparent; color:var(--color-text-primary);font-size:clamp(20px,1.6vw,26px);font-weight:800;padding:0;line-height:1.2 }
+  .model-info h3 {color:var(--color-primary-700); font-weight:550;}
+  .model-card {gap:18px;padding:18px}
+  .actions .portal-btn {border-radius:4px;min-height:46px}
+  .actions { display: grid; width: 100%; margin-top: auto; padding-top: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .actions .portal-btn { white-space: normal; overflow-wrap: anywhere; text-align: center; min-width: 0; padding: 8px 4px; font-size: 13px; line-height: 1.3; align-self: stretch; margin: 0; justify-content: center; }
+  .actions .more { background: transparent; color: var(--color-primary-700); border: 1px solid var(--color-primary-600); }
+  .more::before, .inquiry-button .portal-btn__arrow { display: none; }
+  .actions .more:hover { background: var(--color-primary-50); }
+}
 @media (max-width: 600px) {
+  .actions { display: contents; }
+  .actions .more { display: none; }
+  .model-info h3 a { position: relative; z-index: 2; }
   .model-list {
     --catalog-card-min: 5.25rem;
   }

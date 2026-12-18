@@ -12,13 +12,14 @@
   font-size: clamp(28px, 4vw, 52px);
 }
 
+.catalog-heading h1:before { content:"";display:inline-block;width:5px;height:.82em;background:var(--color-primary-600);margin-right:.35em; }
 .catalog-search {
   display: flex;
   flex: 0 1 420px;
   min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: var(--color-bg-card);
+  background: var(--surface-card-alt);
 }
 
 .catalog-search:focus-within {
@@ -95,7 +96,7 @@
   min-width: 0;
   padding: clamp(12px, 2.4vw, 28px);
   border: 1px solid var(--color-border-light);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--color-bg-card);
 }
 

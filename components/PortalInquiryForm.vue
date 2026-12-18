@@ -99,7 +99,7 @@ import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } f
 import DialCodePicker from './DialCodePicker.vue'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 
-const props = defineProps<{ locale: 'zh' | 'en' | 'ru', buttonOnly?: boolean, dialogOnly?: boolean, inline?: boolean }>()
+const props = defineProps<{ locale: 'zh' | 'en' | 'ru', source?: {source_type:string;source_code:string}, buttonOnly?: boolean, dialogOnly?: boolean, inline?: boolean }>()
 const dialogTitleId = useId()
 const contactErrorId = useId()
 
@@ -192,6 +192,7 @@ async function submit() {
     return
   }
   const body = {
+    ...(props.source ? {...props.source,locale:props.locale}:{}),
     name: name.value.trim(), contact: contact.value, message: message.value.trim(),
     country: country.value.trim(), industry: industry.value.trim()
   }

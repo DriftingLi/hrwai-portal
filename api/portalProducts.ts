@@ -11,7 +11,16 @@ export type PortalProduct = Omit<Equipment, 'category'> & {
   description_i18n?: Partial<Record<PortalLocale, string>>
 }
 
+export interface RichNode {
+  type: string
+  text?: string
+  marks?: { type: string }[]
+  content?: RichNode[]
+}
+
 export type ProductDetail = PortalProduct & {
+  description_rich?: RichNode
+  description_rich_i18n?: Partial<Record<PortalLocale, RichNode>>
   detail_images?: Partial<Record<PortalLocale | 'common', string[]>>
 }
 
