@@ -18,7 +18,8 @@ const groups = computed(() =>
     .map((kind) => ({
       kind,
       items:
-        data.value?.data?.items?.filter((i) => i.kind === kind)
+        data.value?.data?.items
+          ?.filter((i) => i.kind === kind)
           .slice(0, !props.product && !props.story && kind === 'solution' ? 6 : 3) || [],
     }))
     .filter((g) => g.items.length),
@@ -26,12 +27,14 @@ const groups = computed(() =>
 </script>
 <template>
   <template v-for="g in groups" :key="g.kind">
-    <section class="stories-section">
+    <section class="stories-section" :class="g.kind">
       <header>
         <h2>{{ labels[g.kind] }}</h2>
-        <NuxtLink :to="storyURL(locale, g.kind)">{{ labels.more }} →</NuxtLink>
       </header>
       <StoryGrid :items="g.items" :industries="data?.data?.industries || []" />
+      <NuxtLink class="all" :to="storyURL(locale, g.kind)"
+        >{{ labels.more }} <StoryIcon name="arrow"
+      /></NuxtLink>
     </section>
   </template>
 </template>
@@ -56,5 +59,40 @@ h2 {
 a {
   color: var(--color-primary-700);
   font-weight: 600;
+}
+
+header {
+  justify-content: center;
+  margin-bottom: 38px;
+  text-align: center;
+}
+h2:after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 18px auto 0;
+  background: var(--color-primary-600);
+}
+.all {
+  width: fit-content;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 36px auto 0;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 12px 30px;
+}
+.all:hover {
+  background: var(--color-primary-700);
+  color: white;
+}
+.case {
+  background: #f5f7f6;
+  box-shadow: 0 0 0 100vmax #f5f7f6;
+  clip-path: inset(0 -100vmax);
+  padding-block: clamp(44px, 6vw, 92px);
+  margin-block: 0;
 }
 </style>

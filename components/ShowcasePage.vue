@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { solutionTile } from '~/config/solutionTiles'
 import {
   storyInfo,
   storyURL,
@@ -24,12 +25,20 @@ const query = computed(() =>
     filterKeys.flatMap((k) => (typeof route.query[k] === 'string' && !slug ? [[k, route.query[k]]] : [])),
   ),
 )
-const { data, error } = await useFetch<{ data: Stories }>(
+const { data, error, pending, refresh } = await useFetch<{ data: Stories }>(
   '/api/portal/' + props.kind + 's' + (slug ? '/' + encodeURIComponent(slug) : ''),
   { query },
 )
 if (error.value || !data.value) throw createError({ statusCode: error.value?.statusCode || 503 })
-const list = computed<Stories>(() => data.value?.data ?? { items: [], industries: [], total: 0, filters: {} })
+const list = shallowRef<Stories>(data.value.data)
+watch(data, (next) => {
+  if (next?.data) list.value = next.data
+})
+const banner = ref(list.value.items.find((i) => i.data.banner) || list.value.items[0])
+
+watch(list, (value) => {
+  banner.value ??= value.items[0]
+})
 const story = computed(() => (slug ? list.value.items[0] : undefined))
 if (slug && !story.value) throw createError({ statusCode: 404 })
 const info = computed(() => story.value && storyInfo(story.value, locale.value))
@@ -38,7 +47,12 @@ const summary = computed(
   () => info.value?.summary || (slug ? '' : props.kind === 'case' ? label.value.record : label.value.intro),
 )
 const cover = computed(() => {
-  const s = story.value || list.value.items[0]
+  if (!slug && props.kind === 'case') return '/images/case-nav/cases-hero.webp'
+  const s = story.value || banner.value
+  if (s?.kind === 'solution') {
+    const tile = solutionTile(s.data.industries)
+    if (tile) return tile.cover
+  }
   return s ? storyMedia(storyInfo(s, locale.value).media(s.data.banner || s.data.cover), 'detail.jpg') : ''
 })
 const root = storyURL(locale.value, props.kind)
@@ -92,15 +106,11 @@ if (story.value) {
   })
 }
 const inquiry = ref<{ open: () => void }>()
-const filters = ref(false)
-const search = ref(String(route.query.q || ''))
-watch(
-  () => route.query.q,
-  (v) => (search.value = String(v || '')),
-)
 const page = computed(() => Number(route.query.page) || 1)
 function change(k: string, v: string) {
-  router.push({ path: root, query: { ...query.value, page: undefined, [k]: v || undefined } })
+  router.push({ path: root, query: { ...query.value, page: undefined, [k]: v || undefined } }).then(() => {
+    if (k === 'page') document.querySelector('.showcase .stories')?.scrollIntoView({ block: 'start' })
+  })
 }
 function options(key: string) {
   const keys = list.value.filters[key] || []
@@ -109,6 +119,7 @@ function options(key: string) {
     : keys
 }
 function name(k: string, v: string) {
+  if (k === 'type') return storyType(v, locale.value)
   if (k === 'country') return countryName(v, locale.value)
   if (k === 'industry') return list.value.industries.find((i) => i.id === v)?.names[locale.value] || v
   const c = productCategory(v)
@@ -130,18 +141,32 @@ const facts = computed(() => {
 <template>
   <div class="showcase">
     <header v-if="!slug || kind === 'solution'" class="hero">
-      <img v-if="cover" :src="cover" alt="" fetchpriority="high" />
+      <img
+        v-if="cover"
+        :style="{
+          objectPosition: kind === 'case' ? 'center' :
+            '50% ' + (banner?.media?.[banner.data.banner || banner.data.cover]?.focus ?? 50) + '%',
+        }"
+        :src="cover"
+        :srcset="kind === 'case' ? '/images/case-nav/cases-hero-small.webp 1280w, /images/case-nav/cases-hero.webp 2400w' : undefined"
+        alt=""
+        fetchpriority="high"
+      />
       <div class="wrap">
         <small>{{ kind === 'case' ? 'CUSTOMER CASES' : 'SOLUTIONS' }}</small>
         <h1>{{ title }}</h1>
         <p>{{ summary }}</p>
-        <button v-if="slug" class="portal-btn" @click="inquiry?.open()">{{ label.contact }} →</button>
+        <button v-if="slug" class="portal-btn" @click="inquiry?.open()">
+          {{ label.ask }} <StoryIcon name="arrow" />
+        </button>
       </div>
     </header>
     <div class="wrap body">
-      <nav v-if="slug">
+      <nav>
         <NuxtLink :to="homePaths[locale]">{{ label.home }}</NuxtLink> /
-        <NuxtLink :to="root">{{ label[kind] }}</NuxtLink> / {{ title }}
+        <template v-if="slug"
+          ><NuxtLink :to="root">{{ label[kind] }}</NuxtLink> / {{ title }}</template
+        ><template v-else>{{ label[kind] }}</template>
       </nav>
       <template v-if="story && info">
         <template v-if="kind === 'case'">
@@ -152,6 +177,7 @@ const facts = computed(() => {
               :ids="story.data.gallery?.length ? story.data.gallery : [story.data.cover]"
             />
             <aside>
+              <h2>{{ label.project }}</h2>
               <small>{{ storyType(story.data.type, locale) }}</small>
               <p>{{ summary }}</p>
               <dl>
@@ -160,52 +186,45 @@ const facts = computed(() => {
                   <dd>{{ v }}</dd></template
                 >
               </dl>
-              <button class="portal-btn" @click="inquiry?.open()">{{ label.contact }} →</button>
+              <button class="portal-btn" @click="inquiry?.open()">
+                {{ label.similar }} <StoryIcon name="arrow" />
+              </button>
             </aside>
           </div>
         </template>
         <div v-for="b in story.data.blocks" :key="b.id" class="block" :class="[b.type, b.layout]">
-          <StoryGallery v-if="b.media?.length" :story="story" :ids="b.media" />
+          <StoryGallery v-if="b.media?.length" :grid="b.type === 'gallery'" :story="story" :ids="b.media" />
           <div v-if="info.block(b.id).caption || info.block(b.id).doc">
             <h2 v-if="info.block(b.id).caption">{{ info.block(b.id).caption }}</h2>
             <RichDescription v-if="info.block(b.id).doc" :doc="info.block(b.id).doc!" />
           </div>
         </div>
-        <section v-if="story.models.length">
+        <section v-if="story.models?.length">
           <h2>{{ label.products }}</h2>
           <ProductCatalogModels :models="story.models" :locale="locale" />
         </section>
       </template>
       <template v-else>
-        <template v-if="kind === 'case'">
-          <div class="tabs">
-            <button
-              v-for="t in ['', ...(list.filters.type || [])]"
-              :key="t"
-              :aria-pressed="(query.type || '') === t"
-              @click="change('type', t)"
-            >
-              {{ t ? storyType(t, locale) : label.all }}</button
-            ><button class="toggle" @click="filters = !filters">{{ label.filter }} ▾</button>
-          </div>
-          <form :class="{ expanded: filters }" @submit.prevent="change('q', search)">
-            <select
-              v-for="k in ['category', 'industry', 'country'] as const"
-              :key="k"
-              :value="query[k] || ''"
-              :aria-label="label[k]"
-              @change="change(k, ($event.target as HTMLSelectElement).value)"
-            >
-              <option value="">{{ label[k] }}</option>
-              <option v-for="v in options(k)" :key="v" :value="v">{{ name(k, v) }}</option>
-            </select>
-            <input v-model="search" :placeholder="label.q" :aria-label="label.q" /><button type="submit">
-              {{ label.filter }}</button
-            ><NuxtLink :to="root">{{ label.reset }}</NuxtLink>
-          </form>
-        </template>
-        <StoryGrid v-if="list.items.length" :items="list.items" :industries="list.industries" />
-        <p v-else>{{ label.empty }}</p>
+        <StoryFilters
+          v-if="kind === 'case'"
+          :query="query"
+          :total="list.total"
+          :options="options"
+          :name="name"
+          :busy="pending"
+          @change="change"
+          @reset="router.push(root)"
+        />
+        <div v-else class="intro">
+          <h2>{{ label.explore }}</h2>
+          <p>{{ label.exploreHint }}</p>
+          <NuxtLink v-if="query.industry" :to="root">{{ label.reset }}</NuxtLink>
+        </div>
+        <button v-if="error" class="portal-btn" @click="refresh()">{{ label.retry }}</button>
+        <StoryGrid v-else-if="list.items.length" :items="list.items" :industries="list.industries" :mosaic="kind === 'solution'" />
+        <p v-else class="intro">
+          {{ label.empty }} · <NuxtLink :to="root">{{ label.reset }}</NuxtLink>
+        </p>
         <div v-if="kind === 'case' && list.total > 12" class="tabs pages">
           <button
             v-for="i in Math.ceil(list.total / 12)"
@@ -220,7 +239,10 @@ const facts = computed(() => {
     </div>
     <StorySections v-if="story" :story="story" />
     <footer>
-      <button class="portal-btn" @click="inquiry?.open()">{{ label.contact }} →</button>
+      <h2>{{ label.help }}</h2>
+      <button class="portal-btn" @click="inquiry?.open()">
+        {{ label.contact }} <StoryIcon name="arrow" />
+      </button>
     </footer>
     <PortalInquiryForm
       ref="inquiry"
@@ -245,7 +267,7 @@ const facts = computed(() => {
   isolation: isolate;
   display: grid;
   align-items: center;
-  min-height: clamp(360px, 32vw, 460px);
+  min-height: clamp(380px, 32vw, 460px);
   color: white;
   background: #0c372c;
 }
@@ -266,7 +288,11 @@ const facts = computed(() => {
 .hero .wrap {
   padding: 60px 0;
 }
-.hero h1,.hero small,.hero p {color:white}
+.hero h1,
+.hero small,
+.hero p {
+  color: white;
+}
 .hero p {
   font-size: clamp(17px, 1.5vw, 22px);
   max-width: 740px;
@@ -285,66 +311,103 @@ h2 {
   font-size: clamp(24px, 2.5vw, 36px);
   margin: 0 0 24px;
 }
-.body {
-  padding: 44px 0;
-}
+
 nav {
-  margin: 20px 0 36px;
   color: #516b62;
 }
-.tabs,
-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin: 0 0 26px;
-}
-form {
-  background: #f4f7f6;
-  padding: 18px;
-  border-radius: 12px;
-  margin-bottom: 40px;
-}
-form > * {
-  min-width: 0;
-  max-width: 100%;
-}
-form input,
-select {
-  flex: 1;
-  background: white;
-  border: 1px solid #dce5df;
-  padding: 12px;
-  border-radius: 6px;
-}
-button {
-  cursor: pointer;
-  font: inherit;
-}
-.tabs button,
-form button {
-  padding: 10px 18px;
-  border: 1px solid #dce5df;
-  border-radius: 30px;
-  background: white;
-  color: inherit;
-}
-.tabs button[aria-pressed='true'],
-form button,
-.portal-btn {
-  background: var(--color-primary-600);
-  color: white;
-  border-color: transparent;
-}
+
 .pages,
 footer {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin: 40px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 48px;
+}
+.pages button {
+  background: white;
+  color: inherit;
+  border: 1px solid #dce5df;
+  border-radius: 4px;
+  font: inherit;
+  min-width: 42px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.pages button[aria-pressed='true'],
+.pages button:hover {
+  color: white;
+  background: var(--color-primary-700);
 }
 footer {
-  display: flex;
-  padding-bottom: 48px;
+  background: #eff4f1;
+  gap: 32px;
+  padding: 96px 5%;
+  text-align: center;
+}
+footer h2 {
+  margin: 0;
+}
+.portal-btn {
+  cursor: pointer;
+  border-radius: 4px;
+  min-height: 48px;
+  gap: 18px;
+  justify-content: center;
+}
+.hero .portal-btn {
+  margin-top: 28px;
+}
+.hero small:before,
+aside h2:after {
+  content: '';
+  display: inline-block;
+  width: 48px;
+  height: 3px;
+  background: var(--color-primary-600);
+  vertical-align: middle;
+  margin-right: 16px;
+}
+.hero small:before {
+  background: #57db9d;
+}
+.intro {
+  margin: 52px auto;
+  text-align: center;
+}
+.intro h2 {
+  font-size: clamp(28px, 3vw, 52px);
+  color: #303e44;
+}
+.intro p {
+  margin: 16px auto 0;
+  color: #52615c;
+  font-size: clamp(15px, 1.1vw, 19px);
+}
+aside h2:after {
+  display: block;
+  margin: 18px auto;
+}
+aside h2:after {
+  margin-left: 0;
+}
+.body :deep(.stories) {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+.body > h1 {
+  text-align: center;
+  font-size: clamp(30px, 3vw, 46px);
+  margin: 50px 0;
+}
+.body {
+  padding: 0 0 28px;
+}
+nav {
+  border-bottom: 1px solid #dfe5e2;
+  margin: 0 0 40px;
+  padding: 20px 0;
+  font-size: 15px;
 }
 .project,
 .imageText {
@@ -357,7 +420,7 @@ aside,
 .highlights,
 .testimonial {
   background: #f2f6f4;
-  border-radius: 12px;
+  border-radius: 5px;
   padding: clamp(22px, 3vw, 48px);
   line-height: 1.8;
 }
@@ -391,30 +454,62 @@ dd {
 .testimonial {
   border-left: 4px solid var(--color-primary-600);
 }
-.toggle {
-  display: none;
+
+aside h2 {
+  font-size: clamp(22px, 2vw, 30px);
+}
+aside p {
+  margin-top: 16px;
+}
+aside .portal-btn {
+  width: 100%;
+}
+.block.richText,
+.testimonial {
+  max-width: 920px;
+}
+.highlights {
+  border-top: 3px solid var(--color-primary-600);
+}
+.testimonial {
+  font-style: italic;
 }
 @media (max-width: 899px) {
   .project,
   .imageText {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
   .image-right > div:last-child {
     order: 0;
   }
-  .toggle {
-    display: block;
+  .hero {
+    min-height: 250px;
   }
-  form {
-    display: none;
+  .hero .wrap {
+    padding: 36px 0;
   }
-  form.expanded {
-    display: grid;
-    grid-template-columns: 1fr;
+  .hero h1 {
+    margin: 12px 0;
   }
-  .tabs button {
-    padding: 9px 12px;
+  .hero p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wrap {
+    width: calc(100% - 36px);
+  }
+  nav {
+    margin-bottom: 24px;
+  }
+  .body > h1,
+  .intro {
+    margin: 32px auto;
+  }
+  footer {
+    padding: 56px 18px;
+    gap: 20px;
+    margin-top: 20px;
   }
 }
 </style>
