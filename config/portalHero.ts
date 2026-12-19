@@ -22,10 +22,14 @@ function slide(key: string, position: string, zh: SlideText, en: SlideText, ru: 
 
 // 每个场景按标题、简介、图片描述配置，来源见 hero-images.md。
 export const portalHeroSlides = [
+  slide('b', '65% 45%',
+    [heroTitles.zh, '根据矿区道路坡度、单程运距和每班运量，选择矿用自卸车。', '日出时分的露天矿山与盘山运输道路'],
+    [heroTitles.en, 'Compare haul trucks by road gradient, haul distance and tonnage per shift.', 'Haul roads winding through an open-pit mine at sunrise'],
+    [heroTitles.ru, 'Выберите самосвал с учётом уклона дороги, расстояния перевозки и объёма работ за смену.', 'Дороги открытого карьера на рассвете']),
   slide('a', '60% 50%',
-    [heroTitles.zh, '从矿用自卸车到破碎筛分设备，按矿区工况查找设备和型号。', '露天矿区的挖掘机正在给矿用自卸车装载矿石'],
-    [heroTitles.en, 'Explore haul trucks, crushers and screens for your mine’s operating conditions.', 'An excavator loading a haul truck in an open-pit mine'],
-    [heroTitles.ru, 'Подберите карьерные самосвалы, дробилки и грохоты для условий вашего карьера.', 'Экскаватор загружает карьерный самосвал']),
+    ['矿山与工程设备', '从矿用自卸车到破碎筛分设备，按矿区工况查找设备和型号。', '露天矿区的挖掘机正在给矿用自卸车装载矿石'],
+    ['Mining equipment', 'Explore haul trucks, crushers and screens for your mine’s operating conditions.', 'An excavator loading a haul truck in an open-pit mine'],
+    ['Карьерная техника', 'Подберите карьерные самосвалы, дробилки и грохоты для условий вашего карьера.', 'Экскаватор загружает карьерный самосвал']),
   slide('warehouse', '30% 52%',
     ['仓储与托盘搬运', '货架有多高，通道有多宽？结合托盘重量，选择适合库内周转的叉车。', '仓库中央通道两旁成排停放的叉车'],
     ['Warehouse handling', 'Find a forklift that fits your aisles, reaches your racks and handles your pallet loads.', 'Rows of forklifts on both sides of a warehouse aisle'],
@@ -38,10 +42,6 @@ export const portalHeroSlides = [
     ['货运装卸设备', '结合货物重量、装卸高度和堆场通道宽度，选配叉车与属具。', '集装箱堆场内的重型叉车和货运卡车'],
     ['Truck loading', 'Choose forklifts and attachments for your cargo weight, lift height and yard layout.', 'A heavy forklift and a truck in a container yard'],
     ['Погрузка грузов', 'Подберите погрузчик и навесное оборудование с учётом массы груза, высоты подъёма и ширины проездов.', 'Тяжёлый погрузчик и грузовик на контейнерной площадке']),
-  slide('b', '65% 45%',
-    ['矿区运输设备', '根据矿区道路坡度、单程运距和每班运量，选择矿用自卸车。', '日出时分的露天矿山与盘山运输道路'],
-    ['Mine haulage', 'Compare haul trucks by road gradient, haul distance and tonnage per shift.', 'Haul roads winding through an open-pit mine at sunrise'],
-    ['Карьерные перевозки', 'Выберите самосвал с учётом уклона дороги, расстояния перевозки и объёма работ за смену.', 'Дороги открытого карьера на рассвете']),
 ] as const
 
 export type PortalHeroSlide = typeof portalHeroSlides[number]
