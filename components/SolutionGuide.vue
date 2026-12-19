@@ -23,6 +23,7 @@ const { data, error, refresh } = await useAsyncData('solution-products:' + props
   })).filter(group => group.models.length)
 })
 const active = ref(-1)
+const note = computed(() => plan.stages[active.value]?.note?.[props.locale])
 const models = computed(() => {
   const groups = data.value ?? []
   const selected = groups.find(g => g.index === active.value)
@@ -54,11 +55,12 @@ const models = computed(() => {
   <section v-if="models.length || error" class="picks">
     <h2>{{ labels.products }}</h2>
     <button v-if="error" class="portal-btn" @click="refresh()">{{ labels.retry }}</button>
-    <div v-else-if="data && data.length > 1" class="filters" role="group" :aria-label="labels.products">
+    <div v-else-if="data && data.length > 1" class="filters" :class="{ workflow: plan.stages.length > 6 }" role="group" :aria-label="labels.products">
       <button :aria-pressed="active === -1" @click="active = -1">{{ labels.all }}</button>
       <button v-for="group in data" :key="group.index" :aria-pressed="active === group.index"
         @click="active = group.index">{{ plan.stages[group.index]!.label[locale] }}</button>
     </div>
+    <p v-if="note" class="stage-note" aria-live="polite">{{ note }}</p>
     <ProductCatalogModels v-if="models.length" :models="models" :locale="locale" />
   </section>
 </template>
@@ -76,13 +78,17 @@ p { line-height:1.85; color:#38534c; margin:0; }
 h3 { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; font-size:clamp(19px,1.5vw,24px); color:var(--color-primary-700); }
 h3 svg { flex:none; }
 .picks { text-align:center; margin-block:clamp(52px,6vw,96px); }
+.stage-note { max-width: 760px; margin: 0 auto 32px; font-size: 17px; text-wrap: pretty; }
 .picks h2:after { margin:18px auto 30px; }
 .filters { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:28px; }
 .filters button { font:inherit; font-weight:600; color:#224037; padding:10px 22px; background:#f1f5f3; border:0; border-radius:4px; cursor:pointer; }
+.workflow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); max-width:1060px; margin-inline:auto; }
+.workflow button { padding-inline:12px; overflow-wrap:anywhere; text-wrap:balance; }
 .filters button:hover { background:#deeee6; }
 .filters button[aria-pressed=true] { color:white; background:var(--color-primary-700); }
 .picks :deep(.model-list) { grid-template-columns:repeat(3,minmax(0,1fr)); text-align:left; max-width:1200px; margin-inline:auto; }
 @media(max-width:900px) {
+  .workflow { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .overview, .points { grid-template-columns:1fr; gap:16px; }
   .picks :deep(.model-list) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .filters button { padding:10px 14px; font-size:15px; }

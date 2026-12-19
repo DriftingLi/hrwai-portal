@@ -9,8 +9,8 @@
         <h1 :key="active" id="hero-title" class="hero-in hero-in--2">{{ title }}</h1>
         <p :key="'description-' + active" class="hero-description hero-in hero-in--3">{{ description }}</p>
         <div class="hero-actions hero-in hero-in--4">
-          <NuxtLink class="portal-btn" :to="catalogPath">
-            <span>{{ copy.action }}</span>
+          <NuxtLink class="portal-btn" :to="isRoads ? storyURL(locale, 'solution', 'roads') : catalogPath">
+            <span>{{ isRoads ? copy.roads : copy.action }}</span>
             <span class="portal-btn__arrow" aria-hidden="true">→</span>
           </NuxtLink>
           <a class="portal-btn portal-btn--on-dark" href="#inquiry">
@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { storyURL } from '~/utils/showcase'
 import { portalHeroSlides } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -31,19 +32,20 @@ const { catalogPath, locale } = usePortalLocale()
 const heroCopy = {
   zh: {
     eyebrow: '和润天下 · HRWAI-TECH',
-    action: '浏览产品', secondary: '联系我们',
+    roads: '查看道路建设方案', action: '浏览产品', secondary: '联系我们',
   },
   en: {
     eyebrow: 'HRWAI-TECH',
-    action: 'Browse products', secondary: 'Contact HRWAI',
+    roads: 'Explore road construction', action: 'Browse products', secondary: 'Contact HRWAI',
   },
   ru: {
     eyebrow: 'HRWAI-TECH',
-    action: 'Смотреть каталог', secondary: 'Связаться с нами',
+    roads: 'Решения для дорог', action: 'Смотреть каталог', secondary: 'Связаться с нами',
   }
 }
 const copy = computed(() => heroCopy[locale.value])
 const active = ref(0)
+const isRoads = computed(() => portalHeroSlides[active.value]?.key === 'roads')
 const current = computed(() => (portalHeroSlides[active.value] ?? portalHeroSlides[0])[locale.value])
 const title = computed(() => current.value[0])
 const description = computed(() => current.value[1])

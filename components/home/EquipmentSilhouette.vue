@@ -5,6 +5,27 @@
       <rect x="37" y="50" width="73" height="10" rx="5"/>
       <path class="detail" d="M44 55h59M60 36h24m-24 4h24"/>
     </g>
+    <g v-else-if="category === 'road-rollers'">
+      <path d="M11 42V28h30l5-20h31l5 26h20v6H69v10H50l-6-8z"/>
+      <path class="hub" d="M51 13h20l4 16H47z"/>
+      <circle cx="30" cy="46" r="14"/><circle class="hub" cx="30" cy="46" r="6"/>
+      <circle cx="94" cy="44" r="17"/><circle class="hub" cx="94" cy="44" r="12"/>
+    </g>
+    <g v-else-if="category === 'pavers'">
+      <path d="M10 45h16V28h16V12h-7V8h45v4h-7v17h10l3-8h35l-13 25H29v9H6z"/>
+      <path class="hub" d="M46 12h23v16H46z"/>
+      <rect x="33" y="47" width="67" height="13" rx="6"/><path class="detail" d="M41 54h50"/>
+    </g>
+    <g v-else-if="category === 'cold-planers'">
+      <path d="M6 47V28h22V13h-5V9h38v4h-6v15h16l8 10 42-28 3 6-46 31z"/>
+      <path class="hub" d="M32 13h19v15H32z"/>
+      <rect x="9" y="49" width="24" height="11" rx="5"/><rect x="54" y="49" width="24" height="11" rx="5"/>
+      <circle cx="43" cy="51" r="9"/>
+    </g>
+    <g v-else-if="category === 'mixing-plants'">
+      <path d="M9 9l10-5 10 5v26l-8 10h-4L9 35zm24 0 10-5 10 5v26l-8 10h-4l-8-10zM60 17h27v24H60zM88 27l26 24-3 4-23-21zM9 36h3v24H9zm41 0h3v24h-3zm10 6h4v18h-4zm23 0h4v18h-4zM98 44h25l-5 15h-15z"/>
+      <path class="detail" d="M9 12h44M9 31h44M60 24h27M60 35h27"/>
+    </g>
     <g v-else-if="category === 'excavators'">
       <path d="M59 34h18l7-11h19l5 13 11 4v10H58zM73 38 55 15 45 13 27 40l-6-3L40 7l19 2 23 27zM21 35l6 4-8 16-6-2zM10 50l13 4 4 7H11l-6-5z"/>
       <rect x="55" y="51" width="67" height="11" rx="5.5"/>

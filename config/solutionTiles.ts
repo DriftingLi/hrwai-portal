@@ -14,7 +14,7 @@ export const presets = new Map<string, Tile>([
   ['roads', {
     names: { zh: '道路建设', en: 'Road Construction', ru: 'Дорожное строительство' },
     cover: '/images/solutions/roads.webp',
-    categories: ['motor-graders', 'bulldozers', 'excavators', 'loaders', 'specialty-trucks'],
+    categories: ['road-rollers', 'pavers', 'cold-planers', 'mixing-plants', 'excavators', 'bulldozers', 'motor-graders', 'loaders', 'specialty-trucks'],
     tone: 'green',
   }],
   ['warehousing', {

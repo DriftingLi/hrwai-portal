@@ -13,6 +13,9 @@ describe('HeroSlider', () => {
         for (const [index, slide] of portalHeroSlides.entries()) {
           await hero.findAll('.hero-slider__dot')[index]!.trigger('click')
           const [title, description, alt] = slide[lang]
+          const prefix = lang === 'zh' ? '' : '/' + lang
+          const path = slide.key === 'roads' ? '/solutions/roads' : '/products'
+          expect(hero.get('.hero-actions a').attributes('href')).toBe(prefix + path)
           expect(hero.get('h1').text()).toBe(title)
           expect(hero.get('.hero-description').text()).toBe(description)
           expect(hero.get('img.is-active').attributes('alt')).toBe(alt)
