@@ -1,6 +1,7 @@
 <template>
   <div class="portal-layout">
     <PortalNavbar />
+    <span v-if="config.public.localDemo" style="position:fixed;right:8px;bottom:6px;z-index:1000;padding:4px 10px;background:#102722dd;color:white;font-size:12px;pointer-events:none">本地演示 · 非公开资料</span>
     <main id="main-content" class="portal-main" tabindex="-1">
       <NuxtPage />
     </main>

@@ -7,6 +7,6 @@ export const heroTitleFontUrls = {
     "/fonts/hero/MiSans-Heavy.dfea21da253eba9f.7.c4a42439.woff2"
   ],
   "en": [
-    "/fonts/hero/space-grotesk-latin-700-normal.69242cb5.woff2"
+    "/fonts/hero/space-grotesk-latin-700-normal.fe71f70f.woff2"
   ]
 } as const

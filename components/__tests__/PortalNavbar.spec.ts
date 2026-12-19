@@ -9,7 +9,7 @@ describe('PortalNavbar', () => {
   it('uses the live taxonomy and preserves the current category across languages', async () => {
     const nav = await mountSuspended(PortalNavbar, { route: '/products?category=forklift-parts' })
     expect(nav.get('.header-brand img').attributes('src')).toBe(portalFullLogo)
-    expect(nav.get('.header-nav a.active').text()).toBe('产品目录')
+    expect(nav.get('.header-nav a.active').text()).toBe('产品')
     expect(nav.get('.language-nav a[lang="en"]').attributes('href')).toBe('/en/products?category=forklift-parts')
     const toggle = nav.get('[aria-controls="nav-products"]')
     await toggle.trigger('click')

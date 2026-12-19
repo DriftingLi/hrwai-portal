@@ -52,6 +52,7 @@ export default defineNuxtConfig({
       trainingBase,
       icp,
       baiduVerification: '',
+      localDemo: false,
       productCatalog: false
     }
   },

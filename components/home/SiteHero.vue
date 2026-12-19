@@ -1,13 +1,13 @@
 <template>
   <section id="hero" class="site-hero" aria-labelledby="hero-title">
-    <HeroSlider :slides="portalHeroSlides" :alts="alts" />
+    <HeroSlider v-model:active="active" :slides="portalHeroSlides" :alts="alts" />
     <div class="hero-scrim" aria-hidden="true"></div>
 
     <div class="portal-shell hero-inner">
       <div class="hero-copy">
         <p class="portal-eyebrow portal-eyebrow--on-dark hero-in hero-in--1">{{ copy.eyebrow }}</p>
-        <h1 id="hero-title" class="hero-in hero-in--2">{{ title }}</h1>
-        <p class="hero-description hero-in hero-in--3">{{ copy.description }}</p>
+        <h1 :key="active" id="hero-title" class="hero-in hero-in--2">{{ title }}</h1>
+        <p :key="'description-' + active" class="hero-description hero-in hero-in--3">{{ description }}</p>
         <div class="hero-actions hero-in hero-in--4">
           <NuxtLink class="portal-btn" :to="catalogPath">
             <span>{{ copy.action }}</span>
@@ -24,7 +24,6 @@
 </template>
 
 <script setup lang="ts">
-import heroTitles from '~/config/hero-titles.json'
 import { portalHeroSlides } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
@@ -32,26 +31,23 @@ const { catalogPath, locale } = usePortalLocale()
 const heroCopy = {
   zh: {
     eyebrow: '和润天下 · HRWAI-TECH',
-    description: '从矿用自卸车到破碎筛分设备，按工况查找产品、查看型号，或直接联系我们。',
     action: '浏览产品', secondary: '联系我们',
-    images: ['露天矿区的挖掘机正在给矿用自卸车装载矿石', '矿用自卸车沿露天矿山的台阶道路行驶']
   },
   en: {
     eyebrow: 'HRWAI-TECH',
-    description: 'From haul trucks to crushing and screening plants, explore products for your operating conditions or talk to our team.',
     action: 'Browse products', secondary: 'Contact HRWAI',
-    images: ['An excavator loading a haul truck in an open-pit mine', 'Haul trucks on terraced mine roads at sunrise']
   },
   ru: {
     eyebrow: 'HRWAI-TECH',
-    description: 'От карьерных самосвалов до дробильных установок. Подберите модель для ваших условий или свяжитесь с нашей командой.',
     action: 'Смотреть каталог', secondary: 'Связаться с нами',
-    images: ['Экскаватор загружает карьерный самосвал', 'Самосвалы на дорогах карьера на рассвете']
   }
 }
 const copy = computed(() => heroCopy[locale.value])
-const alts = computed(() => copy.value.images)
-const title = computed(() => heroTitles[locale.value])
+const active = ref(0)
+const current = computed(() => (portalHeroSlides[active.value] ?? portalHeroSlides[0])[locale.value])
+const title = computed(() => current.value[0])
+const description = computed(() => current.value[1])
+const alts = computed(() => portalHeroSlides.map(slide => slide[locale.value][2]))
 </script>
 
 <style scoped>
@@ -115,6 +111,7 @@ const title = computed(() => heroTitles[locale.value])
 .hero-description:lang(zh-CN) { max-width: 26em; text-wrap: balance; }
 
 .hero-description {
+  min-height: 2lh;
   margin-top: clamp(12px, 1.6vw, 20px);
   color: #fff;
   font-size: var(--text-intro);
@@ -171,6 +168,7 @@ const title = computed(() => heroTitles[locale.value])
   .hero-actions .portal-btn { min-height: 54px; padding-inline: 22px; gap: 12px; font-size: var(--text-base); }
 }
 @media (max-width: 600px) {
+  .hero-description:not(:lang(zh-CN)) { min-height: 3lh; }
   .site-hero { min-height: clamp(520px, 66svh, 580px); }
   .hero-inner { padding-block: 44px 90px; }
   .hero-copy .portal-eyebrow { font-size: 12px; padding: 7px 12px; }

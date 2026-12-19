@@ -82,6 +82,8 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
 
 export function languageSwitchPath(locale: PortalLocale, path: string, hash: string, productFilter?: unknown): string {
   const normalized = path.replace(/\/$/, '')
+  const story = normalized.match(/^\/(?:en\/|ru\/)?((?:cases|solutions)(?:\/[a-z0-9-]+)?)$/)
+  if (story) return (locale === "zh" ? "" : "/" + locale) + "/" + story[1] + hash
   const product = normalized.match(/^\/(?:en\/|ru\/)?product\/([a-z0-9_-]+)$/i)
   if (product) return productPath(locale, product[1]!) + hash
   const isHome = !normalized || Object.values(homePaths).includes(normalized)

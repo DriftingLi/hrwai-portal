@@ -99,7 +99,7 @@ import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } f
 import DialCodePicker from './DialCodePicker.vue'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 
-const props = defineProps<{ locale: 'zh' | 'en' | 'ru', source?: {source_type:string;source_code:string}, buttonOnly?: boolean, dialogOnly?: boolean, inline?: boolean }>()
+const props = defineProps<{ locale: 'zh' | 'en' | 'ru', subject?: string, source?: {source_type:string;source_code:string}, buttonOnly?: boolean, dialogOnly?: boolean, inline?: boolean }>()
 const dialogTitleId = useId()
 const contactErrorId = useId()
 
@@ -166,7 +166,8 @@ function fillCountry(id: CountryCode, countryName: string) {
 const contactTouched = ref(false)
 const country = ref('')
 const industry = ref('')
-const message = ref('')
+const initialMessage = () => props.subject ? props.subject + ' — ' : ''
+const message = ref(initialMessage())
 const status = ref<'idle' | 'sending' | 'sent' | 'invalid' | 'limited' | 'failed'>('idle')
 
 const contact = computed(() => {
@@ -196,7 +197,7 @@ async function submit() {
     name: name.value.trim(), contact: contact.value, message: message.value.trim(),
     country: country.value.trim(), industry: industry.value.trim()
   }
-  if (!body.name || !body.country || !body.message) {
+  if (!body.name || !body.country || !body.message || body.message === initialMessage().trim()) {
     status.value = 'invalid'
     return
   }
@@ -218,7 +219,7 @@ async function submit() {
     contactTouched.value = false
     country.value = ''
     industry.value = ''
-    message.value = ''
+    message.value = initialMessage()
     status.value = 'sent'
     await nextTick()
     confirmation.value?.focus()

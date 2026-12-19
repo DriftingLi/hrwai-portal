@@ -4,7 +4,7 @@
     <NuxtLink class="header-brand" :to="homePath">
       <PortalBrandPair />
     </NuxtLink>
-    <nav ref="menu" class="header-nav" :aria-label="navCopy.main" @keydown.esc="dismiss" @focusout="leaveMenu">
+    <nav :class="{wide:storyMenus.length}" ref="menu" class="header-nav" :aria-label="navCopy.main" @keydown.esc="dismiss" @focusout="leaveMenu">
       <NuxtLink :to="homePath" :class="{ active: onHome && !onAbout }" :aria-current-value="onAbout ? 'false' : 'page'">{{ navCopy.home }}</NuxtLink>
       <div class="menu-group" @pointerenter="hover($event, 'catalog')" @pointerleave="leaveGroup">
         <NuxtLink :to="catalogPath" :class="{ active: onProducts }">{{ navCopy.products }}</NuxtLink>
@@ -15,12 +15,23 @@
         </div>
       </div>
       <NuxtLink :to="homePath + '#about'" :class="{ active: onAbout }" :aria-current-value="onAbout ? 'location' : 'false'">{{ identity.about }}</NuxtLink>
+      <div v-for="group in storyMenus" :key="group.key" class="menu-group" @pointerenter="hover($event,group.key)" @pointerleave="leaveGroup">
+        <NuxtLink :class="{active:route.path.startsWith(group.to)}" :to="group.to">{{group.name}}</NuxtLink>
+        <button :id="'toggle-'+group.key" class="chevron" :aria-label="group.name" :aria-expanded="open===group.key" :aria-controls="'nav-'+group.key" @click="toggle(group.key)" @keydown.down.prevent="expand(group.key)"/>
+        <div v-show="open===group.key" :id="'nav-'+group.key" class="dropdown story-nav">
+          <NuxtLink class="story-all" :to="group.to" @click="open=null">{{group.name}} <StoryIcon name="arrow"/></NuxtLink>
+          <div class="story-links"><NuxtLink v-for="item in group.links" :key="item.to" :to="item.to" @focus="selectedLink=item.to" @mouseenter="selectedLink=item.to" @click="open=null">{{item.label}}</NuxtLink></div>
+          <img v-if="previewImage&&open===group.key" :src="previewImage" alt=""/>
+        </div>
+      </div>
+      <NuxtLink v-if="hasCases" :to="casePath" :class="{active:route.path.startsWith(casePath)}">{{storyLabels(locale).case}}</NuxtLink>
       <NuxtLink :to="archivePath" :class="{ active: onNews }">{{ navCopy.news }}</NuxtLink>
       <a v-if="onHome" href="#inquiry">{{ navCopy.contact }}</a>
       <button v-else class="contact" aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
       <div class="menu-group" @pointerenter="hover($event, 'languages')" @pointerleave="leaveGroup">
         <button ref="languageToggle" class="language-toggle" aria-controls="nav-languages" :aria-expanded="open === 'languages'"
           @click="toggle('languages')" @keydown.down.prevent="expand('languages')">
+          <LanguageGlobe class="language-icon" />
           {{ localeMetadata[locale].name }}<span class="chevron" />
         </button>
         <div v-show="open === 'languages'" id="nav-languages" class="language-nav dropdown">
@@ -55,10 +66,13 @@
             <NuxtLink v-for="item in categories" :key="item.key" :to="item.to" @click="closeDrawer">{{ item.label }}</NuxtLink>
           </details>
           <NuxtLink :to="homePath + '#about'" :aria-current-value="onAbout ? 'page' : 'false'" @click="closeDrawer">{{ identity.about }}</NuxtLink>
+          <details v-for="g in storyMenus" :key="g.key"><summary>{{g.name}}</summary><NuxtLink :to="g.to" @click="closeDrawer">{{g.name}} <StoryIcon name="arrow"/></NuxtLink><NuxtLink v-for="item in g.links" :key="item.to" :to="item.to" @click="closeDrawer">{{item.label}}</NuxtLink></details>
+          <NuxtLink v-if="hasCases" :to="casePath" @click="closeDrawer">{{storyLabels(locale).case}}</NuxtLink>
           <NuxtLink :to="archivePath" @click="closeDrawer">{{ navCopy.news }}</NuxtLink>
           <a v-if="onHome" href="#inquiry" @click="closeDrawer">{{ navCopy.contact }}</a>
           <button v-else aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
           <div class="drawer-languages">
+            <LanguageGlobe />
             <NuxtLink v-for="item in languages" :key="item.key" :to="item.to" :lang="item.language"
               :hreflang="item.language" @click="selectLanguage(item.key)">{{ item.name }}</NuxtLink>
           </div>
@@ -84,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { presets } from '~/config/solutionTiles'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCatalogCategories, productCategoryName } from '~/config/productTaxonomy'
@@ -95,7 +110,7 @@ const { archivePath, catalogPath, homePath, identity, locale } = usePortalLocale
 const navLabels = {
   zh: {
     skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯',
-    products: '产品目录', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
+    products: '产品', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
     whatsapp: 'WhatsApp 咨询'
   },
   en: {
@@ -127,8 +142,30 @@ const onNews = computed(() =>
   route.path.startsWith(locale.value === 'zh' ? '/content/' : homePath.value + '/content/')
 )
 
-type Menu = 'catalog' | 'languages'
+import {storyURL,storyLabels,type Stories,type Kind} from '~/utils/showcase'
+type Menu = 'catalog' | 'languages' | Kind
+const navStories=ref<Stories>()
+onMounted(async()=>{try{navStories.value=(await $fetch<{data:Stories}>('/api/portal/case-filters',{retry:0})).data}catch{navStories.value=undefined}})
+const hasCases = computed(() => navStories.value?.filters.kinds?.includes('case'))
+const casePath = computed(() => storyURL(locale.value, 'case'))
+const storyMenus = computed(() => {
+  const lang = locale.value
+  const labels = storyLabels(lang)
+  const groups = [{
+    key: 'solution' as Kind, to: storyURL(lang, 'solution'), name: labels.solution,
+    links: Array.from(presets, ([id, tile]) => ({ to: storyURL(lang, 'solution', id), label: tile.names[lang] })),
+  }]
+  return groups
+})
+const selectedLink=ref('')
+const previewImage=computed(()=>{
+ const group=storyMenus.value.find(g=>g.key===open.value)
+ if(!group)return ''
+ const link=group.links.find(i=>i.to===selectedLink.value)||group.links[0]
+ return presets.get(link?.to.split('/').pop() || '')?.cover ?? ''
+})
 const open = ref<Menu | null>(null)
+watch(open, () => { selectedLink.value = '' })
 const menu = ref<HTMLElement>()
 const catalogToggle = ref<HTMLButtonElement>()
 const languageToggle = ref<HTMLButtonElement>()
@@ -144,7 +181,7 @@ const categories = computed(() => productCatalogCategories.map(item => ({
 })))
 const languages = computed(() => portalLocales.map(key => ({
   key, ...localeMetadata[key],
-  to: languageSwitchPath(key, route.path, ready.value ? route.hash : '', route.query.category)
+  to: /\/(cases|solutions)(\/|$)/.test(route.path) ? {path:languageSwitchPath(key,route.path,''),query:route.query} : languageSwitchPath(key, route.path, ready.value ? route.hash : '', route.query.category)
 })))
 
 // 鼠标刚移入时已预览菜单，第一次点击应保持展开。
@@ -170,6 +207,7 @@ function leaveMenu(event: FocusEvent) {
 function dismiss() {
   if (!open.value) return
   preview = null
+  if (open.value==='case'||open.value==='solution'){menu.value?.querySelector<HTMLElement>('#toggle-'+open.value)?.focus();open.value=null;return}
   const toggle = open.value === 'catalog' ? catalogToggle : languageToggle
   open.value = null
   toggle.value?.focus()
@@ -178,7 +216,7 @@ async function expand(key: Menu) {
   preview = null
   open.value = key
   await nextTick()
-  const id = key === 'catalog' ? '#nav-products' : '#nav-languages'
+  const id = key === 'catalog' ? '#nav-products' : '#nav-'+key
   menu.value?.querySelector<HTMLElement>(id + ' a')?.focus()
 }
 function openDrawer() {
@@ -335,7 +373,8 @@ button.drawer-close { position: absolute; top: 20px; right: 16px; width: 44px; h
 .mobile-links > * { padding-inline: 0; }
 .mobile-links button { text-align: left; border-bottom: 1px solid var(--color-border-light); }
 .mobile-links summary { cursor: pointer; }
-.drawer-languages { display: flex; flex-wrap: wrap; gap: 16px; }
+.language-icon { margin-right: 7px; }
+.drawer-languages { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 @media (max-width: 1359px) { .header-cta { display: none; } }
 @media (max-width: 1140px) { .header-nav { gap: 14px; margin-left: 16px; font-size: 16px; } }
 @media (min-width: 901px) and (max-width: 980px) {
@@ -350,4 +389,19 @@ button.drawer-close { position: absolute; top: 20px; right: 16px; width: 44px; h
   .header-burger { width: 60px; margin-left: auto; }
   .drawer-content { padding: 24px; }
 }
+
+.story-nav{white-space:normal;width:720px;left:50%;transform:translateX(-50%);animation:none;padding:28px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;border-top:3px solid var(--color-primary-600)}
+.story-nav .story-all{display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:var(--color-primary-700);padding:12px}
+.story-nav img{grid-area:1/2/3/3;width:240px;height:100%;min-height:160px;object-fit:cover;border-radius:4px}
+.story-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.story-links a{padding:12px;overflow-wrap:anywhere}
+.story-links a:focus-visible{background:var(--color-primary-50)}
+
+.portal-header:has(.wide) .header-brand{width:clamp(280px,23vw,390px)}
+.portal-header:has(.wide) .header-cta{white-space:nowrap}
+@media(max-width:1599px){.portal-header:has(.wide) .header-cta{display:none}}
+.wide{white-space:nowrap;gap:clamp(12px,1.4vw,26px);font-size:16px;margin-inline:auto}
+.wide .language-toggle{gap:6px}
+.wide .contact,.wide>a[href="#inquiry"]{order:2;color:var(--color-primary-700)}
+@media(max-width:1399px){.header-nav.wide{display:none}.portal-header:has(.wide) .header-burger{margin-left:auto}.portal-header:has(.wide) .mobile-links{display:grid}.portal-header:has(.wide) .drawer-preview{display:none}}
 </style>

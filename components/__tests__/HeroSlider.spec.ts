@@ -2,9 +2,26 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import HeroSlider from '~/components/home/HeroSlider.vue'
+import SiteHero from '~/components/home/SiteHero.vue'
 import { portalHeroSlides } from '~/config/portalHero'
 
 describe('HeroSlider', () => {
+  it('keeps the headline, description and image in sync in every locale', async () => {
+    for (const lang of ['zh', 'en', 'ru'] as const) {
+      const hero = await mountSuspended(SiteHero, { route: '/' + lang })
+      try {
+        for (const [index, slide] of portalHeroSlides.entries()) {
+          await hero.findAll('.hero-slider__dot')[index]!.trigger('click')
+          const [title, description, alt] = slide[lang]
+          expect(hero.get('h1').text()).toBe(title)
+          expect(hero.get('.hero-description').text()).toBe(description)
+          expect(hero.get('img.is-active').attributes('alt')).toBe(alt)
+        }
+      } finally {
+        hero.unmount()
+      }
+    }
+  })
   it('marks only the active frame as current and keeps the others inert', async () => {
     const slider = await mountSuspended(HeroSlider, {
       props: { slides: portalHeroSlides, alts: ['甲', '乙'] }
@@ -28,10 +45,10 @@ describe('HeroSlider', () => {
     const arrows = slider.findAll('.hero-slider__arrow')
     await arrows[1]!.trigger('click')
     expect(slider.findAll('.hero-slider__frame')[1]!.classes()).toContain('is-active')
-    await arrows[1]!.trigger('click')
+    for (let i = 1; i < portalHeroSlides.length; i++) await arrows[1]!.trigger('click')
     expect(slider.findAll('.hero-slider__frame')[0]!.classes()).toContain('is-active')
     await arrows[0]!.trigger('click')
-    expect(slider.findAll('.hero-slider__frame')[1]!.classes()).toContain('is-active')
+    expect(slider.findAll('.hero-slider__frame')[portalHeroSlides.length - 1]!.classes()).toContain('is-active')
     slider.unmount()
   })
 
