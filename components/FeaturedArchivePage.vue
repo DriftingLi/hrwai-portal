@@ -15,7 +15,7 @@ import { usePortalAlternates } from '~/composables/usePortalAlternates'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { useNewsCopy } from '~/composables/useNewsCopy'
-import { archivePaths } from '~/utils/portalLocale'
+import { archivePaths, portalLocales, type PortalLocale } from '~/utils/portalLocale'
 
 const props = defineProps<{ category?: string }>()
 const { site } = useSiteLinks()
@@ -24,6 +24,10 @@ const copy = useNewsCopy()
 const title = computed(() => props.category ? categoryLabel(props.category) : identity.value.featured)
 const description = computed(() => copy.value.archiveDescription)
 const pagePath = computed(() => props.category ? archivePath.value + '/' + props.category : archivePath.value)
+// 分类页也要声明三种语言成组（票 #67）：/news/<category>、/en/news/<category>、/ru/news/<category>
+const categoryPaths = computed(() => Object.fromEntries(
+  portalLocales.map(key => [key, `${archivePaths[key]}/${props.category}`])
+) as Record<PortalLocale, string>)
 
 useSeoMeta({
   title,
@@ -37,7 +41,7 @@ useSeoMeta({
 })
 
 if (props.category) {
-  useHead(() => ({ link: [{ rel: 'canonical', href: site(pagePath.value) }] }))
+  usePortalAlternates(categoryPaths, categoryPaths.value.zh)
 } else {
   usePortalAlternates(archivePaths, archivePaths.zh)
 }
