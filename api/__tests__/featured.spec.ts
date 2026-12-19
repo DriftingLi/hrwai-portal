@@ -30,7 +30,9 @@ describe('featuredApi', () => {
     mockedFetch.mockResolvedValue(wrapped({ content_id: 5 }))
     const res = await featuredApi.getPublicDetail(5)
     expect(mockedFetch).toHaveBeenCalledWith('/api/featured-content/5', {
-      query: { no_view: 1 }
+      query: { no_view: 1 },
+      retry: 0,
+      timeout: 4000
     })
     expect(res.content_id).toBe(5)
   })
@@ -39,7 +41,9 @@ describe('featuredApi', () => {
     mockedFetch.mockResolvedValue(wrapped({ content_id: 5 }))
     await featuredApi.getPublicDetail(5, false)
     expect(mockedFetch).toHaveBeenCalledWith('/api/featured-content/5', {
-      query: undefined
+      query: undefined,
+      retry: 0,
+      timeout: 4000
     })
   })
 

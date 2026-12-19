@@ -207,6 +207,8 @@ it('uses the first available live photo across descendants and falls back on loa
   const previous = config.public.productCatalog
   config.public.productCatalog = true
   const unregister = registerEndpoint('/api/portal/products', () => ({ data: [
+    { id: 'prd-000348', category: 'tandem-rollers', image: '/other-roller.webp' },
+    { id: 'prd-000347', category: 'single-drum-rollers', image: '/preferred-roller.webp' },
     { category: 'mall-c10', image: ' ' },
     { category: 'mall-c10', image: '', images: ['/forklift.webp'] },
     { category: 'large-forklifts', image: '/later.webp' },
@@ -219,6 +221,7 @@ it('uses the first available live photo across descendants and falls back on loa
     expect(forklift.get('img').attributes('src')).toBe('/forklift.webp')
     await forklift.get('img').trigger('error')
     expect(forklift.find('svg').exists()).toBe(true)
+    expect(home.get('a[href="/products/road-rollers"] img').attributes('src')).toBe('/preferred-roller.webp')
     const excavators = home.get('a[href="/products/excavators"]')
     expect(excavators.get('img').attributes('src')).toBe('/live.webp')
     await excavators.get('img').trigger('error')

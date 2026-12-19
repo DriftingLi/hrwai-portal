@@ -5,7 +5,7 @@ const text = (zh: string, en: string, ru: string): Text => ({ zh, en, ru })
 const stage = (zh: string, en: string, ru: string, ...ids: string[]) => ({ label: text(zh, en, ru), ids })
 type Plan = {
   overview: Text
-  stages: ReturnType<typeof stage>[]
+  stages: (ReturnType<typeof stage> & { note?: Text })[]
   related: string[]
 }
 
@@ -27,15 +27,39 @@ export const solutionPlans: Record<string, Plan> = {
   },
   roads: {
     overview: text(
-      '把路线按挖方段、填方段和交叉口拆开，先在图上标出土方去向与车辆掉头点。开挖设备按每班出土量配置，推土机负责短距离摊铺，平地机跟进修整横坡。遇到雨后含水量变化，可单独记录每段的往返时间和返工次数，调整下一班的作业顺序。',
-      'Divide the route into cuts, fills and junctions. Mark spoil destinations and turning points. Size excavators for each shift, use dozers to spread material over short distances and follow with graders to shape the crossfall. After rain, compare travel times and rework by section before scheduling the next shift.',
-      'Разделите трассу на выемки, насыпи и перекрёстки. Отметьте пункты выгрузки и разворота. Подберите экскаваторы по сменному объёму, бульдозеры для распределения грунта, а грейдеры для профилирования. После дождя сравните время рейсов и объём повторных проходов по участкам.',
+      '新建道路先清表、开挖，穿插完成边沟和涵洞。路基分层填筑，每层整平、碾压并验收后再铺下一层。底基层和基层完成后，按设计选择沥青或水泥混凝土面层。旧路翻修则从病害调查和铣刨开始。',
+      'For new roads, clear the site and excavate while crews install drainage and culverts. Grade, compact and test each lift before placing the next. After the subbase and base, follow the design for asphalt or concrete surfacing. For rehabilitation, first assess pavement damage and plan milling.',
+      'На новой дороге расчистку и выемку грунта совмещают с устройством водоотвода и труб. Каждый слой насыпи выравнивают, уплотняют и проверяют до отсыпки следующего. После подготовки основания укладывают асфальтобетонное или цементобетонное покрытие по проекту. Ремонт начинают с обследования дефектов и фрезерования.',
     ),
     stages: [
-      stage('沟槽与挖方', 'Excavation', 'Выемка грунта', 'sy215c-s', 'sy75c', 'prd-000337'),
-      stage('路基摊铺', 'Spreading', 'Распределение грунта', 'sd17t-g', 'dh17-g', 'sd34-g'),
-      stage('路面精平', 'Grading', 'Планировка', '717gf', '719gf', '722gf'),
-      stage('现场保障', 'Site support', 'Обслуживание участка', 'clw5251gsscdp', 'dust-suppression-truck', 'csc5180gjyb6'),
+      {
+        ...stage('清表与开挖', 'Clearing and excavation', 'Расчистка и выемка', 'sy215c-s', 'sy75c'),
+        note: text('按日挖方量和装车高度选挖掘机。边沟、涵洞附近还要核对回转空间。', 'Match excavator output and loading height to daily cuts and trucks. Check swing clearance near drains and culverts.', 'Подберите экскаватор по суточному объёму выемки и высоте погрузки. У канав и труб проверьте место для поворота.'),
+      },
+      {
+        ...stage('填筑与整平', 'Filling and grading', 'Отсыпка и планировка', 'sd17t-g', '717gf', '719gf'),
+        note: text('推土机分层摊开填料，平地机修整路拱和横坡。按推运距离与作业宽度搭配两类设备。', 'Use a dozer to spread each lift and a grader to shape the crown and crossfall. Match push distance and blade width to the work area.', 'Бульдозер распределяет грунт по слоям, автогрейдер формирует поперечный профиль. Учитывайте дальность перемещения и ширину отвала.'),
+      },
+      {
+        ...stage('路基压实', 'Subgrade compaction', 'Уплотнение грунта', 'prd-000347', 'clw5251gsscdp'),
+        note: text('砂砾填料可选单钢轮振动压路机。先测含水量，偏干时用洒水车补水，碾压遍数由试验段确定。', 'For granular fills, consider a single-drum roller. Check moisture, add water if needed and establish pass counts on a test strip.', 'Для песчано-гравийной насыпи подойдёт одновальцовый каток. Проверьте влажность, при необходимости увлажните грунт. Число проходов определите пробной укаткой.'),
+      },
+      {
+        ...stage('基层拌合与摊铺', 'Base mixing and paving', 'Устройство основания', 'prd-000359', 'prd-000352'),
+        note: text('水稳基层可搭配 XC500 和 RP905。按摊铺宽度、厚度与行进速度估算每小时用料，再核对拌合产量和车辆周转时间。', 'Pair the XC500 and RP905 for stabilized base courses. Estimate hourly demand from width, depth and paving speed, then check plant output and truck cycle times.', 'Для укреплённого основания можно сочетать XC500 и RP905. Рассчитайте расход смеси по ширине, толщине слоя и скорости укладки, затем проверьте производительность установки и оборот машин.'),
+      },
+      {
+        ...stage('沥青面层', 'Asphalt paving', 'Асфальтобетонное покрытие', 'prd-000351', 'prd-000357', 'prd-000348'),
+        note: text('从拌合站到摊铺现场，按运输时间安排连续供料。结合混合料温度组织初压、复压和终压，桥面等敏感部位另核压实方式。', 'Schedule deliveries from the asphalt plant to keep the paver moving. Plan breakdown, intermediate and finish rolling around mix temperature. Check compaction requirements on bridge decks.', 'Согласуйте подачу смеси с завода со скоростью укладчика. Учитывайте температуру смеси на всех этапах укатки. Для мостов отдельно уточните режим уплотнения.'),
+      },
+      {
+        ...stage('水泥混凝土面层', 'Concrete paving', 'Цементобетонное покрытие', 'prd-000358'),
+        note: text('按每小时浇筑量选择搅拌站，结合运距配置运输车辆。现场衔接支模或滑模摊铺、振捣、整平、切缝与养护。', 'Size the batching plant for hourly concrete placement and match the truck fleet to haul distance. Coordinate fixed-form or slipform paving, vibration, leveling, joint cutting and curing.', 'Подберите узел по часовому объёму укладки бетона, а парк машин — по дальности доставки. Согласуйте укладку в опалубке или скользящих формах, вибрирование, выравнивание, нарезку швов и уход за бетоном.'),
+      },
+      {
+        ...stage('旧路铣刨与养护', 'Milling and repairs', 'Фрезерование и ремонт', 'prd-000355', 'dust-suppression-truck'),
+        note: text('先确定病害深度和封闭车道宽度，再选择铣刨宽度。安排旧料外运和清扫，检查下承层后再摊铺新面层。', 'Check distress depth and lane closure width before choosing a milling width. Remove reclaimed material, clean the surface and inspect the exposed layer before paving.', 'Выберите ширину фрезерования по глубине дефектов и ширине закрытой полосы. Вывезите снятый материал, очистите и проверьте основание перед укладкой нового покрытия.'),
+      },
     ],
     related: ['construction', 'mining', 'agriculture', 'ports', 'parts', 'manufacturing'],
   },

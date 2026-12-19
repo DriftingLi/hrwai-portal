@@ -3,24 +3,24 @@ type Translation = Record<'zh' | 'en' | 'ru', Copy> & { products: [string, strin
 
 export const solutionCopy: Record<string, Translation> = {
   roads: {
-    products: ['motor-graders', 'bulldozers', 'excavators'],
+    products: ['mixing-plants', 'pavers', 'road-rollers'],
     zh: [
-      '路基施工从开挖、推铺到精平，设备要跟得上每一段的土方量。报价时请提供路线长度、土质和平均运距。',
-      '路床精平和修整横坡，按有效作业宽度与弯道半径选铲刀。',
-      '短距离推土和粗平，结合土壤含水量、坡度和推运距离比较履带配置。',
-      '边沟开挖和涵洞施工，先核对沟深、卸土高度与回转空间。',
+      '为新建公路和旧路翻修搭配开挖、拌合、摊铺与压实设备。提供路面类型、施工宽度、日计划工程量和运距，获取设备配置建议。',
+      '先区分水稳料、沥青混合料和水泥混凝土，再按施工高峰期的用量选产能。注意区分吨与立方米。',
+      '按车道宽度和单层厚度选熨平板，核对最窄作业面能否通行，以及宽幅路段是否需要并机摊铺。',
+      '砂砾路基可选单钢轮，沥青面层可搭配双钢轮与轮胎压路机。路缘和井周预留小型设备作业空间。',
     ],
     en: [
-      'Match excavation, spreading and grading to the earth volume on each road section. Share the route length, soil conditions and average haul distance for a quote.',
-      'For final grading and crossfall, compare blade widths against the working strip and curve radius.',
-      'For short pushes and rough grading, compare track options against soil moisture, slope and push distance.',
-      'For drainage ditches and culverts, check digging depth, dump height and swing clearance.',
+      'Plan excavation, mixing, paving and compaction for new roads or resurfacing. Share the pavement type, working width, daily target and haul distance for equipment recommendations.',
+      'Choose a plant for stabilized soil, asphalt or concrete. Size it for peak demand and check whether output is quoted in tonnes or cubic metres.',
+      'Match the screed to lane width and lift thickness. Check clearance at narrow points and whether wide sections need two pavers working together.',
+      'Consider a single drum for granular fill and tandem or pneumatic rollers for asphalt. Allow room for compact rollers at curbs and manholes.',
     ],
     ru: [
-      'Согласуйте темп выемки, отсыпки и планировки с объёмом грунта на каждом участке. Для расчёта укажите длину трассы, тип грунта и среднее плечо перевозки.',
-      'Для чистовой планировки и формирования поперечного уклона подберите отвал по ширине полосы и радиусу поворота.',
-      'Для перемещения грунта на короткие расстояния и черновой планировки учитывайте влажность грунта, уклон и дальность перемещения.',
-      'Для рытья кюветов и устройства водопропускных труб проверьте глубину копания, высоту выгрузки и место для разворота.',
+      'Подберём технику для строительства и ремонта дорог от выемки грунта до уплотнения покрытия. Укажите тип покрытия, ширину работ, суточный объём и дальность перевозки.',
+      'Выберите установку для укреплённого грунта, асфальтобетона или бетона. Сверьте пиковый расход с производительностью в тоннах или кубометрах в час.',
+      'Подберите плиту по ширине полосы и толщине слоя. Проверьте проход на узких участках и необходимость совместной работы двух укладчиков на широких.',
+      'Для гравийной насыпи рассмотрите одновальцовый каток, для асфальта — двухвальцовый и пневмоколёсный. У бордюров и люков предусмотрите место для малого катка.',
     ],
   },
   warehousing: {

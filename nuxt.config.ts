@@ -7,6 +7,12 @@ import { buildSiteUrl } from './utils/siteUrl'
 // 此处归一化为 www 固定版（SEO 决策，见 utils/siteUrl.ts）。
 const siteUrl = buildSiteUrl('/', process.env.PORTAL_SITE_URL || '').replace(/\/$/, '')
 
+// 打包必须显式给站址：缺省不报错，只会静默产出相对 canonical 与 http://localhost 的
+// sitemap/robots（票 #67）。只拦 build，不拦 dev / typecheck，免得本地门禁被误伤。
+if (!siteUrl && process.argv.includes('build')) {
+  throw new Error('[portal] 构建缺少 PORTAL_SITE_URL：canonical / sitemap / robots 会退化成相对地址或 http://localhost。请设置（如 https://www.hrwai.cn）后重试。')
+}
+
 // 训练站入口（易道域族）。门户换域名后功能服务可能仍在原域，故与站点地址分开配置。
 const trainingBase = (process.env.PORTAL_TRAINING_URL || 'https://training.gdyidao.cn').replace(/\/+$/, '')
 

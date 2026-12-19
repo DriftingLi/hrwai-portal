@@ -136,6 +136,9 @@ export const featuredApi = {
     return unwrap(
       $fetch<Wrapped<FeaturedDetail>>(`/api/featured-content/${id}`, {
         query: noView ? { no_view: 1 } : undefined,
+        // 与列表一致：详情走 SSR 关键路径，后端挂起时不能无限等待（票 #67）。
+        timeout: 4000,
+        retry: 0,
         ...(baseURL ? { baseURL } : {})
       })
     )
