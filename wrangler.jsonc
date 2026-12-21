@@ -12,7 +12,8 @@
   },
   // 运行期非敏感配置；secret（如 NUXT_API_ORIGIN_TOKEN）不要写在这里。
   "vars": {
-    "NUXT_API_INTERNAL_BASE": "https://api.gdyidao.cn"
+    "NUXT_API_INTERNAL_BASE": "https://api.gdyidao.cn",
+    "NUXT_PUBLIC_PRODUCT_CATALOG": true,
   },
   "cache": {
     "enabled": true
