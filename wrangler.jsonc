@@ -5,6 +5,11 @@
   "observability": {
     "enabled": true
   },
+  // 保留 public/ 下带 .html 后缀的精确路径（百度站长验证文件不能被 307 到无后缀地址）。
+  // 入口与 ASSETS 绑定仍由 Nitro 生成合并。
+  "assets": {
+    "html_handling": "none"
+  },
   // 运行期非敏感配置；secret（如 NUXT_API_ORIGIN_TOKEN）不要写在这里。
   "vars": {
     "NUXT_API_INTERNAL_BASE": "https://api.gdyidao.cn"
