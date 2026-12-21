@@ -3,6 +3,9 @@ node_modules/
 .nuxt/
 .output/
 dist/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
 .env
 .env.local
 .env.*.local

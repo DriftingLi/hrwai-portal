@@ -13,11 +13,19 @@ import {
   type Stories,
   type Story,
 } from '~/utils/showcase'
-const props = defineProps<{ items: Story[]; industries: Stories['industries']; mosaic?: boolean }>()
+const props = defineProps<{ items: Story[]; industries: Stories['industries']; mosaic?: boolean | 'related' }>()
 const { locale } = usePortalLocale()
 const labels = computed(() => storyLabels(locale.value))
+const relatedLayout = [
+  { tone: 'scene', size: 'tall' },
+  { tone: 'light' },
+  { tone: 'scene', size: 'tall' },
+  { tone: 'green' },
+  { tone: 'scene', size: 'wide' },
+  { tone: 'dark' },
+]
 const cards = computed(() =>
-  props.items.map((s) => {
+  props.items.map((s, index) => {
     const info = storyInfo(s, locale.value),
       cover = info.media(s.data.cover)
     const tile = s.kind === 'solution' ? solutionTile(s.data.industries) : undefined
@@ -25,6 +33,7 @@ const cards = computed(() =>
     return {
       s,
       tile,
+      layout: props.mosaic === 'related' ? relatedLayout[index] : tile,
       title: tile?.names[locale.value] ?? info.title,
       categories: tile?.categories ?? s.data.categories,
       cover,
@@ -45,13 +54,13 @@ function category(k: string) {
 <template>
   <div class="stories" :class="{ mosaic }">
     <article
-      v-for="{ s, cover, title, categories, url, video, industries, tile } in cards"
+      v-for="{ s, cover, title, categories, url, video, industries, tile, layout } in cards"
       :key="s.code"
-      :class="[s.kind, mosaic && (tile?.tone ?? 'scene'), mosaic && tile?.size]"
+      :class="[s.kind, mosaic && (layout?.tone ?? 'scene'), mosaic && layout?.size]"
     >
       <NuxtLink :to="url" class="photo" tabindex="-1" :aria-label="title">
         <StoryPhoto
-          v-if="!mosaic || !tile || tile.tone === 'scene'"
+          v-if="!mosaic || !layout || layout.tone === 'scene'"
           :src="tile?.cover ?? storyMedia(cover)"
           :label="title"
           :retry="labels.retry"

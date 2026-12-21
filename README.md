@@ -4,15 +4,32 @@
 
 ## 技术栈
 
-Nuxt 4 + TypeScript + Nitro（standalone）+ Vitest + marked（服务端 Markdown 渲染）
+Nuxt 4 + TypeScript + Nitro（`cloudflare_module`）+ Workers Static Assets + Vitest + marked（服务端 Markdown 渲染）
 
 ## 环境变量
 
+变量分两类：`PORTAL_*` 在 Nuxt 构建时读取并固化到站点配置；带 `NUXT_` 前缀的由 Nitro runtimeConfig 在 Worker 运行时读取。
+
+### 构建时（Workers Builds 构建环境或本地构建命令）
+
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `NUXT_API_INTERNAL_BASE` | 是 | SSR 直连后端内部地址（docker 网络 `http://backend:8080`，本地 `http://127.0.0.1:8080`）；浏览器请求经同源 `/api` 代理转发同一后端 |
-| `PORTAL_SITE_URL` | 部署时必填 | canonical / OG / sitemap 使用的 www 站点地址（如 `https://www.example.com`）；未配置则输出相对路径，仅适合本地开发 |
-| `NUXT_PUBLIC_BAIDU_VERIFICATION` | 可选 | 百度站长平台验证码；留空不输出验证 meta |
+| `PORTAL_SITE_URL` | 部署时必填 | canonical / OG / sitemap 使用的 www 站点地址（如 `https://www.hrwai.cn`）；未配置则输出相对路径，仅适合本地开发。裸域会自动补 `www.` |
+| `PORTAL_TRAINING_URL` | 否 | 训练站入口，缺省 `https://training.gdyidao.cn` |
+| `PORTAL_ICP` | 否 | 页脚 ICP 备案号，缺省为 `粤ICP备2026161235号-1`；设为空则不输出 |
+
+站点地址不要在运行时用 `NUXT_PUBLIC_SITE_URL` 覆盖（会绕过 www 归一化，且 sitemap 的站点配置是构建期结果）；改域名必须重新构建。
+
+### 运行期（Wrangler vars / secrets，本地放 `.dev.vars`）
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `NUXT_API_INTERNAL_BASE` | 是 | SSR 与 `/api`、`/static` 代理直连 FL 后端的地址。本地可用 `http://127.0.0.1:8080`；部署到 Workers 后必须是 Cloudflare 出口可达的 HTTPS 入口，不能填 localhost、Docker 服务名或私网地址 |
+| `NUXT_API_ORIGIN_TOKEN` | 否（secret） | 代理回源时注入 `X-Origin-Token`；留空则不带该头。只经 `wrangler secret put` / 控制台配置，不入库 |
+| `NUXT_PUBLIC_BAIDU_VERIFICATION` | 否 | 百度站长平台验证码；留空不输出验证 meta |
+| `NUXT_PUBLIC_PRODUCT_CATALOG` | 否 | 设为 `true` 时从 FL 读取已发布产品；缺省使用随站点部署的产品清单 |
+
+本地可复制 `.dev.vars.example` 为 `.dev.vars`（已 gitignore）。`.env.example` 仅供普通 Node 开发命令参考，不参与 Worker 部署。
 
 ## 本地开发
 
@@ -24,109 +41,84 @@ npm test             # Vitest（数据访问层 seam）
 npm run typecheck    # vue-tsc
 ```
 
-## 构建与部署
+## 构建与部署（Cloudflare Workers）
 
 ```bash
-# 构建 SSR 门户（资讯与 sitemap 运行时读取后端）
-NUXT_API_INTERNAL_BASE=http://backend:8080 \
-PORTAL_SITE_URL=https://www.example.com \
-npm run build
+# 构建 SSR Worker + 静态资源到 .output/
+PORTAL_SITE_URL=https://www.hrwai.cn npm run build
 
-# 产物：.output/（Nitro standalone）
-node .output/server/index.mjs
+# 本地 workerd 预览（会重新构建）；先在 .dev.vars 配置后端
+npm run preview:cf
+
+# 部署（需要先登录 Wrangler 并配置好运行期 vars / secrets）
+npm run deploy:cf
 ```
 
-- `edgeone.json`：EdgeOne Pages 构建配置（构建命令 / 安装命令 / Node 版本 / 缓存头），见下节
-- `npm run gen:hero-fonts`：生成首页标题的字体子集和各语言的预加载清单。
+部署使用 Nitro 的 `cloudflare_module` 预设（不是 `cloudflare_pages`）：`nuxt.config.ts` 设置 `nitro.cloudflare.deployConfig` 与 `nodeCompat`，根 `wrangler.jsonc` 只保留 Worker 名称、`compatibility_date`、可观测性、Workers Cache 和运行期 vars。入口、`ASSETS` 绑定与 Node 兼容 flags 由 Nitro 生成到 `.output/server/wrangler.json`，**不要在根配置里重复写 `main`、`assets` 或 `compatibility_flags`**。根配置与 `nuxt.config.ts` 的兼容日期保持为同一个值（当前 `2026-11-29`，≥ `2026-08-04` 默认启用 Node 兼容）。
 
-### 部署（腾讯云 EdgeOne Pages）
+使用 npm 锁定的 Wrangler 4.170.0，支持项目 Node 下限 `>=22.12.0`，并要求 Workers Cache 所需的 4.69.0+。Workers Builds 建议设置：构建命令 `npm run build`、部署命令 `npx wrangler deploy`、构建环境 `PORTAL_SITE_URL` 及 Node `>=22.12.0`；分步执行时不要选会再构建一遍的 `npm run deploy:cf`。沿用 Git 集成部署、设置生产 vars / secrets、首次部署前确认 Workers Paid（免费计划每次请求仅 10ms CPU，不适合完整 Nuxt SSR）。
 
-生产与预览由 EdgeOne Pages 托管：仓库已通过 **Git 集成**连接，push 到 main 会自动构建并部署
-（也可在控制台手动触发重新部署）。
+旧 `edgeone.json` 与根 `middleware.ts` 是 EdgeOne 回退部署的遗留，Cloudflare 构建不读取；正式切流稳定后删除。
 
-| 项目 | 值 |
+### 后端可达性与域名
+
+- Worker 无法访问 `127.0.0.1`、Docker 内网或 RFC1918 地址。需把 FL 的 API 与 `/static` 通过 Tunnel、Workers VPC 或受保护公网入口暴露给 Worker，并把地址填入 `NUXT_API_INTERNAL_BASE`。
+- 源站若需要真实访客 IP，应在 Cloudflare 回源路径上配置可信头；代理仍只在服务端注入 `x-origin-token`，并先删除浏览器伪造的同名头。
+- `www.hrwai.cn` 绑定 Worker Custom Domain，裸域 `hrwai.cn` 用 301 归一到 www，保持 canonical 与 ICP 展示不变。
+- 标准 Cloudflare 套餐走全球网络，后端与访客主要在中国大陆时需在上线前实测跨网回源与访问时延；要求大陆内加速时另行评估 Cloudflare 中国网络或保留 EdgeOne。
+
+### 缓存策略
+
+Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。它按 Worker 版本隔离，控制面是 Worker 返回的响应头；**没有显式 `Cache-Control` 的 GET 200 会被启发式缓存**，因此动态路由必须明确策略。
+
+| 范围 | 策略 |
 | --- | --- |
-| 框架预设 | Nuxt（平台自动识别） |
-| 构建命令 | `npm run build` |
-| 安装命令 | `npm ci` |
-| Node 版本 | 22.17.1（**必须 ≥ 22.12.0**：rolldown 的平台二进制要求 `^20.19.0 \|\| >=22.12.0`，低于该版本会被跳过安装，构建报 `Cannot find native binding`） |
-| 输出目录 | 留空交由平台 Nuxt 预设处理 |
+| 三语首页、资讯归档、内容详情 | 页面成功渲染后由 Nitro `render:response` 插件写入 `Cache-Control: public, max-age=0`（浏览器每次重新验证）和 `Cloudflare-CDN-Cache-Control: public, max-age=N, stale-while-revalidate=N×5, stale-if-error=86400`；由 Workers Cache 在边缘缓存，N 为 60 或 600 秒，不再使用 Nitro 进程内 SWR |
+| 产品详情与产品列表 | `Cache-Control: no-store`；后台模式下每次请求读取已发布记录 |
+| `/` 语言跳转 | `private, no-store` + `Vary: Accept-Language, Cookie`，不缓存 |
+| `/api/**`、`/static/**` 代理 | 清除上游 CDN 缓存头并强制 `no-store`；API 含询盘与阅读量等动态请求 |
+| 未显式配置的页面、错误响应 | 服务端中间件给所有请求打上 `Cache-Control` 与 `Cloudflare-CDN-Cache-Control` 均为 `no-store` 的基线；页面缓存插件只对 GET/HEAD 的 200/304 白名单页面覆盖，Nitro 错误处理改写的 `no-cache` 不会解除边缘端的 `no-store` |
+| `/sitemap.xml` | 由 sitemap 模块设置 `Cache-Control`（当前 60 秒），由 Workers Cache 按该头缓存 |
+| 静态资源 | `public/_headers`：`_nuxt` 与站点字体哈希文件一年 immutable；`_nuxt/builds` 每次校验；hero 字体与图片一天 + 一周 SWR。构建末尾会用这份规则覆盖生成的 `_headers`，避免规则叠加出重复 `Cache-Control` |
 
-需要在「项目设置 - 环境变量」中配置：
+### 页面与路由（当前实现）
 
-| 变量 | 必填 | 说明 |
+| 路由 | 策略 | 说明 |
 | --- | --- | --- |
-| `NUXT_API_INTERNAL_BASE` | 是 | 填 EdgeOne 可访问的 FL 回源地址，并确认该地址提供官网使用的 `/api/portal/` 接口。部署后通过 `https://www.hrwai.cn/api/portal/product-counts` 验证代理。同一主机上的 `http://127.0.0.1:8080` 适用于本地开发 |
-| `NUXT_API_ORIGIN_TOKEN` | 否 | `/api` 代理回源鉴权 token（见 `server/middleware/api-proxy.ts`）。留空则回源不带该头，源站按边缘节点取 IP；**不入仓**，只在部署环境变量配置 |
-| `PORTAL_SITE_URL` | 是 | 门户自身的站点地址（canonical / OG / sitemap 使用）。当前为 `https://www.hrwai.cn`。非 www 地址会被自动补 `www.` 前缀（见 `utils/siteUrl.ts`），因此裸域填 `https://hrwai.cn` 也会归一化为 `https://www.hrwai.cn` |
-| `PORTAL_TRAINING_URL` | 否 | 训练站入口，缺省 `https://training.gdyidao.cn` |
-| `PORTAL_ICP` | 否 | 页脚 ICP 备案号，缺省为 `粤ICP备2026161235号-1`（hrwai.cn 的备案号）；留空则不输出备案信息 |
-| `NUXT_PUBLIC_BAIDU_VERIFICATION` | 否 | 百度站长验证码，留空不输出验证 meta |
-| `NUXT_PUBLIC_PRODUCT_CATALOG` | 否 | 设置为 `true` 后，从 FL 读取已发布产品。缺省使用随站点部署的原有产品清单 |
+| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru`：Cookie 优先，其次 `Accept-Language`，最后 Worker 的 `request.cf.country`（CN/HK/MO/TW 中文、RU 俄文，默认英文） |
+| `/zh`、`/en`、`/ru` | SSR + 边缘缓存 60s | Hero、设备图册、资讯和页尾 |
+| `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + 边缘缓存 60s | 资讯归档、排序和分页 |
+| `/content/[id]` 及 en/ru 版本 | SSR + 边缘缓存 600s | Markdown 或 Word 详情；阅读量在水合后由浏览器计数 |
+| `/products/**`、`/products/[category]/[sub]` 等及 en/ru 版本 | SSR；`no-store` | 产品分类页读取产品清单，不缓存 |
+| `/product/{code}` 及 en/ru 版本 | SSR；`no-store` | 已发布产品详情，未上架或不存在返回 404 |
+| `/solutions/**`、`/cases/**` 及其他未列路径 | SSR；默认 `no-store` | 未显式配置边缘缓存，保持动态渲染 |
+| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、产品类别、产品详情、资讯归档及已发布文章 |
+| `/robots.txt` | 预渲染静态文件 | 搜索引擎规则及 sitemap 入口，由 Workers Static Assets 提供 |
 
-启用产品后台时，先部署包含 `000094_portal_products` 迁移和 `/api/portal/products`、`/api/portal/products/{code}` 的 FL 后端，确认接口返回原有 57 款产品，再设置 `NUXT_PUBLIC_PRODUCT_CATALOG=true` 并重新部署门户。通过 FL 的「角色权限」给运营账号分配「官网产品管理」，再在「官网产品」验证一次上架与下架。启用后，分类页每次请求读取已发布记录，首页数量最多按现有 60 秒 SWR 更新。
+启用产品后台时，先部署包含 `000094_portal_products` 迁移和 `/api/portal/products`、`/api/portal/products/{code}` 的 FL 后端，确认接口返回原有 57 款产品，再设置 `NUXT_PUBLIC_PRODUCT_CATALOG=true` 并重新部署门户。通过 FL 的「角色权限」给运营账号分配「官网产品管理」，再在「官网产品」验证一次上架与下架。
 
-产品分类在 FL 的 `backend/internal/portalproduct/taxonomy/` 维护。新增的 `mall-c262`（燃油装载机）只写进了本仓库的分类快照，**必须同步到 FL 后端**；后端未同步时后台模式下该卡片为空，燃油装载机产品按「本级产品」落在装载机一级页，不会报错。随站点部署的静态清单通过 `config/equipment.ts` 的 `subcategory` 字段把产品归入细分类。调整后递增同级 `taxonomy.json` 清单的版本，按清单中的顺序合并分类数组，将版本和合并后的 `categories` 写入本仓库的 `config/product-taxonomy.json`。先部署 FL，确认 `/api/portal/products?category=construction&scope=subtree` 返回子分类产品，再部署 EdgeOne 门户。静态模式也使用这份分类快照。
+产品分类在 FL 的 `backend/internal/portalproduct/taxonomy/` 维护。新增分类只写进本仓库的分类快照不够，必须同步到 FL 后端；调整后按清单版本合并 `config/product-taxonomy.json`。后台模式在边缘缓存过期后读取新数据；静态模式则需重新部署。
 
-> ✅ `hrwai.cn` 已完成 ICP 备案（**粤ICP备2026161235号-1**）。页脚备案号取自 `PORTAL_ICP`，
-> 代码内缺省值已设为该号码；部署时检查 EdgeOne 环境变量，避免残留旧备案号。
-
-#### 缓存策略（`edgeone.json`）
-
-EdgeOne Pages 默认给所有静态资源下发 `Cache-Control: public, max-age=0, must-revalidate`——
-哪怕文件名带内容哈希也照样每次回源校验，等于把长缓存白白浪费。`edgeone.json` 按路径改写下发头：
-
-| 路径 | 下发头 | 依据 |
-| --- | --- | --- |
-| `/_nuxt/*` `/fonts/site/*` | `public, max-age=31536000, immutable` | URL 含内容哈希（字体清单入库），内容变则 URL 变 |
-| `/_nuxt/builds/*` | `public, max-age=0, must-revalidate` | Nuxt 的构建版本清单，**必须**实时（否则整站会指到旧 chunk） |
-| `/fonts/hero/*` `/images/*` | `public, max-age=86400, stale-while-revalidate=604800` | URL 固定、内容会被替换，用一天缓存 + 一周 SWR 兜住更新 |
-| 语言首页、归档和详情 | 交给 Nuxt SWR 路由规则 | 各语言路径独立缓存 |
-
-规则顺序敏感：`/_nuxt/builds/*` 必须排在 `/_nuxt/*` 之前（先匹配先生效）。`caches` 段同步声明
-边缘缓存时长，避免只改下发头、边缘仍按默认 TTL 回源。
-
-`/` 的首次语言跳转由中间件返回 `Cache-Control: private, no-store`（依赖访客 Cookie、浏览器语言与 IP 地区），不走静态缓存。
-
-控制台无需再做任何缓存配置——上述规则随 `edgeone.json` 一起部署。**唯一的控制台步骤**是确认
-「项目设置 → 环境变量」中的 7 个变量（见上表，其中 2 个必填），改完需重新部署一次才生效。
-
-> 排障：若线上某个 `/_nuxt/*` 资源仍返回 `max-age=0`，多半是命中了**部署前**的边缘缓存。
-> 在控制台「缓存刷新」里按 URL 刷一次即可；新部署的产物 URL 本身就变了，正常访问不受影响。
 
 ### 首屏性能
 
 页面内联底色并预加载 Hero 图片。导航、正文和按钮使用系统字体。Hero 标题按语言预加载品牌字体子集，并通过 `font-display: optional` 在慢速连接下沿用首帧的系统字形。标题变更时同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入并运行 `npm run gen:hero-fonts`。
 
-## 页面与路由
-
-| 路由 | 策略 | 说明 |
-| --- | --- | --- |
-| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru` |
-| `/zh`、`/en`、`/ru` | SSR + SWR 60s | Hero、设备图册、资讯和页尾 |
-| `/products/[category]`、`/en/products/[category]`、`/ru/products/[category]` | SSR + SWR 600s | 一级分类页：左侧分类栏 + 右侧细分类卡片；没有细分类的分类直接展示产品卡片 |
-| `/products/[category]/[sub]`、`/en/...`、`/ru/...` | SSR + SWR 600s | 细分类深层页：面包屑 + 产品卡片与咨询联系方式。路径只取「一级分类 + 节点」两段 |
-| `/content/[id]`、`/en/content/[id]`、`/ru/content/[id]` | SSR + SWR 600s | Markdown 或 Word 详情，按文章语言选定路径。阅读量在浏览器水合后计数 |
-| `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + SWR 60s | 资讯归档、排序和分页 |
-| `/product/{code}`、`/en/product/{code}`、`/ru/product/{code}` | SSR，no-store | 已发布产品详情，未上架或不存在返回 404 |
-| `/sitemap.xml` | 运行时缓存 60s | 收录三种语言的首页、产品类别、产品详情、资讯归档及已发布文章 |
-| `/robots.txt` | 预渲染 | 搜索引擎规则及 sitemap 入口 |
-
-EdgeOne Pages 根目录中间件优先使用手动选择的语言，其次按浏览器语言权重匹配，未匹配时根据 IP 地区 `geo.countryCodeAlpha2` 判断（CN/HK/MO/TW 为中文，RU 为俄文），默认英语。只有入口请求需要判断语言，显式站点路径按 URL 渲染。本地 Nitro 使用相同的 Cookie 与浏览器语言规则。
-
 ## 目录结构
 
 ```
 api/          数据访问层（页面唯一 seam，页面不直接 $fetch）：featured / portalProducts
-assets/css/   设计令牌（design-tokens/global/markdown，自 monorepo 移植）
+assets/css/   设计令牌（design-tokens/global/markdown，从 monorepo 移植）
 components/   导航/页脚/归档页组件
 composables/  公开资讯接口、站点语言与链接
 config/       双语设备数据、链接与字体配置
 pages/        路由页面
-server/       Nitro 语言入口、代理中间件与 sitemap 路由
-utils/        纯函数（fileUrl / markdown / siteUrl），单测覆盖
+server/       Nitro 语言入口、代理中间件、缓存策略与 sitemap 路由
+utils/        纯函数（fileUrl / markdown / siteUrl / cachePolicy），单测覆盖
+public/_headers  Cloudflare 静态资源缓存规则（只作用于 Workers Static Assets）
+scripts/      构建期字体子集生成脚本（Node）
 ```
 
 ## 领域词汇
 
-官网门户 / 内容精选（featured content）/ 精选内容归档页 / 阅读量的定义见 FL 主仓库 `CONTEXT.md`「门户与内容」小节；本仓库 `docs/adr/` 记录独立仓库决策。门户 UI 上「内容精选」板块的标题为「资讯」。
+官网门户 / 内容精选（featured content）/ 精选内容归档页 / 阅读量的定义见 FL 主仓库 `CONTEXT.md`「门户与内容」小节；本仓库 `docs/adr/` 记录独立仓库、首屏与 Cloudflare Workers 部署决策。门户 UI 上「内容精选」板块的标题为「资讯」。

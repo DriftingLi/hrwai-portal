@@ -54,6 +54,12 @@ import { productCountLabel } from '~/utils/productCount'
 const { catalogPath, locale, identity } = usePortalLocale()
 const catalog = usePortalProducts()
 const live = useRuntimeConfig().public.productCatalog
+const preferredCovers: Record<string, string> = {
+  'road-rollers': 'prd-000347',
+  pavers: 'prd-000351',
+  'cold-planers': 'prd-000355',
+  'mixing-plants': 'prd-000357',
+}
 const primaryKeys = new Set(productCatalogCategories.map(category => category.key))
 const [{ data: counts, error: countsError }, { data: covers }] = await Promise.all([
   useAsyncData('portal-product-counts', catalog.counts, {
@@ -62,12 +68,12 @@ const [{ data: counts, error: countsError }, { data: covers }] = await Promise.a
   useAsyncData('portal-home-covers', async () => {
     const result: Record<string, string> = {}
     if (!live) return result
-    // 保留后台排序，只把一级分类封面写入首页 SSR 数据。
+    // 指定机型没有上架图片时，按后台顺序使用第一张可用图片。
     for (const item of await catalog.list()) {
       const image = item.image?.trim() || item.images?.find(src => src?.trim())?.trim()
       if (!image) continue
       const primary = productCategoryTrail(item.category).find(node => primaryKeys.has(node.key))
-      if (primary) result[primary.key] ??= image
+      if (primary && (!result[primary.key] || (item.id && preferredCovers[primary.key] === item.id))) result[primary.key] = image
     }
     return result
   })

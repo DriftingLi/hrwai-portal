@@ -81,6 +81,7 @@ export function storyLabels(lang: PortalLocale) {
     less: tr('收起', 'Less', 'Свернуть'),
     expand: tr('展开', 'More', 'Ещё'),
     project: tr('项目信息', 'Project details', 'О проекте'),
+    relatedSolutions: tr('相关行业方案', 'Related solutions', 'Решения для смежных отраслей'),
     explore: tr('探索行业解决方案', 'Explore by industry', 'Решения по отраслям'),
     exploreHint: tr(
       '选择行业查看完整方案，或点击设备类别直接浏览相关产品。',

@@ -44,7 +44,7 @@
     <div class="bottom-contact" :class="{ 'mobile-only': !details.length }">
       <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} <ProductArrow/></button>
     </div>
-    <div class="portal-shell"><StorySections :product="code" /></div>
+    <div class="portal-shell"><StorySections :product="code" :category="product.category" /></div>
     <ProductImageViewer ref="viewer" :locale="locale" />
     <ProductInquiryDialog ref="inquiry" :locale="locale" />
   </article>

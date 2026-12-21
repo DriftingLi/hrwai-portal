@@ -1,37 +1,57 @@
 <script setup lang="ts">
 import { storyURL, storyLabels, type Stories, type Story, type Kind } from '~/utils/showcase'
-const props = defineProps<{ product?: string; story?: Story }>()
+import { solutionPlans } from '~/config/solutionPlans'
+import { solutions } from '~/utils/staticSolutions'
+import { productCategoryContains } from '~/config/productTaxonomy'
+const props = defineProps<{ product?: string; category?: string; story?: Story }>()
 const { locale } = usePortalLocale()
 const labels = computed(() => storyLabels(locale.value))
+const solutionLayout = computed(() => {
+  if (props.story?.kind === 'solution') return 'related' as const
+  return !props.story && !props.product
+})
 const url = computed(
   () =>
     '/api/portal/' +
     (props.product
       ? 'products/' + encodeURIComponent(props.product) + '/related'
       : props.story
-        ? 'solutions?related=' + props.story.code
+        ? props.story.kind === 'solution'
+          ? 'cases?industry=' + props.story.code
+          : 'cases?related=' + encodeURIComponent(props.story.code)
         : 'showcase-featured'),
 )
-const { data } = await useFetch<{ data: Stories }>(url, { retry: 0, timeout: 3500 })
-const groups = computed(() =>
-  (['solution', 'case'] as Kind[])
-    .map((kind) => ({
-      kind,
-      items:
-        data.value?.data?.items
-          ?.filter((i) => i.kind === kind)
-          .slice(0, !props.product && !props.story && kind === 'solution' ? 6 : 3) || [],
-    }))
-    .filter((g) => g.items.length),
-)
+const { data } = await useFetch<{ data: Stories }>(url, {
+  server: props.story?.kind !== 'solution', retry: 0, timeout: 3500,
+})
+const groups = computed(() => {
+  const groups: { kind: Kind; items: Story[] }[] = []
+  const items = solutions.filter(s => {
+    if (props.story) return props.story.kind === 'case' && props.story.data.industries?.includes(s.code)
+    if (props.product) return props.category && s.data.categories.some(c => productCategoryContains(c, props.category!))
+    return true
+  })
+  if (items.length) groups.push({ kind: 'solution', items: items.slice(0, props.story || props.product ? 3 : 8) })
+  const cases = data.value?.data?.items?.filter(i => i.kind === 'case').slice(0, 3)
+  if (cases?.length) groups.push({ kind: 'case', items: cases })
+  if (props.story?.kind === 'solution') {
+    const related = solutionPlans[props.story.code]!.related
+    groups.push({ kind: 'solution', items: related.map(id => solutions.find(s => s.code === id)!) })
+  }
+  return groups
+})
 </script>
 <template>
   <template v-for="g in groups" :key="g.kind">
     <section class="stories-section" :class="g.kind">
       <header>
-        <h2>{{ labels[g.kind] }}</h2>
+        <h2>{{ g.kind === 'solution' && story?.kind === 'solution' ? labels.relatedSolutions : labels[g.kind] }}</h2>
       </header>
-      <StoryGrid :items="g.items" :industries="data?.data?.industries || []" />
+      <StoryGrid
+        :items="g.items"
+        :industries="data?.data?.industries || []"
+        :mosaic="g.kind === 'solution' && solutionLayout"
+      />
       <NuxtLink class="all" :to="storyURL(locale, g.kind)"
         >{{ labels.more }} <StoryIcon name="arrow"
       /></NuxtLink>

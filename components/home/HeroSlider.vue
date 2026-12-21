@@ -14,6 +14,7 @@
         class="hero-slider__frame"
         :class="{ 'is-active': index === active }"
         :src="slide.src"
+        :style="{ objectPosition: slide.position }"
         :srcset="slide.srcset"
         :sizes="slide.sizes"
         :alt="alts[index]"
@@ -59,21 +60,21 @@ const { locale } = usePortalLocale()
 
 const controlCopy = {
   zh: {
-    carousel: '轮播', label: '矿山与工程设备作业场景',
+    carousel: '轮播', label: '设备作业场景',
     previous: '上一张背景图', next: '下一张背景图', goTo: (index: number) => '切换到第 ' + (index + 1) + ' 张背景图'
   },
   en: {
-    carousel: 'carousel', label: 'Mining and construction equipment at work',
+    carousel: 'carousel', label: 'Equipment at work',
     previous: 'Previous background image', next: 'Next background image', goTo: (index: number) => 'Show background image ' + (index + 1)
   },
   ru: {
-    carousel: 'карусель', label: 'Горная и строительная техника в работе',
+    carousel: 'карусель', label: 'Техника в работе',
     previous: 'Предыдущее фоновое изображение', next: 'Следующее фоновое изображение', goTo: (index: number) => 'Показать фоновое изображение ' + (index + 1)
   }
 }
 const labels = computed(() => controlCopy[locale.value])
 
-const active = ref(0)
+const active = defineModel<number>('active', { default: 0 })
 const reducedMotion = ref(false)
 const pageVisible = ref(false)
 
@@ -148,11 +149,6 @@ onMounted(() => {
   transition: opacity var(--duration-hero-fade) ease-in-out;
 }
 
-.hero-slider__frame:nth-child(2) { object-position: 65% 45%; }
-@media (max-width: 760px) {
-  .hero-slider__frame { object-position: 58% 50%; }
-  .hero-slider__frame:nth-child(2) { object-position: 63% 45%; }
-}
 .hero-slider__frame.is-active {
   opacity: 1;
 }

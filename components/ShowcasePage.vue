@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { solutionList } from '~/utils/staticSolutions'
 import { solutionTile } from '~/config/solutionTiles'
 import {
   storyInfo,
@@ -10,7 +11,7 @@ import {
   type Kind,
   type Stories,
 } from '~/utils/showcase'
-import { productCategory, productCategoryName, productCategoryTrail } from '~/config/productTaxonomy'
+import { productCategory, productCategoryName } from '~/config/productTaxonomy'
 import { homePaths } from '~/utils/portalLocale'
 const props = defineProps<{ kind: Kind }>()
 const route = useRoute(),
@@ -19,16 +20,20 @@ const route = useRoute(),
   { site } = useSiteLinks()
 const label = computed(() => storyLabels(locale.value))
 const slug = String(route.params.slug || '')
-const filterKeys = ['country', 'industry', 'category', 'type', 'q', 'page']
+const filterKeys = props.kind === 'case' ? ['page'] : ['industry']
 const query = computed(() =>
   Object.fromEntries(
     filterKeys.flatMap((k) => (typeof route.query[k] === 'string' && !slug ? [[k, route.query[k]]] : [])),
   ),
 )
-const { data, error, pending, refresh } = await useFetch<{ data: Stories }>(
-  '/api/portal/' + props.kind + 's' + (slug ? '/' + encodeURIComponent(slug) : ''),
-  { query },
-)
+const { data, error, refresh } = props.kind === 'solution'
+  ? {
+      data: computed(() => ({ data: solutionList(slug, query.value.industry) })),
+      error: ref(null), refresh: () => {},
+    }
+  : await useFetch<{ data: Stories }>(
+      '/api/portal/cases' + (slug ? '/' + encodeURIComponent(slug) : ''), { query },
+    )
 if (error.value || !data.value) throw createError({ statusCode: error.value?.statusCode || 503 })
 const list = shallowRef<Stories>(data.value.data)
 watch(data, (next) => {
@@ -74,7 +79,7 @@ if (story.value) {
   const s = story.value
   const video = Object.entries(s.media).find(([, m]) => m.video)
   const graph: object[] = [
-    { '@type': 'Article', headline: title.value, image: site(cover.value), datePublished: s.publishedAt },
+    { '@type': 'Article', headline: title.value, image: site(cover.value), datePublished: s.publishedAt || undefined },
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -111,12 +116,6 @@ function change(k: string, v: string) {
   router.push({ path: root, query: { ...query.value, page: undefined, [k]: v || undefined } }).then(() => {
     if (k === 'page') document.querySelector('.showcase .stories')?.scrollIntoView({ block: 'start' })
   })
-}
-function options(key: string) {
-  const keys = list.value.filters[key] || []
-  return key === 'category'
-    ? [...new Set(keys.flatMap((k) => [k, ...productCategoryTrail(k).map((c) => c.key)]))]
-    : keys
 }
 function name(k: string, v: string) {
   if (k === 'type') return storyType(v, locale.value)
@@ -192,36 +191,28 @@ const facts = computed(() => {
             </aside>
           </div>
         </template>
-        <div v-for="b in story.data.blocks" :key="b.id" class="block" :class="[b.type, b.layout]">
+        <SolutionGuide v-if="kind === 'solution'" :key="slug" :slug="slug" :locale="locale" />
+        <section v-for="b in story.data.blocks" :key="b.id" class="block" :class="[b.type, b.layout, { 'case-section': kind === 'case' }]">
           <StoryGallery v-if="b.media?.length" :grid="b.type === 'gallery'" :story="story" :ids="b.media" />
-          <div v-if="info.block(b.id).caption || info.block(b.id).doc">
+          <div v-if="info.block(b.id).caption || info.block(b.id).doc" class="prose">
             <h2 v-if="info.block(b.id).caption">{{ info.block(b.id).caption }}</h2>
             <RichDescription v-if="info.block(b.id).doc" :doc="info.block(b.id).doc!" />
           </div>
-        </div>
+        </section>
         <section v-if="story.models?.length">
           <h2>{{ label.products }}</h2>
           <ProductCatalogModels :models="story.models" :locale="locale" />
         </section>
       </template>
       <template v-else>
-        <StoryFilters
-          v-if="kind === 'case'"
-          :query="query"
-          :total="list.total"
-          :options="options"
-          :name="name"
-          :busy="pending"
-          @change="change"
-          @reset="router.push(root)"
-        />
-        <div v-else class="intro">
+        <div v-if="kind === 'solution'" class="intro">
           <h2>{{ label.explore }}</h2>
           <p>{{ label.exploreHint }}</p>
           <NuxtLink v-if="query.industry" :to="root">{{ label.reset }}</NuxtLink>
         </div>
         <button v-if="error" class="portal-btn" @click="refresh()">{{ label.retry }}</button>
-        <StoryGrid v-else-if="list.items.length" :items="list.items" :industries="list.industries" :mosaic="kind === 'solution'" />
+        <CaseList v-else-if="kind === 'case' && list.items.length" :items="list.items" />
+        <StoryGrid v-else-if="list.items.length" :items="list.items" :industries="list.industries" mosaic />
         <p v-else class="intro">
           {{ label.empty }} · <NuxtLink :to="root">{{ label.reset }}</NuxtLink>
         </p>
@@ -247,7 +238,8 @@ const facts = computed(() => {
     <PortalInquiryForm
       ref="inquiry"
       :locale="locale"
-      :source="story ? { source_code: story.code, source_type: kind } : undefined"
+      :subject="kind === 'solution' ? title : undefined"
+      :source="story && kind === 'case' ? { source_code: story.code, source_type: kind } : undefined"
       button-only
       dialog-only
     />
@@ -448,8 +440,42 @@ dd {
   align-items: center;
   gap: 5%;
 }
-.image-right > div:last-child {
+.imageText.image-right > .prose {
   order: -1;
+}
+.case-section {
+  max-width: 1240px;
+  margin-block: clamp(42px, 5vw, 80px);
+}
+.case-section.imageText {
+  gap: clamp(32px, 6vw, 100px);
+}
+.case-section.imageText :deep(.main) {
+  background: white;
+  box-shadow: 0 0 0 1px #dfe9e5;
+}
+.case-section .prose h2 {
+  margin: 0 0 18px;
+  color: #192f2c;
+  font-size: clamp(23px, 2vw, 32px);
+  line-height: 1.35;
+  text-align: left;
+}
+.case-section .prose h2::before {
+  content: '';
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin-bottom: 20px;
+  background: var(--color-primary-600);
+}
+.case-section .rich-description {
+  color: #40534e;
+  line-height: 1.95;
+}
+.case-section.imageText + .case-section.richText {
+  border-top: 1px solid #dce8e3;
+  padding-top: clamp(28px, 4vw, 56px);
 }
 .testimonial {
   border-left: 4px solid var(--color-primary-600);
@@ -480,9 +506,10 @@ aside .portal-btn {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .image-right > div:last-child {
+  .imageText.image-right > .prose {
     order: 0;
   }
+  .case-section.imageText { gap: 24px; }
   .hero {
     min-height: 250px;
   }

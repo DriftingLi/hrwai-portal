@@ -1,3 +1,4 @@
+import { presets } from '../../../config/solutionTiles'
 import { featuredApi, featuredArticlePath } from '~/api/featured'
 import { equipment } from '~/config/equipment'
 import { portalLocales, productPath, type PortalLocale } from '~/utils/portalLocale'
@@ -12,9 +13,14 @@ export default defineEventHandler(async (event) => {
     : equipment
   const details = products.flatMap(item => portalLocales.map(locale => ({ loc: productPath(locale, item.id) })))
   const sections = await Promise.all(portalLocales.map(language => getArticleUrls(config.apiInternalBase, language)))
-  const stories = await $fetch<{data:{items:{kind:string;data:{slug:string}}[]}}>('/api/portal/solutions?sitemap=1',{baseURL:config.apiInternalBase,retry:0}).then(r=>r.data.items).catch(()=>[])
+  const stories = await $fetch<{data:{items:{kind:string;data:{slug:string}}[]}}>('/api/portal/cases?sitemap=1',{baseURL:config.apiInternalBase,retry:0}).then(r=>r.data.items).catch(()=>[])
   const links = new Set<string>()
-  for (const item of stories) for(const lang of portalLocales){
+  for (const lang of portalLocales) {
+    const root = (lang === 'zh' ? '' : '/' + lang) + '/solutions'
+    links.add(root)
+    for (const slug of presets.keys()) links.add(root + '/' + slug)
+  }
+  for (const item of stories.filter(s => s.kind === 'case')) for(const lang of portalLocales){
     const root=(lang==='zh'?'':'/'+lang)+'/'+item.kind+'s'
     links.add(root)
     links.add(root+'/'+item.data.slug)

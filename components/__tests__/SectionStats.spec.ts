@@ -13,7 +13,7 @@ describe('SectionStats', () => {
   it('separates equipment and parts including models in nested categories', async () => {
     const stats = await mountSuspended(SectionStats, { route: '/zh' })
     const values = stats.findAll('.portal-stat__value').map((node) => node.text())
-    expect(values).toEqual(['8', '17', '3', '9'])
+    expect(values).toEqual(['12', '17', '3', '9'])
     expect(stats.findAll('.portal-stat__label').map((node) => node.text())).toEqual([
       '设备类别', '设备型号', '配件类别', '配件型号'
     ])

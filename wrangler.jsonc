@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hrwai-portal",
+  "compatibility_date": "2026-11-29",
+  "observability": {
+    "enabled": true
+  },
+  // 运行期非敏感配置；secret（如 NUXT_API_ORIGIN_TOKEN）不要写在这里。
+  "vars": {
+    "NUXT_API_INTERNAL_BASE": "https://api.gdyidao.cn"
+  },
+  "cache": {
+    "enabled": true
+  }
+}

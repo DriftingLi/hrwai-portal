@@ -14,6 +14,7 @@
           <NuxtLink v-for="item in categories" :key="item.key" :to="item.to" @click="open = null">{{ item.label }}</NuxtLink>
         </div>
       </div>
+      <NuxtLink :to="homePath + '#about'" :class="{ active: onAbout }" :aria-current-value="onAbout ? 'location' : 'false'">{{ identity.about }}</NuxtLink>
       <div v-for="group in storyMenus" :key="group.key" class="menu-group" @pointerenter="hover($event,group.key)" @pointerleave="leaveGroup">
         <NuxtLink :class="{active:route.path.startsWith(group.to)}" :to="group.to">{{group.name}}</NuxtLink>
         <button :id="'toggle-'+group.key" class="chevron" :aria-label="group.name" :aria-expanded="open===group.key" :aria-controls="'nav-'+group.key" @click="toggle(group.key)" @keydown.down.prevent="expand(group.key)"/>
@@ -23,7 +24,7 @@
           <img v-if="previewImage&&open===group.key" :src="previewImage" alt=""/>
         </div>
       </div>
-      <NuxtLink :to="homePath + '#about'" :class="{ active: onAbout }" :aria-current-value="onAbout ? 'location' : 'false'">{{ identity.about }}</NuxtLink>
+      <NuxtLink v-if="hasCases" :to="casePath" :class="{active:route.path.startsWith(casePath)}">{{storyLabels(locale).case}}</NuxtLink>
       <NuxtLink :to="archivePath" :class="{ active: onNews }">{{ navCopy.news }}</NuxtLink>
       <a v-if="onHome" href="#inquiry">{{ navCopy.contact }}</a>
       <button v-else class="contact" aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
@@ -64,8 +65,9 @@
             <NuxtLink :to="catalogPath" @click="closeDrawer">{{ identity.products }} →</NuxtLink>
             <NuxtLink v-for="item in categories" :key="item.key" :to="item.to" @click="closeDrawer">{{ item.label }}</NuxtLink>
           </details>
-          <details v-for="g in storyMenus" :key="g.key"><summary>{{g.name}}</summary><NuxtLink :to="g.to" @click="closeDrawer">{{g.name}} <StoryIcon name="arrow"/></NuxtLink><NuxtLink v-for="item in g.links" :key="item.to" :to="item.to" @click="closeDrawer">{{item.label}}</NuxtLink></details>
           <NuxtLink :to="homePath + '#about'" :aria-current-value="onAbout ? 'page' : 'false'" @click="closeDrawer">{{ identity.about }}</NuxtLink>
+          <details v-for="g in storyMenus" :key="g.key"><summary>{{g.name}}</summary><NuxtLink :to="g.to" @click="closeDrawer">{{g.name}} <StoryIcon name="arrow"/></NuxtLink><NuxtLink v-for="item in g.links" :key="item.to" :to="item.to" @click="closeDrawer">{{item.label}}</NuxtLink></details>
+          <NuxtLink v-if="hasCases" :to="casePath" @click="closeDrawer">{{storyLabels(locale).case}}</NuxtLink>
           <NuxtLink :to="archivePath" @click="closeDrawer">{{ navCopy.news }}</NuxtLink>
           <a v-if="onHome" href="#inquiry" @click="closeDrawer">{{ navCopy.contact }}</a>
           <button v-else aria-haspopup="dialog" @click="contact">{{ navCopy.contact }}</button>
@@ -96,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { solutionTile } from '~/config/solutionTiles'
+import { presets } from '~/config/solutionTiles'
 import { portalEmail, portalPhones, portalWhatsApp } from '~/config/portalContacts'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCatalogCategories, productCategoryName } from '~/config/productTaxonomy'
@@ -108,7 +110,7 @@ const { archivePath, catalogPath, homePath, identity, locale } = usePortalLocale
 const navLabels = {
   zh: {
     skip: '跳至主要内容', main: '主导航', language: '站点语言', home: '首页', news: '资讯',
-    products: '产品中心', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
+    products: '产品', contact: '联系我们', cta: '立即咨询', menu: '打开菜单', close: '关闭菜单', hours: '服务热线 09:00–18:00',
     whatsapp: 'WhatsApp 咨询'
   },
   en: {
@@ -140,42 +142,30 @@ const onNews = computed(() =>
   route.path.startsWith(locale.value === 'zh' ? '/content/' : homePath.value + '/content/')
 )
 
-import {storyInfo,storyMedia,storyURL,storyLabels,storyType,type Stories,type Kind} from '~/utils/showcase'
+import {storyURL,storyLabels,type Stories,type Kind} from '~/utils/showcase'
 type Menu = 'catalog' | 'languages' | Kind
 const navStories=ref<Stories>()
 onMounted(async()=>{try{navStories.value=(await $fetch<{data:Stories}>('/api/portal/case-filters',{retry:0})).data}catch{navStories.value=undefined}})
-const storyMenus=computed(()=> (['solution','case'] as Kind[]).filter(k=>navStories.value?.filters?.kinds?.includes(k)).map(key=>{
- const to=storyURL(locale.value,key),n=navStories.value!
- return {key,to,name:storyLabels(locale.value)[key],links:key==='solution'?n.industries.filter(i=>n.filters.solutions?.includes(i.id)).map(i=>({to:to+'?industry='+i.id,label:solutionTile([i.id])?.names[locale.value] ?? i.names[locale.value]})):(n.filters.type||[]).map(t=>({to:to+'?type='+t,label:storyType(t,locale.value)}))}
-}))
-const casePreviews = new Map([
-  ['delivery', '/images/case-nav/delivery.webp'],
-  ['parts', '/images/case-nav/parts.webp'],
-  ['application', '/images/case-nav/application.webp'],
-])
-const picks=reactive<Partial<Record<Kind,Stories>>>({})
+const hasCases = computed(() => navStories.value?.filters.kinds?.includes('case'))
+const casePath = computed(() => storyURL(locale.value, 'case'))
+const storyMenus = computed(() => {
+  const lang = locale.value
+  const labels = storyLabels(lang)
+  const groups = [{
+    key: 'solution' as Kind, to: storyURL(lang, 'solution'), name: labels.solution,
+    links: Array.from(presets, ([id, tile]) => ({ to: storyURL(lang, 'solution', id), label: tile.names[lang] })),
+  }]
+  return groups
+})
 const selectedLink=ref('')
 const previewImage=computed(()=>{
  const group=storyMenus.value.find(g=>g.key===open.value)
  if(!group)return ''
  const link=group.links.find(i=>i.to===selectedLink.value)||group.links[0]
- const v=link?.to.split('=')[1]
- if (group.key === 'case') return casePreviews.get(v || 'delivery') ?? ''
- if(group.key==='solution' && v){
-   const tile=solutionTile([v])
-   if(tile) return tile.cover
- }
- const items=picks[group.key]?.items?.filter(i=>i.kind===group.key)||[]
- const item=items.find(i=>i.data.industries?.includes(v||''))||(!v?items[0]:undefined)
- return item?storyMedia(storyInfo(item,locale.value).media(item.data.cover)):''
+ return presets.get(link?.to.split('/').pop() || '')?.cover ?? ''
 })
 const open = ref<Menu | null>(null)
-watch(open,async k=>{
- selectedLink.value=''
- if(k==='solution'&&!picks[k]){
- try{picks[k]=(await $fetch<{data:Stories}>('/api/portal/'+k+'s',{retry:0})).data}catch{picks[k]=undefined}
- }
-})
+watch(open, () => { selectedLink.value = '' })
 const menu = ref<HTMLElement>()
 const catalogToggle = ref<HTMLButtonElement>()
 const languageToggle = ref<HTMLButtonElement>()
@@ -403,15 +393,6 @@ button.drawer-close { position: absolute; top: 20px; right: 16px; width: 44px; h
 .story-nav{white-space:normal;width:720px;left:50%;transform:translateX(-50%);animation:none;padding:28px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;border-top:3px solid var(--color-primary-600)}
 .story-nav .story-all{display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:var(--color-primary-700);padding:12px}
 .story-nav img{grid-area:1/2/3/3;width:240px;height:100%;min-height:160px;object-fit:cover;border-radius:4px}
-#nav-case {
-  width: 612px;
-  padding: 22px;
-  grid-template-columns: minmax(0, 1fr) 288px;
-  grid-template-rows: auto 1fr;
-  gap: 4px 24px;
-}
-#nav-case .story-links { grid-template-columns: 1fr; }
-#nav-case img { width: 100%; height: auto; aspect-ratio: 3 / 2; align-self: center; }
 .story-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 .story-links a{padding:12px;overflow-wrap:anywhere}
 .story-links a:focus-visible{background:var(--color-primary-50)}

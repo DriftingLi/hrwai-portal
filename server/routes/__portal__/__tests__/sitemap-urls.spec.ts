@@ -22,7 +22,7 @@ describe('sitemap 静态路由', () => {
 
   it('收录三个语言的全部设备类别，包含暂无产品的类别', () => {
     const locs = STATIC_URLS.map((url) => url.loc)
-    expect(equipmentCategoryKeys).toHaveLength(18)
+    expect(equipmentCategoryKeys).toHaveLength(22)
     expect(new Set(equipment.map((item) => item.id)).size).toBe(57)
     for (const key of equipmentCategoryKeys) {
       const products = equipment.filter((item) => item.category === key)
