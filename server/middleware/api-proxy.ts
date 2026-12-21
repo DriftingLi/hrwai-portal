@@ -7,6 +7,7 @@
 // （NUXT_API_ORIGIN_TOKEN），**不入仓**（本仓库是公开仓）。
 import { createError, proxyRequest } from 'h3'
 import { buildProxyHeaders } from '../utils/originToken'
+import { enforceProxyNoStore } from '../utils/proxyCache'
 
 export default defineEventHandler(async (event) => {
   const path = event.path
@@ -23,7 +24,11 @@ export default defineEventHandler(async (event) => {
 
   try {
     return await proxyRequest(event, base + path, {
-      headers: Object.keys(headers ?? {}).length ? headers : undefined
+      headers: Object.keys(headers ?? {}).length ? headers : undefined,
+      // h3 在发送前回调：覆盖上游缓存头，避免 Workers Cache 按上游或启发式策略缓存代理响应。
+      onResponse(event) {
+        enforceProxyNoStore(event.node.res)
+      }
     })
   } catch {
     // 后端不可达时返回 502，避免预渲染/页面因上游异常整体 500
