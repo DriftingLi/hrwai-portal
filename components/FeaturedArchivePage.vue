@@ -15,7 +15,7 @@ import { usePortalAlternates } from '~/composables/usePortalAlternates'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { useNewsCopy } from '~/composables/useNewsCopy'
-import { archivePaths, portalLocales, type PortalLocale } from '~/utils/portalLocale'
+import { archivePaths } from '~/utils/portalLocale'
 
 const props = defineProps<{ category?: string }>()
 const { site } = useSiteLinks()
@@ -24,10 +24,6 @@ const copy = useNewsCopy()
 const title = computed(() => props.category ? categoryLabel(props.category) : identity.value.featured)
 const description = computed(() => copy.value.archiveDescription)
 const pagePath = computed(() => props.category ? archivePath.value + '/' + props.category : archivePath.value)
-// 分类页也要声明三种语言成组（票 #67）：/news/<category>、/en/news/<category>、/ru/news/<category>
-const categoryPaths = computed(() => Object.fromEntries(
-  portalLocales.map(key => [key, `${archivePaths[key]}/${props.category}`])
-) as Record<PortalLocale, string>)
 
 useSeoMeta({
   title,
@@ -41,7 +37,9 @@ useSeoMeta({
 })
 
 if (props.category) {
-  usePortalAlternates(categoryPaths, categoryPaths.value.zh)
+  // en / ru 只有资讯首页，没有 /<locale>/news/<category> 路由；声明三语成组只会指向 404。
+  // 等这两语的分类页补齐（含 sitemap 条目）再把这里换成 usePortalAlternates。
+  useHead(() => ({ link: [{ rel: 'canonical', href: site(pagePath.value) }] }))
 } else {
   usePortalAlternates(archivePaths, archivePaths.zh)
 }

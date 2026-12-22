@@ -10,8 +10,9 @@ import { buildSiteUrl } from './utils/siteUrl'
 const siteUrl = buildSiteUrl('/', process.env.PORTAL_SITE_URL || '').replace(/\/$/, '')
 
 // 打包必须显式给站址：缺省不报错，只会静默产出相对 canonical 与 http://localhost 的
-// sitemap/robots（票 #67）。只拦 build，不拦 dev / typecheck，免得本地门禁被误伤。
-if (!siteUrl && process.argv.includes('build')) {
+// sitemap/robots（票 #67）。generate 与 build 同属产物构建（产物里同样写死 site.url），一并拦；
+// dev / typecheck / prepare 不拦，免得本地门禁被误伤。
+if (!siteUrl && ['build', 'generate'].some(command => process.argv.includes(command))) {
   throw new Error('[portal] 构建缺少 PORTAL_SITE_URL：canonical / sitemap / robots 会退化成相对地址或 http://localhost。请设置（如 https://www.hrwai.cn）后重试。')
 }
 

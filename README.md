@@ -14,7 +14,7 @@ Nuxt 4 + TypeScript + Nitro（`cloudflare_module`）+ Workers Static Assets + Vi
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `PORTAL_SITE_URL` | 部署时必填 | canonical / OG / sitemap 使用的 www 站点地址（如 `https://www.hrwai.cn`）；未配置则输出相对路径，仅适合本地开发。裸域会自动补 `www.` |
+| `PORTAL_SITE_URL` | 构建必填 | canonical / OG / sitemap 使用的 www 站点地址（如 `https://www.hrwai.cn`）。未配置时 `npm run build` / `npm run generate` 直接失败（本地 `npm run dev` 不受影响）。裸域会自动补 `www.` |
 | `PORTAL_TRAINING_URL` | 否 | 训练站入口，缺省 `https://training.gdyidao.cn` |
 | `PORTAL_ICP` | 否 | 页脚 ICP 备案号，缺省为 `粤ICP备2026161235号-1`；设为空则不输出 |
 
