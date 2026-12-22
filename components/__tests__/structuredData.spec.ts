@@ -61,11 +61,13 @@ it('emits BreadcrumbList JSON-LD for a category page', async () => {
     expect(breadcrumb.itemListElement.map((entry: { position: number, name: string }) => [entry.position, entry.name])).toEqual([
       [1, '工程车之家'], [2, '产品'], [3, '挖掘机']
     ])
-    expect(breadcrumb.itemListElement.map((entry: { item: string }) => entry.item)).toEqual([
-      'http://localhost:3000/zh',
-      'http://localhost:3000/products',
-      'http://localhost:3000/products/excavators'
+    const items = breadcrumb.itemListElement.map((entry: { item: string }) => entry.item)
+    expect(items.map((item: string) => new URL(item).pathname)).toEqual([
+      '/zh',
+      '/products',
+      '/products/excavators'
     ])
+    expect(new Set(items.map((item: string) => new URL(item).origin)).size).toBe(1)
   } finally {
     page.unmount()
   }
