@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { productContact } from "~/composables/usePortalLocale"
 import { usePortalProducts } from '~/api/portalProducts'
+import { productCategory, productCategoryName } from '~/config/productTaxonomy'
 import { productPath } from '~/utils/portalLocale'
 import RichDescription from './RichDescription.vue'
 import ProductInquiryDialog from './ProductInquiryDialog.vue'
@@ -128,13 +129,33 @@ function openDetail(image: string) {
 const { site } = useSiteLinks()
 const origin = useRequestURL().origin
 const paths = { zh: productPath('zh', code), en: productPath('en', code), ru: productPath('ru', code) }
+const pageUrl = new URL(site(paths[locale.value]), origin).href
+const imageUrl = new URL(product.image, new URL(site('/'), origin)).href
 usePortalAlternates(paths, paths.en)
 useSeoMeta({
   title, description: description || title, ogTitle: title, ogDescription: description || title,
-  ogUrl: new URL(site(paths[locale.value]), origin).href,
-  ogImage: new URL(product.image, new URL(site('/'), origin)).href,
+  ogUrl: pageUrl,
+  ogImage: imageUrl,
   twitterCard: 'summary_large_image'
 })
+
+const category = productCategory(product.category)
+useHead(() => ({
+  script: [{
+    type: 'application/ld+json',
+    textContent: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name,
+      sku: product.id,
+      model: model || undefined,
+      description: description || title,
+      image: imageUrl,
+      url: pageUrl,
+      category: category ? productCategoryName(category, locale.value) : product.category
+    }).replaceAll('<', '\\u003c')
+  }]
+}))
 </script>
 
 <style scoped>

@@ -76,8 +76,10 @@ import { useSiteLinks } from '~/composables/useSiteLinks'
 import { portalLocales, productCatalogPaths, productCategoryPath, productNodePath, type PortalLocale } from '~/utils/portalLocale'
 
 const route = useRoute()
-const { catalogPath, identity, locale } = usePortalLocale()
+const { catalogPath, homePath, identity, locale } = usePortalLocale()
 const { site } = useSiteLinks()
+const origin = useRequestURL().origin
+const absolute = (path: string) => new URL(path, origin).href
 const catalog = usePortalProducts()
 const copy = useProductCatalogCopy()
 
@@ -127,6 +129,37 @@ useSeoMeta({
   ogUrl: () => site(seoPaths.value[locale.value]),
   ogType: 'website'
 })
+
+const breadcrumbs = computed(() => {
+  const items: { name: string, item: string }[] = [
+    { name: identity.value.name, item: absolute(site(homePath.value)) },
+    { name: identity.value.products, item: absolute(site(catalogPath.value)) }
+  ]
+  if (isCategoryPage.value) {
+    const trail = productCategoryTrail(active.value.key)
+    const start = trail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
+    for (const node of start === -1 ? [] : trail.slice(start)) {
+      items.push({ name: name(node), item: absolute(site(productCategoryHref(locale.value, node.key))) })
+    }
+  }
+  return items
+})
+
+useHead(() => ({
+  script: [{
+    type: 'application/ld+json',
+    textContent: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.value.map((entry, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: entry.name,
+        item: entry.item
+      }))
+    }).replaceAll('<', '\\u003c')
+  }]
+}))
 
 function name(category: ProductCategory) {
   return productCategoryName(category, locale.value)
