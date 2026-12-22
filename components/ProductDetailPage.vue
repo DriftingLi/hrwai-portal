@@ -53,13 +53,14 @@
 <script setup lang="ts">
 import { productContact } from "~/composables/usePortalLocale"
 import { usePortalProducts } from '~/api/portalProducts'
-import { productCategory, productCategoryName } from '~/config/productTaxonomy'
+import { productCatalogCategories, productCategory, productCategoryName, productCategoryTrail } from '~/config/productTaxonomy'
+import { productCategoryHref } from '~/composables/useProductCatalog'
 import { productPath } from '~/utils/portalLocale'
 import RichDescription from './RichDescription.vue'
 import ProductInquiryDialog from './ProductInquiryDialog.vue'
 import ProductImageViewer from './ProductImageViewer.vue'
 
-const { locale, catalogPath } = usePortalLocale()
+const { locale, catalogPath, homePath, identity } = usePortalLocale()
 const router = useRouter()
 const code = String(useRoute().params.code)
 if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(code)) throw createError({ statusCode: 404 })
@@ -131,6 +132,19 @@ const origin = useRequestURL().origin
 const paths = { zh: productPath('zh', code), en: productPath('en', code), ru: productPath('ru', code) }
 const pageUrl = new URL(site(paths[locale.value]), origin).href
 const imageUrl = new URL(product.image, new URL(site('/'), origin)).href
+const absolute = (path: string) => new URL(path, origin).href
+const category = productCategory(product.category)
+const categoryTrail = category ? productCategoryTrail(category.key) : []
+const categoryStart = categoryTrail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
+const breadcrumbs = [
+  { name: identity.value.name, item: absolute(site(homePath.value)) },
+  { name: identity.value.products, item: absolute(site(catalogPath.value)) },
+  ...(categoryStart === -1 ? [] : categoryTrail.slice(categoryStart).map(node => ({
+    name: productCategoryName(node, locale.value),
+    item: absolute(site(productCategoryHref(locale.value, node.key)))
+  }))),
+  { name: title, item: pageUrl }
+]
 usePortalAlternates(paths, paths.en)
 useSeoMeta({
   title, description: description || title, ogTitle: title, ogDescription: description || title,
@@ -139,22 +153,36 @@ useSeoMeta({
   twitterCard: 'summary_large_image'
 })
 
-const category = productCategory(product.category)
 useHead(() => ({
-  script: [{
-    type: 'application/ld+json',
-    textContent: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name,
-      sku: product.id,
-      model: model || undefined,
-      description: description || title,
-      image: imageUrl,
-      url: pageUrl,
-      category: category ? productCategoryName(category, locale.value) : product.category
-    }).replaceAll('<', '\\u003c')
-  }]
+  script: [
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name,
+        sku: product.id,
+        model: model || undefined,
+        description: description || title,
+        image: imageUrl,
+        url: pageUrl,
+        category: category ? productCategoryName(category, locale.value) : product.category
+      }).replaceAll('<', '\\u003c')
+    },
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((entry, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: entry.name,
+          item: entry.item
+        }))
+      }).replaceAll('<', '\\u003c')
+    }
+  ]
 }))
 </script>
 

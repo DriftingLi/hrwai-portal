@@ -45,6 +45,21 @@ it('emits Product JSON-LD for a detail page', async () => {
       })
       expect(product.image).toMatch(/\/front\.jpg$/)
       expect(product.url).toMatch(/\/product\/demo$/)
+      expect(product).not.toHaveProperty('offers')
+
+      const breadcrumb = await waitForSchema('BreadcrumbList')
+      expect(breadcrumb.itemListElement.map((entry: { position: number, name: string }) => [entry.position, entry.name])).toEqual([
+        [1, '工程车之家'], [2, '产品'], [3, '矿山设备'], [4, '钻机'], [5, '钻机 · X1']
+      ])
+      const items = breadcrumb.itemListElement.map((entry: { item: string }) => entry.item)
+      expect(items.map((item: string) => new URL(item).pathname)).toEqual([
+        '/zh',
+        '/products',
+        '/products/mining',
+        '/products/mining/drill-rigs',
+        '/product/demo'
+      ])
+      expect(new Set(items.map((item: string) => new URL(item).origin)).size).toBe(1)
     } finally {
       page.unmount()
     }
