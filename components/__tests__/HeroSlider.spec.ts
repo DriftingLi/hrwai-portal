@@ -37,7 +37,7 @@ describe('HeroSlider', () => {
     expect(frames[1]!.attributes('inert')).toBeDefined()
     expect(frames[0]!.attributes('fetchpriority')).toBe('high')
     expect(frames[1]!.attributes('loading')).toBe('lazy')
-    expect(frames[1]!.attributes('fetchpriority')).toBeUndefined()
+    expect(frames[1]!.attributes('fetchpriority')).toBe('low')
     slider.unmount()
   })
 

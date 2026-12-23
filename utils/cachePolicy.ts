@@ -31,12 +31,12 @@ export function pageCacheHeaders(seconds: number): Record<string, string> {
 
 /**
  * 可缓存页面使用白名单匹配；未命中或渲染失败一律不写公共缓存头。
- * 路径与既有 routeRules 一致：三语首页和资讯归档 60 秒，资讯详情 600 秒。
+ * 路径与既有 routeRules 一致：首页 10 分钟，资讯归档 5 分钟，资讯详情 1 小时。
  */
 export function pageCacheTtlForPath(pathname: string): number | undefined {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  if (normalized === '/zh' || normalized === '/en' || normalized === '/ru') return 60
-  if (normalized === '/news' || normalized.startsWith('/news/') || normalized === '/en/news' || normalized === '/ru/news') return 60
-  if (/^\/(?:en\/|ru\/)?content\//.test(normalized)) return 600
+  if (normalized === '/zh' || normalized === '/en' || normalized === '/ru') return 600
+  if (normalized === '/news' || normalized.startsWith('/news/') || normalized === '/en/news' || normalized === '/ru/news') return 300
+  if (/^\/(?:en\/|ru\/)?content\//.test(normalized)) return 3600
   return undefined
 }

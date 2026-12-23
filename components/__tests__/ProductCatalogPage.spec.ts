@@ -206,19 +206,14 @@ it('uses the first available live photo across descendants and falls back on loa
   const config = useRuntimeConfig()
   const previous = config.public.productCatalog
   config.public.productCatalog = true
-  const unregister = registerEndpoint('/api/portal/products', () => ({ data: [
-    { id: 'prd-000348', category: 'tandem-rollers', image: '/other-roller.webp' },
-    { id: 'prd-000347', category: 'single-drum-rollers', image: '/preferred-roller.webp' },
-    { category: 'mall-c10', image: ' ' },
-    { category: 'mall-c10', image: '', images: ['/forklift.webp'] },
-    { category: 'large-forklifts', image: '/later.webp' },
-    { category: 'excavators', image: '/live.webp' }
-  ] }))
-  const unregisterCounts = registerEndpoint('/api/portal/product-counts', () => ({ data: { 'mall-c10': 2 } }))
+  const unregister = registerEndpoint('/__portal__/home-catalog', () => ({
+    covers: { 'road-rollers': '/preferred-roller.webp', 'large-forklifts': '/forklift.webp', excavators: '/live.webp' },
+    counts: { 'mall-c10': 2 }
+  }))
   try {
     const home = await mountSuspended(SectionEquipment, { route: '/zh' })
     const forklift = home.get('a[href="/products/large-forklifts"]')
-    expect(forklift.get('img').attributes('src')).toBe('/forklift.webp')
+    await vi.waitFor(() => expect(forklift.get('img').attributes('src')).toBe('/forklift.webp'))
     await forklift.get('img').trigger('error')
     expect(forklift.find('svg').exists()).toBe(true)
     expect(home.get('a[href="/products/road-rollers"] img').attributes('src')).toBe('/preferred-roller.webp')
@@ -229,7 +224,7 @@ it('uses the first available live photo across descendants and falls back on loa
     home.unmount()
   } finally {
     unregister()
-    unregisterCounts()
+    clearNuxtData('home-live')
     config.public.productCatalog = previous
   }
 })
@@ -238,18 +233,19 @@ it('keeps local covers and independent counts when the live product list is unav
   const config = useRuntimeConfig()
   const previous = config.public.productCatalog
   config.public.productCatalog = true
-  const unregister = registerEndpoint('/api/portal/products', () => { throw new Error('offline') })
-  const unregisterCounts = registerEndpoint('/api/portal/product-counts', () => ({ data: { 'mall-c10': 9 } }))
+  const unregister = registerEndpoint('/__portal__/home-catalog', () => ({
+    covers: {}, counts: { 'mall-c10': 9 }
+  }))
   try {
     const home = await mountSuspended(SectionEquipment, { route: '/zh' })
     expect(home.get('a[href="/products/excavators"] img').attributes('src')).toContain('/images/equipment/')
     const forklift = home.get('a[href="/products/large-forklifts"]')
-    expect(forklift.get('.category-count').text()).toContain('9')
+    await vi.waitFor(() => expect(forklift.get('.category-count').text()).toContain('9'))
     expect(forklift.find('svg').exists()).toBe(true)
     home.unmount()
   } finally {
     unregister()
-    unregisterCounts()
+    clearNuxtData('home-live')
     config.public.productCatalog = previous
   }
 })

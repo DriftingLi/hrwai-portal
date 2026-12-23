@@ -73,7 +73,7 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 
 | 范围 | 策略 |
 | --- | --- |
-| 三语首页、资讯归档、内容详情 | 页面成功渲染后由 Nitro `render:response` 插件写入 `Cache-Control: public, max-age=0`（浏览器每次重新验证）和 `Cloudflare-CDN-Cache-Control: public, max-age=N, stale-while-revalidate=N×5, stale-if-error=86400`；由 Workers Cache 在边缘缓存，N 为 60 或 600 秒，不再使用 Nitro 进程内 SWR |
+| 三语首页、资讯归档、内容详情 | 页面成功渲染后由 Nitro `render:response` 插件写入 `Cache-Control: public, max-age=0`（浏览器每次重新验证）和 `Cloudflare-CDN-Cache-Control: public, max-age=N, stale-while-revalidate=N×5, stale-if-error=86400`；由 Workers Cache 在边缘缓存，首页、资讯归档、内容详情的 N 分别为 600、300、3600 秒，不再使用 Nitro 进程内 SWR |
 | 产品详情与产品列表 | `Cache-Control: no-store`；后台模式下每次请求读取已发布记录 |
 | `/` 语言跳转 | `private, no-store` + `Vary: Accept-Language, Cookie`，不缓存 |
 | `/api/**`、`/static/**` 代理 | 清除上游 CDN 缓存头并强制 `no-store`；API 含询盘与阅读量等动态请求 |
@@ -86,9 +86,10 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 | 路由 | 策略 | 说明 |
 | --- | --- | --- |
 | `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru`：Cookie 优先，其次 `Accept-Language`，最后 Worker 的 `request.cf.country`（CN/HK/MO/TW 中文、RU 俄文，默认英文） |
-| `/zh`、`/en`、`/ru` | SSR + 边缘缓存 60s | Hero、设备图册、资讯和页尾 |
-| `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + 边缘缓存 60s | 资讯归档、排序和分页 |
-| `/content/[id]` 及 en/ru 版本 | SSR + 边缘缓存 600s | Markdown 或 Word 详情；阅读量在水合后由浏览器计数 |
+| `/zh`、`/en`、`/ru` | SSR + 边缘缓存 600s | 后台模式的分类封面和统计由浏览器共用一次请求，案例在水合时加载，精选资讯接近可视区时加载 |
+| `/__portal__/home-catalog` | 边缘缓存 300s | 仅缓存完整的公开统计和封面，部分失败时保留可用数据并禁用缓存 |
+| `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + 边缘缓存 300s | 资讯归档、排序和分页 |
+| `/content/[id]` 及 en/ru 版本 | SSR + 边缘缓存 3600s | Markdown 或 Word 详情；阅读量在水合后由浏览器计数 |
 | `/products/**`、`/products/[category]/[sub]` 等及 en/ru 版本 | SSR；`no-store` | 产品分类页读取产品清单，不缓存 |
 | `/product/{code}` 及 en/ru 版本 | SSR；`no-store` | 已发布产品详情，未上架或不存在返回 404 |
 | `/solutions/**`、`/cases/**` 及其他未列路径 | SSR；默认 `no-store` | 未显式配置边缘缓存，保持动态渲染 |

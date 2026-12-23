@@ -3,7 +3,7 @@ import { storyURL, storyLabels, type Stories, type Story, type Kind } from '~/ut
 import { solutionPlans } from '~/config/solutionPlans'
 import { solutions } from '~/utils/staticSolutions'
 import { productCategoryContains } from '~/config/productTaxonomy'
-const props = defineProps<{ product?: string; category?: string; story?: Story }>()
+const props = defineProps<{ deferCases?: boolean; product?: string; category?: string; story?: Story }>()
 const { locale } = usePortalLocale()
 const labels = computed(() => storyLabels(locale.value))
 const solutionLayout = computed(() => {
@@ -22,7 +22,7 @@ const url = computed(
         : 'showcase-featured'),
 )
 const { data } = await useFetch<{ data: Stories }>(url, {
-  server: props.story?.kind !== 'solution', retry: 0, timeout: 3500,
+  lazy: props.deferCases, server: !props.deferCases && props.story?.kind !== 'solution', retry: 0, timeout: 3500,
 })
 const groups = computed(() => {
   const groups: { kind: Kind; items: Story[] }[] = []

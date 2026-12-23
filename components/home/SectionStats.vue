@@ -14,16 +14,13 @@
 </template>
 
 <script setup lang="ts">
-import { usePortalProducts } from '~/api/portalProducts'
+import { useHomeCatalog } from '~/composables/useHomeCatalog'
 import { productCatalogCategories, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const { locale } = usePortalLocale()
-// 与 SectionEquipment 共用同一 useAsyncData key，命中 SSR 缓存，不额外发请求。
-const catalog = usePortalProducts()
-const { data: counts, error: countsError } = await useAsyncData('portal-product-counts', catalog.counts, {
-  default: () => ({} as Record<string, number>)
-})
+const { data, error } = await useHomeCatalog()
+const countsError = computed(() => error.value || (data.value && !data.value.counts))
 
 const statsCopy = {
   zh: {
@@ -59,8 +56,9 @@ const equipment = productCatalogCategories.filter(category => category.parent !=
 const parts = productCatalogCategories.filter(category => category.parent === 'parts-tools')
 
 function modelTotal(categories: typeof productCatalogCategories) {
-  if (countsError.value) return '—'
-  return String(categories.reduce((sum, category) => sum + productScopeCount(category.key, counts.value), 0))
+  const counts = data.value?.counts
+  if (!counts) return '—'
+  return String(categories.reduce((sum, category) => sum + productScopeCount(category.key, counts), 0))
 }
 
 const stats = computed(() => [

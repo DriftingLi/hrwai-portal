@@ -14,7 +14,7 @@ describe('Cloudflare Workers Cache 页面头', () => {
     })
   })
 
-  it('600 秒内容页使用 3000 秒 SWR 窗口', () => {
+  it('600 秒首页使用 3000 秒 SWR 窗口', () => {
     expect(pageCacheHeaders(600)[CLOUDFLARE_EDGE_CACHE_HEADER]).toBe(
       'public, max-age=600, stale-while-revalidate=3000, stale-if-error=86400'
     )
@@ -33,15 +33,21 @@ describe('Cloudflare Workers Cache 页面头', () => {
 })
 
 describe('可缓存页面白名单', () => {
-  it('三语首页和资讯归档 60 秒', () => {
-    for (const path of ['/zh', '/en', '/ru', '/news', '/news/company', '/en/news', '/ru/news']) {
-      expect(pageCacheTtlForPath(path), path).toBe(60)
+  it('三语首页 600 秒', () => {
+    for (const path of ['/zh', '/en', '/ru', '/zh/']) {
+      expect(pageCacheTtlForPath(path), path).toBe(600)
     }
   })
 
-  it('内容详情及多语言路径 600 秒，容忍尾斜杠', () => {
+  it('资讯归档 300 秒', () => {
+    for (const path of ['/news', '/news/company', '/en/news', '/ru/news']) {
+      expect(pageCacheTtlForPath(path), path).toBe(300)
+    }
+  })
+
+  it('内容详情及多语言路径 3600 秒，容忍尾斜杠', () => {
     for (const path of ['/content/123', '/en/content/123', '/ru/content/123/', '/content/123/']) {
-      expect(pageCacheTtlForPath(path), path).toBe(600)
+      expect(pageCacheTtlForPath(path), path).toBe(3600)
     }
   })
 

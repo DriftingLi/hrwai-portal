@@ -17,7 +17,7 @@
             :to="productCategoryPath(locale, category.key)"
             :aria-labelledby="'category-title-' + category.key"
             :aria-describedby="'category-count-' + category.key"
-            class="category-card" :class="{ compact: !category.src }"
+            class="category-card" :class="{ compact: !live && !category.src }"
           >
             <div class="category-figure">
               <img v-if="category.src" :key="category.src" :src="category.src" alt="" loading="lazy" decoding="async"
@@ -30,7 +30,7 @@
             <div class="category-footer">
               <span :id="'category-count-' + category.key" class="category-count">
                 <template v-if="category.count">{{ category.count }} {{ countLabel(category.count) }}</template>
-                <template v-else>{{ countsError ? actions[locale] : emptyLabels[locale] }}</template>
+                <template v-else>{{ category.count === 0 ? emptyLabels[locale] : actions[locale] }}</template>
               </span>
               <span class="category-arrow" aria-hidden="true">→</span>
             </div>
@@ -44,47 +44,23 @@
 <script setup lang="ts">
 import EquipmentSilhouette from '~/components/home/EquipmentSilhouette.vue'
 import { productCategoryCover } from '~/composables/useProductCatalog'
-import { usePortalProducts } from '~/api/portalProducts'
+import { useHomeCatalog } from '~/composables/useHomeCatalog'
 import { isEquipmentCategory } from '~/config/equipment'
-import { productCatalogCategories, productCategoryName, productCategoryTrail, productScopeCount } from '~/config/productTaxonomy'
+import { productCatalogCategories, productCategoryName, productScopeCount } from '~/config/productTaxonomy'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { productCategoryPath } from '~/utils/portalLocale'
 import { productCountLabel } from '~/utils/productCount'
 
 const { catalogPath, locale, identity } = usePortalLocale()
-const catalog = usePortalProducts()
+const { data } = await useHomeCatalog()
 const live = useRuntimeConfig().public.productCatalog
-const preferredCovers: Record<string, string> = {
-  'road-rollers': 'prd-000347',
-  pavers: 'prd-000351',
-  'cold-planers': 'prd-000355',
-  'mixing-plants': 'prd-000357',
-}
-const primaryKeys = new Set(productCatalogCategories.map(category => category.key))
-const [{ data: counts, error: countsError }, { data: covers }] = await Promise.all([
-  useAsyncData('portal-product-counts', catalog.counts, {
-    default: () => ({} as Record<string, number>)
-  }),
-  useAsyncData('portal-home-covers', async () => {
-    const result: Record<string, string> = {}
-    if (!live) return result
-    // 指定机型没有上架图片时，按后台顺序使用第一张可用图片。
-    for (const item of await catalog.list()) {
-      const image = item.image?.trim() || item.images?.find(src => src?.trim())?.trim()
-      if (!image) continue
-      const primary = productCategoryTrail(item.category).find(node => primaryKeys.has(node.key))
-      if (primary && (!result[primary.key] || (item.id && preferredCovers[primary.key] === item.id))) result[primary.key] = image
-    }
-    return result
-  })
-])
 const failedImages = reactive(new Set<string>())
 const categories = computed(() => productCatalogCategories.map(category => {
   const cover = isEquipmentCategory(category.key) ? category.key : 'drill-rigs' as const
-  const src = [covers.value?.[category.key], productCategoryCover(cover)]
+  const src = [data.value?.covers[category.key], productCategoryCover(cover)]
     .find(url => url && !failedImages.has(url))
-  return { ...category, cover, src, count: productScopeCount(category.key, counts.value) }
-}).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || Number(!!b.src) - Number(!!a.src)))
+  return { ...category, cover, src, count: data.value?.counts ? productScopeCount(category.key, data.value.counts) : undefined }
+}).sort((a, b) => Number(b.key === 'mining') - Number(a.key === 'mining') || (live ? 0 : Number(!!b.src) - Number(!!a.src))))
 const actions = { zh: '查看产品', en: 'View products', ru: 'Смотреть продукцию' }
 const catalogLabels = { zh: '全部分类', en: 'All categories', ru: 'Все категории' }
 const emptyLabels = { zh: '暂无产品', en: 'No products yet', ru: 'Товаров пока нет' }
@@ -121,6 +97,7 @@ h2 { margin-top: 12px; }
   border-radius: var(--radius-lg);
   background: #f4f6f5;
 }
+.category-figure svg { width: 70%; color: #30443c; }
 .category-figure img {
   position: absolute;
   inset: 7%;

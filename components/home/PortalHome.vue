@@ -3,7 +3,7 @@
   <SectionEquipment />
   <SectionAbout />
   <SectionStats />
-  <StorySections />
+  <StorySections defer-cases />
   <SectionFeatured />
   <PortalInquiryForm :locale="locale" inline />
 </template>

@@ -19,7 +19,7 @@
         :sizes="slide.sizes"
         :alt="alts[index]"
         :inert="index === active ? undefined : true"
-        :fetchpriority="index === 0 ? 'high' : undefined"
+        :fetchpriority="index === active ? 'high' : 'low'"
         :loading="index === 0 ? 'eager' : 'lazy'"
         decoding="async"
         width="1672"
