@@ -46,3 +46,7 @@ export const portalHeroSlides = [
 
 export type PortalHeroSlide = typeof portalHeroSlides[number]
 export const portalHeroPreload = portalHeroSlides[0]
+export const heroAvif = {
+  src: portalHeroPreload.src.replace('.webp', '.avif'),
+  srcset: portalHeroPreload.srcset.replaceAll('.webp', '.avif')
+}

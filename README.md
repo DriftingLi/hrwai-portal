@@ -75,8 +75,9 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 | --- | --- |
 | 三语首页、资讯归档、内容详情 | 页面成功渲染后由 Nitro `render:response` 插件写入 `Cache-Control: public, max-age=0`（浏览器每次重新验证）和 `Cloudflare-CDN-Cache-Control: public, max-age=N, stale-while-revalidate=N×5, stale-if-error=86400`；由 Workers Cache 在边缘缓存，首页、资讯归档、内容详情的 N 分别为 600、300、3600 秒，不再使用 Nitro 进程内 SWR |
 | 产品详情与产品列表 | `Cache-Control: no-store`；后台模式下每次请求读取已发布记录 |
-| `/` 语言跳转 | `private, no-store` + `Vary: Accept-Language, Cookie`，不缓存 |
-| `/api/**`、`/static/**` 代理 | 清除上游 CDN 缓存头并强制 `no-store`；API 含询盘与阅读量等动态请求 |
+| `/` 语言协商 | `private, no-store` + `Vary: Accept-Language, Cookie`，不缓存 |
+| `/api/portal/product-images/<UUID>` | 公开图片 GET 200 浏览器缓存一小时、边缘一天，带查询参数或私有响应不缓存 |
+| 其他 `/api/**`、`/static/**` 代理 | 清除上游 CDN 缓存头并强制 `no-store`；API 含询盘与阅读量等动态请求 |
 | 未显式配置的页面、错误响应 | 服务端中间件给所有请求打上 `Cache-Control` 与 `Cloudflare-CDN-Cache-Control` 均为 `no-store` 的基线；页面缓存插件只对 GET/HEAD 的 200/304 白名单页面覆盖，Nitro 错误处理改写的 `no-cache` 不会解除边缘端的 `no-store` |
 | `/sitemap.xml` | 由 sitemap 模块设置 `Cache-Control`（当前 60 秒），由 Workers Cache 按该头缓存 |
 | 静态资源 | `public/_headers`：`_nuxt` 与站点字体哈希文件一年 immutable；`_nuxt/builds` 每次校验；hero 字体与图片一天 + 一周 SWR。构建末尾会用这份规则覆盖生成的 `_headers`，避免规则叠加出重复 `Cache-Control` |
@@ -85,9 +86,9 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 
 | 路由 | 策略 | 说明 |
 | --- | --- | --- |
-| `/` | 302，禁用共享缓存 | 按访客语言跳到 `/zh`、`/en` 或 `/ru`：Cookie 优先，其次 `Accept-Language`，最后 Worker 的 `request.cf.country`（CN/HK/MO/TW 中文、RU 俄文，默认英文） |
+| `/` | SSR 200，禁用共享缓存 | 国内推广链接直接使用 https://www.hrwai.cn/zh 。根路径按访客语言渲染，canonical 指向 `/zh`、`/en` 或 `/ru`：Cookie 优先，其次 `Accept-Language`，最后 Worker 的 `request.cf.country`（CN/HK/MO/TW 中文、RU 俄文，默认英文） |
 | `/zh`、`/en`、`/ru` | SSR + 边缘缓存 600s | 后台模式的分类封面和统计由浏览器共用一次请求，案例在水合时加载，精选资讯接近可视区时加载 |
-| `/__portal__/home-catalog` | 边缘缓存 300s | 仅缓存完整的公开统计和封面，部分失败时保留可用数据并禁用缓存 |
+| `/__portal__/home-catalog` | 边缘缓存 600s | 仅缓存完整的公开统计和封面，部分失败时保留可用数据并禁用缓存 |
 | `/news`、`/news/[category]`、`/en/news`、`/ru/news` | SSR + 边缘缓存 300s | 资讯归档、排序和分页 |
 | `/content/[id]` 及 en/ru 版本 | SSR + 边缘缓存 3600s | Markdown 或 Word 详情；阅读量在水合后由浏览器计数 |
 | `/products/**`、`/products/[category]/[sub]` 等及 en/ru 版本 | SSR；`no-store` | 产品分类页读取产品清单，不缓存 |

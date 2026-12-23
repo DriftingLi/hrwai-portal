@@ -125,6 +125,7 @@ const navLabels = {
   }
 }
 const navCopy = computed(() => navLabels[locale.value])
+const homeLocale = useState<PortalLocale>('home-locale')
 const preference = useCookie<PortalLocale | null>(localeCookie, {
   path: '/',
   sameSite: 'lax',
@@ -132,7 +133,7 @@ const preference = useCookie<PortalLocale | null>(localeCookie, {
   maxAge: 60 * 60 * 24 * 365
 })
 
-const onHome = computed(() => route.path.replace(/\/$/, '') === homePath.value)
+const onHome = computed(() => route.path === '/' || route.path.replace(/\/$/, '') === homePath.value)
 const ready = ref(false)
 const onAbout = computed(() => ready.value && onHome.value && route.hash === '#about')
 const onProducts = computed(() => route.path.includes('/product/') || route.path === catalogPath.value || route.path.startsWith(catalogPath.value + '/'))
@@ -237,6 +238,7 @@ function contact() {
 }
 function selectLanguage(key: PortalLocale) {
   preference.value = key
+  homeLocale.value = key
   open.value = null
   closeDrawer()
 }

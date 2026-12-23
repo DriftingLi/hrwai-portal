@@ -23,6 +23,6 @@ export default defineEventHandler(async (event) => {
   ])
 
   // 部分失败仍显示另一项，保留中间件的 no-store，避免缓存降级结果。
-  if (counts && covers) setResponseHeaders(event, pageCacheHeaders(300))
+  if (counts && covers) setResponseHeaders(event, pageCacheHeaders(600))
   return { counts, covers: covers ?? {} }
 })

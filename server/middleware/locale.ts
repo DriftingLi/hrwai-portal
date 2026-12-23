@@ -1,5 +1,5 @@
-import { getRequestHeader, getRequestURL, sendRedirect, setResponseHeaders } from 'h3'
-import { homePaths, localeRedirectHeaders, negotiateLocale } from '../../utils/portalLocale'
+import { getRequestHeader, getRequestURL, setResponseHeaders } from 'h3'
+import { localeRedirectHeaders, negotiateLocale } from '../../utils/portalLocale'
 import { cloudflareCountry } from '../utils/requestCountry'
 
 export default defineEventHandler((event) => {
@@ -12,5 +12,5 @@ export default defineEventHandler((event) => {
     cloudflareCountry(event.context)
   )
   setResponseHeaders(event, localeRedirectHeaders)
-  return sendRedirect(event, homePaths[locale] + url.search, 302)
+  event.context.homeLocale = locale
 })

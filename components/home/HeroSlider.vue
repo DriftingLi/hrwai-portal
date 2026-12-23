@@ -8,24 +8,25 @@
     @touchend.passive="endSwipe"
   >
     <div class="hero-slider__frames">
-      <img
-        v-for="(slide, index) in slides"
-        :key="slide.key"
-        class="hero-slider__frame"
-        :class="{ 'is-active': index === active }"
-        :src="slide.src"
-        :style="{ objectPosition: slide.position }"
-        :srcset="slide.srcset"
-        :sizes="slide.sizes"
-        :alt="alts[index]"
-        :inert="index === active ? undefined : true"
-        :fetchpriority="index === active ? 'high' : 'low'"
-        :loading="index === 0 ? 'eager' : 'lazy'"
-        decoding="async"
-        width="1672"
-        height="941"
-        draggable="false"
-      />
+      <picture v-for="(slide, index) in slides" :key="slide.key">
+        <source v-if="slide.src === portalHeroPreload.src" type="image/avif" :srcset="heroAvif.srcset" :sizes="slide.sizes" />
+        <img
+          class="hero-slider__frame"
+          :class="{ 'is-active': index === active }"
+          :src="requested.has(index) ? slide.src : undefined"
+          :style="{ objectPosition: slide.position }"
+          :srcset="requested.has(index) ? slide.srcset : undefined"
+          :sizes="slide.sizes"
+          :alt="alts[index]"
+          :inert="index === active ? undefined : true"
+          :fetchpriority="index === active ? 'high' : 'low'"
+          :loading="index === 0 ? 'eager' : 'lazy'"
+          decoding="async"
+          width="1672"
+          height="941"
+          draggable="false"
+        />
+      </picture>
     </div>
 
     <div v-if="slides.length > 1" class="hero-slider__controls">
@@ -52,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PortalHeroSlide } from '~/config/portalHero'
+import { heroAvif, portalHeroPreload, type PortalHeroSlide } from '~/config/portalHero'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const props = defineProps<{ slides: readonly PortalHeroSlide[], alts: string[] }>()
@@ -75,6 +76,8 @@ const controlCopy = {
 const labels = computed(() => controlCopy[locale.value])
 
 const active = defineModel<number>('active', { default: 0 })
+const requested = reactive(new Set([active.value]))
+watch(active, index => requested.add(index), { flush: 'sync' })
 const reducedMotion = ref(false)
 const pageVisible = ref(false)
 
@@ -105,8 +108,10 @@ function endSwipe(event: TouchEvent) {
 watchEffect((onCleanup) => {
   if (!rotating.value) return
   const next = active.value + 1
+  // 首图独占首屏带宽，自动切换前再请求下一张。
+  const preload = setTimeout(() => requested.add(next % props.slides.length), 3500)
   const timer = setTimeout(() => goTo(next), 5500)
-  onCleanup(() => clearTimeout(timer))
+  onCleanup(() => { clearTimeout(preload); clearTimeout(timer) })
 })
 
 onMounted(() => {

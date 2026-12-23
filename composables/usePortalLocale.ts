@@ -1,4 +1,4 @@
-import { archivePaths, homePaths, localeForPath, localeMetadata, productCatalogPaths } from '~/utils/portalLocale'
+import { type PortalLocale, archivePaths, homePaths, localeForPath, localeMetadata, productCatalogPaths } from '~/utils/portalLocale'
 
 export const productContact = { zh: '联系我们', en: 'Contact Us', ru: 'Связаться с нами' }
 
@@ -37,7 +37,10 @@ const identity = {
 
 export function usePortalLocale() {
   const route = useRoute()
-  const locale = computed(() => localeForPath(route.path))
+  // 只在根路径使用协商语言，SSR 结果随 Nuxt payload 水合。
+  const homeLocale = useState<PortalLocale>('home-locale', () => useRequestEvent()?.context.homeLocale ?? 'zh')
+  const locale = computed(() => route.path === '/' && homeLocale.value
+    ? homeLocale.value : localeForPath(route.path))
   return {
     locale,
     identity: computed(() => identity[locale.value]),

@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { usePortalLocale } from '~/composables/usePortalLocale'
 import { usePortalAlternates } from '~/composables/usePortalAlternates'
-import { portalHeroPreload, portalHeroSlides } from '~/config/portalHero'
+import { heroAvif, portalHeroPreload, portalHeroSlides } from '~/config/portalHero'
 import { heroTitleFontUrls } from '~/config/heroTitleFonts'
 import { homePaths } from '~/utils/portalLocale'
 
@@ -32,8 +32,8 @@ usePortalAlternates(homePaths, '/')
 useHead(() => ({
   link: [
     {
-      rel: 'preload', as: 'image', href: portalHeroPreload.src, fetchpriority: 'high',
-      imagesrcset: portalHeroPreload.srcset, imagesizes: portalHeroPreload.sizes
+      rel: 'preload', as: 'image', type: 'image/avif', href: heroAvif.src, fetchpriority: 'high',
+      imagesrcset: heroAvif.srcset, imagesizes: portalHeroPreload.sizes
     },
     ...(locale.value === 'ru' ? [] : heroTitleFontUrls[locale.value]).map((href) => ({
       rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: 'anonymous'
