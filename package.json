@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "typecheck": "nuxt typecheck",
     "gen:hero-fonts": "node scripts/gen-hero-fonts.mjs",
+    "gen:home-images": "node scripts/gen-home-images.mjs",
     "prebuild": "npm run gen:hero-fonts"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
     "@types/node": "^26.6.12",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
+    "sharp": "^0.35.6",
     "subset-font": "^2.10.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",

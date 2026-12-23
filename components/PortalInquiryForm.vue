@@ -234,11 +234,21 @@ async function submit() {
 .portal-inquiry { padding-block: var(--home-spacing); }
 .portal-inquiry--inline { position: relative; isolation: isolate; }
 .portal-inquiry--inline::before {
+  --inquiry-photo: url('/images/home/inquiry-bg-600.webp');
   content: "";
   position: absolute;
   inset: 0 0 0 61%;
-  background: #24312c url('/images/hero-a-1280.webp') center / cover;
+  background: #24312c var(--inquiry-photo) center / cover;
   z-index: -1;
+}
+@media (min-resolution: 1.5dppx), (-webkit-min-device-pixel-ratio: 1.5) {
+  .portal-inquiry--inline::before { --inquiry-photo: url('/images/home/inquiry-bg-960.webp'); }
+}
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  .portal-inquiry--inline::before { --inquiry-photo: url('/images/home/inquiry-bg-1120.webp'); }
+}
+@media (min-width: 521px) {
+  .portal-inquiry--inline::before { --inquiry-photo: url('/images/hero-a-1280.webp'); }
 }
 .inquiry-inline {
   display: grid;

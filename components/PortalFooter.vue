@@ -102,12 +102,22 @@ onMounted(() => {
 
 <style scoped>
 .portal-footer {
+  --footer-photo: url('/images/home/footer-bg-720.webp');
   margin-top: var(--home-spacing);
   border-radius: 32px 32px 0 0;
-  background: linear-gradient(#08120feb, #09140dd9), var(--footer-bg) url('/images/hero-b-1672.webp') center / cover;
+  background: linear-gradient(#08120feb, #09140dd9), var(--footer-bg) var(--footer-photo) center / cover;
   color: var(--color-text-on-dark);
   overflow-wrap: anywhere;
   line-height: 1.7;
+}
+@media (min-resolution: 1.25dppx), (-webkit-min-device-pixel-ratio: 1.25) {
+  .portal-footer { --footer-photo: url('/images/home/footer-bg-960.webp'); }
+}
+@media (min-resolution: 1.75dppx), (-webkit-min-device-pixel-ratio: 1.75) {
+  .portal-footer { --footer-photo: url('/images/home/footer-bg-1352.webp'); }
+}
+@media (min-width: 601px) {
+  .portal-footer { --footer-photo: url('/images/hero-b-1672.webp'); }
 }
 .portal-shell { width: calc(100% - 2 * var(--home-gutter)); }
 .footer-grid {

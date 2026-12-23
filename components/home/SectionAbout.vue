@@ -2,7 +2,10 @@
   <section id="about" class="home-section" aria-labelledby="about-title">
     <div class="portal-shell about-layout">
       <figure>
-        <img src="/images/about.webp" width="1600" height="1066" loading="lazy" decoding="async" :alt="copy.building" />
+        <picture>
+          <source media="(max-width: 900px)" :srcset="aboutMobileImage.srcset" :sizes="aboutMobileImage.sizes" />
+          <img v-bind="aboutImage" width="1600" height="1066" loading="lazy" decoding="async" :alt="copy.building" />
+        </picture>
         <figcaption>
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
@@ -33,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { aboutImage, aboutMobileImage } from '~/config/homeImages'
 import { usePortalLocale } from '~/composables/usePortalLocale'
 
 const { locale, identity } = usePortalLocale()

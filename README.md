@@ -56,6 +56,8 @@ npm run deploy:cf
 
 部署使用 Nitro 的 `cloudflare_module` 预设（不是 `cloudflare_pages`）：`nuxt.config.ts` 设置 `nitro.cloudflare.deployConfig` 与 `nodeCompat`，根 `wrangler.jsonc` 只保留 Worker 名称、`compatibility_date`、可观测性、Workers Cache 和运行期 vars。入口、`ASSETS` 绑定与 Node 兼容 flags 由 Nitro 生成到 `.output/server/wrangler.json`，**不要在根配置里重复写 `main`、`assets` 或 `compatibility_flags`**。根配置与 `nuxt.config.ts` 的兼容日期保持为同一个值（当前 `2026-11-29`，≥ `2026-08-04` 默认启用 Node 兼容）。
 
+- `npm run gen:home-images`：从原图重新生成首页 About 与移动背景的轻量 WebP；产物已入库，只在调整原图或裁切配方时运行，来源与尺寸见 [`config/hero-images.md`](config/hero-images.md)。
+
 使用 npm 锁定的 Wrangler 4.170.0，支持项目 Node 下限 `>=22.12.0`，并要求 Workers Cache 所需的 4.69.0+。Workers Builds 建议设置：构建命令 `npm run build`、部署命令 `npx wrangler deploy`、构建环境 `PORTAL_SITE_URL` 及 Node `>=22.12.0`；分步执行时不要选会再构建一遍的 `npm run deploy:cf`。沿用 Git 集成部署、设置生产 vars / secrets、首次部署前确认 Workers Paid（免费计划每次请求仅 10ms CPU，不适合完整 Nuxt SSR）。
 
 旧 `edgeone.json` 与根 `middleware.ts` 是 EdgeOne 回退部署的遗留，Cloudflare 构建不读取；正式切流稳定后删除。
@@ -104,7 +106,7 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 
 ### 首屏性能
 
-页面内联底色并预加载 Hero 图片。导航、正文和按钮使用系统字体。Hero 标题按语言预加载品牌字体子集，并通过 `font-display: optional` 在慢速连接下沿用首帧的系统字形。标题变更时同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入并运行 `npm run gen:hero-fonts`。
+页面内联底色并预加载 Hero 图片。导航、正文和按钮使用系统字体。Hero 标题按语言预加载品牌字体子集，并通过 `font-display: optional` 在慢速连接下沿用首帧的系统字形。标题变更时同步更新 `scripts/gen-hero-fonts.mjs` 中的字形输入并运行 `npm run gen:hero-fonts`。About 用 art direction 为手机提供生成 WebP，并由 `sizes` 按 cover 后的实际绘制宽度选择，桌面保留原图候选；图片保持懒加载。页脚与咨询区背景按窄屏视口和多档像素密度选用竖向/方形轻量图，宽屏回退原图，不新增预加载。调整这些图片的尺寸或裁切后运行 `npm run gen:home-images` 并提交生成物。
 
 ## 目录结构
 
