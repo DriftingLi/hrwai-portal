@@ -8,6 +8,8 @@ process.env.PORTAL_SITE_URL = SITE_ORIGIN
 await setup({
   server: true,
   build: true,
+  // Production deploys to Cloudflare Workers; SSR assertions run against Node.
+  nuxtConfig: { nitro: { preset: 'node-server' } },
   env: { PORTAL_SITE_URL: SITE_ORIGIN }
 })
 
