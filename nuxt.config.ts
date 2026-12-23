@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { resolveProxyTimeoutMs } from './server/utils/proxyTimeout'
 import { buildSiteUrl } from './utils/siteUrl'
 
 // 站点地址统一由 PORTAL_SITE_URL 提供（刻意不用 NUXT_PUBLIC_SITE_URL：
@@ -65,6 +66,7 @@ export default defineNuxtConfig({
 
   // ===== 运行时配置（部署时经环境变量覆盖） =====
   // NUXT_API_INTERNAL_BASE    SSR 直连后端的地址（dev 默认本机 8080）
+  // NUXT_API_PROXY_TIMEOUT_MS 门户代理等待上游响应的毫秒数（默认 8000，超时 504）
   // PORTAL_SITE_URL           canonical/OG/sitemap 使用的站点地址（如 https://www.hrwai.cn）
   // PORTAL_TRAINING_URL       训练站入口（缺省 https://training.gdyidao.cn）
   // PORTAL_ICP                页脚 ICP 备案号；缺省为当前站点备案号
@@ -75,6 +77,8 @@ export default defineNuxtConfig({
     // 在 token 命中时才采信 EO-Connecting-IP（真实客户端 IP）。留空 = 不带该头，
     // 源站会退回「按边缘节点取 IP」的旧行为（不会更糟，但 IP 仍不是用户）。
     apiOriginToken: process.env.NUXT_API_ORIGIN_TOKEN || '',
+    // 同源代理的超时；构建期先归一化，运行时部署仍可经 NUXT_API_PROXY_TIMEOUT_MS 覆盖。
+    apiProxyTimeoutMs: resolveProxyTimeoutMs(process.env.NUXT_API_PROXY_TIMEOUT_MS),
     public: {
       siteUrl,
       trainingBase,

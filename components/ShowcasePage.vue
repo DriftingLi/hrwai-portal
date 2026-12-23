@@ -34,8 +34,10 @@ const { data, error, refresh } = props.kind === 'solution'
   : await useFetch<{ data: Stories }>(
       '/api/portal/cases' + (slug ? '/' + encodeURIComponent(slug) : ''), { query },
     )
-if (error.value || !data.value) throw createError({ statusCode: error.value?.statusCode || 503 })
-const list = shallowRef<Stories>(data.value.data)
+// 案例目录是公开入口：取数失败时保留标题、面包屑和重试入口，而不是整页替换成错误页。详情页仍需让 404/超时冒泡到 Nuxt。
+const catalogue = !slug && props.kind === 'case'
+if (!catalogue && (error.value || !data.value)) throw createError({ statusCode: error.value?.statusCode || 503 })
+const list = shallowRef<Stories>(data.value?.data ?? { items: [], total: 0, filters: {}, industries: [] })
 watch(data, (next) => {
   if (next?.data) list.value = next.data
 })
@@ -210,13 +212,16 @@ const facts = computed(() => {
           <p>{{ label.exploreHint }}</p>
           <NuxtLink v-if="query.industry" :to="root">{{ label.reset }}</NuxtLink>
         </div>
-        <button v-if="error" class="portal-btn" @click="refresh()">{{ label.retry }}</button>
+        <div v-if="error || !data?.data" class="catalog-section" role="alert">
+          {{ label.unavailable }}
+          <button type="button" class="group-toggle" @click="refresh()">{{ label.retry }}</button>
+        </div>
         <CaseList v-else-if="kind === 'case' && list.items.length" :items="list.items" />
         <StoryGrid v-else-if="list.items.length" :items="list.items" :industries="list.industries" mosaic />
         <p v-else class="intro">
           {{ label.empty }} · <NuxtLink :to="root">{{ label.reset }}</NuxtLink>
         </p>
-        <div v-if="kind === 'case' && list.total > 12" class="tabs pages">
+        <div v-if="kind === 'case' && list.total > 12 && !error" class="tabs pages">
           <button
             v-for="i in Math.ceil(list.total / 12)"
             :key="i"

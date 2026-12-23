@@ -104,6 +104,7 @@ export function storyLabels(lang: PortalLocale) {
     record: tr('项目现场与交付记录', 'Field projects and deliveries', 'Проекты и поставки'),
     products: tr('相关产品', 'Related products', 'Связанная техника'),
     retry: tr('重新加载', 'Retry', 'Повторить'),
+    unavailable: tr('案例暂时无法加载。', 'Cases are temporarily unavailable.', 'Проекты временно недоступны.'),
   }
 }
 export function storyType(key: string, locale: PortalLocale) {

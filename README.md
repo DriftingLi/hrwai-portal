@@ -66,6 +66,7 @@ npm run deploy:cf
 
 - Worker 无法访问 `127.0.0.1`、Docker 内网或 RFC1918 地址。需把 FL 的 API 与 `/static` 通过 Tunnel、Workers VPC 或受保护公网入口暴露给 Worker，并把地址填入 `NUXT_API_INTERNAL_BASE`。
 - 源站若需要真实访客 IP，应在 Cloudflare 回源路径上配置可信头；代理仍只在服务端注入 `x-origin-token`，并先删除浏览器伪造的同名头。
+- 同源 `/api/**`、`/static/**` 代理默认拒绝：仅按 `server/utils/proxyPolicy.ts` 的门户公开调用/公开附件清单与方法转发，未列路径及方法在本地 404、不回源，也不放行内部/管理接口或路径穿越。代理等待上游的上限默认 8000ms，可经 `NUXT_API_PROXY_TIMEOUT_MS` 覆盖（小响应计至完整正文，受控媒体/静态图片流式响应计至响应头）；超时中止上游并返回结构化 504，其余上游失败仍为 502，错误与本地拒绝响应均为 `no-store`。
 - `www.hrwai.cn` 绑定 Worker Custom Domain，裸域 `hrwai.cn` 用 301 归一到 www，保持 canonical 与 ICP 展示不变。
 - 标准 Cloudflare 套餐走全球网络，后端与访客主要在中国大陆时需在上线前实测跨网回源与访问时延；要求大陆内加速时另行评估 Cloudflare 中国网络或保留 EdgeOne。
 
@@ -78,8 +79,8 @@ Workers Cache 在根 `wrangler.jsonc` 中通过 `cache.enabled: true` 开启。�
 | 三语首页、资讯归档、内容详情 | 页面成功渲染后由 Nitro `render:response` 插件写入 `Cache-Control: public, max-age=0`（浏览器每次重新验证）和 `Cloudflare-CDN-Cache-Control: public, max-age=N, stale-while-revalidate=N×5, stale-if-error=86400`；由 Workers Cache 在边缘缓存，首页、资讯归档、内容详情的 N 分别为 600、300、3600 秒，不再使用 Nitro 进程内 SWR |
 | 产品详情与产品列表 | `Cache-Control: no-store`；后台模式下每次请求读取已发布记录 |
 | `/` 语言协商 | `private, no-store` + `Vary: Accept-Language, Cookie`，不缓存 |
-| `/api/portal/product-images/<UUID>` | 公开图片 GET 200 浏览器缓存一小时、边缘一天，带查询参数或私有响应不缓存 |
-| 其他 `/api/**`、`/static/**` 代理 | 清除上游 CDN 缓存头并强制 `no-store`；API 含询盘与阅读量等动态请求 |
+| `/api/portal/product-images/<UUID>` | 白名单内的公开图片 GET 200 浏览器缓存一小时、边缘一天，带查询参数或私有响应不缓存；只跟随公开图片 CDN 的短期签名跳转，不转发回源凭据 |
+| 其他 `/api/**`、`/static/**` 代理 | 只转发白名单内的公开调用/附件与允许的方法，其余本地 404；清除上游 CDN 缓存头并强制 `no-store`（含本地拒绝与 502/504）；API 含询盘与阅读量等动态请求 |
 | 未显式配置的页面、错误响应 | 服务端中间件给所有请求打上 `Cache-Control` 与 `Cloudflare-CDN-Cache-Control` 均为 `no-store` 的基线；页面缓存插件只对 GET/HEAD 的 200/304 白名单页面覆盖，Nitro 错误处理改写的 `no-cache` 不会解除边缘端的 `no-store` |
 | `/sitemap.xml` | 由 sitemap 模块设置 `Cache-Control`（当前 60 秒），由 Workers Cache 按该头缓存 |
 | 静态资源 | `public/_headers`：`_nuxt` 与站点字体哈希文件一年 immutable；`_nuxt/builds` 每次校验；hero 字体与图片一天 + 一周 SWR。构建末尾会用这份规则覆盖生成的 `_headers`，避免规则叠加出重复 `Cache-Control` |

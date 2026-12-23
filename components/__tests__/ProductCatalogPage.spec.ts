@@ -1,6 +1,6 @@
 // @vitest-environment nuxt
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { getQuery } from 'h3'
+import { createError, getQuery } from 'h3'
 import { expect, it, vi } from 'vitest'
 import { useRuntimeConfig } from '#imports'
 import ProductCatalogPage from '~/components/ProductCatalogPage.vue'
@@ -274,4 +274,38 @@ it('keeps existing deep links working by resolving them to the deeper page', () 
   expect(languageSwitchPath('ru', route, '', 'mall-c93')).toBe('/ru' + route + '?category=mall-c93')
   expect(languageSwitchPath('zh', '/ru/products/forklift-parts/mall-c93', '')).toBe('/products/forklift-parts/mall-c93')
   expect(productScopeCount('parts-tools', { 'forklift-parts': 1, 'mall-c93': 2, excavators: 6 })).toBe(3)
+})
+it('shows the catalog timeout fallback and recovers through its retry button', async () => {
+  const config = useRuntimeConfig()
+  const previous = config.public.productCatalog
+  config.public.productCatalog = true
+  let recovered = false
+  let calls = 0
+  const unregister = registerEndpoint('/api/portal/products', () => {
+    calls += 1
+    if (!recovered) throw createError({ statusCode: 504, statusMessage: '上游响应超时', message: 'upstream timeout' })
+    return { data: [{ id: 'retry-product', category: 'large-forklifts', name: { zh: '重试后恢复的叉车' }, model: 'FL-RETRY' }] }
+  })
+  try {
+    const page = await mountSuspended(ProductCatalogPage, { route: '/products/large-forklifts' })
+    try {
+      await vi.waitFor(() => expect(page.get('[role="alert"]').text()).toContain('暂时无法加载产品。'))
+      const unavailable = page.get('[role="alert"]')
+      const retry = unavailable.get('button')
+      expect(retry.text()).toBe('重试')
+      expect(page.get('.catalog-heading h1').text()).toBe('大型叉车')
+      const attemptsBeforeRetry = calls
+      expect(attemptsBeforeRetry).toBeGreaterThan(0)
+      recovered = true
+      await retry.trigger('click')
+      await vi.waitFor(() => expect(page.get('.model-card').text()).toContain('重试后恢复的叉车'))
+      expect(calls).toBe(attemptsBeforeRetry + 1)
+      expect(page.find('[role="alert"]').exists()).toBe(false)
+    } finally {
+      page.unmount()
+    }
+  } finally {
+    unregister()
+    config.public.productCatalog = previous
+  }
 })
