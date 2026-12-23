@@ -26,6 +26,10 @@ export function buildSiteUrl(path: string, siteBase: string): string {
   return `${normalizeWww(siteBase).replace(/\/$/, '')}${joined}`
 }
 
+export function toAbsoluteUrl(path: string, origin: string): string {
+  return new URL(path, origin).href
+}
+
 function normalizeWww(base: string): string {
   const m = base.match(/^(https?:\/\/)([^/]+)/)
   if (!m) return base

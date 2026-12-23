@@ -65,7 +65,7 @@ import ProductCatalogLayout from '~/components/ProductCatalogLayout.vue'
 import ProductCatalogModels from '~/components/ProductCatalogModels.vue'
 import { productCategory } from '~/config/productTaxonomy'
 import {
-  productCatalogCategories, productCatalogEntry, productCategories, productCategoryName, productCategoryTrail,
+  productCatalogEntry, productCatalogTrail, productCategories, productCategoryName,
   productCategoryTree, productGroups, type ProductCategory
 } from '~/config/productTaxonomy'
 
@@ -74,12 +74,13 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useProductCatalogCopy, useProductCatalogScope, productCategoryCover, productCategoryHref, productCategorySilhouette } from '~/composables/useProductCatalog'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { portalLocales, productCatalogPaths, productCategoryPath, productNodePath, type PortalLocale } from '~/utils/portalLocale'
+import { toAbsoluteUrl } from '~/utils/siteUrl'
+import { breadcrumbListJsonLd, jsonLdScript } from '~/utils/structuredData'
 
 const route = useRoute()
 const { catalogPath, homePath, identity, locale } = usePortalLocale()
 const { site } = useSiteLinks()
 const origin = useRequestURL().origin
-const absolute = (path: string) => new URL(path, origin).href
 const catalog = usePortalProducts()
 const copy = useProductCatalogCopy()
 
@@ -132,34 +133,18 @@ useSeoMeta({
 
 const breadcrumbs = computed(() => {
   const items: { name: string, item: string }[] = [
-    { name: identity.value.name, item: absolute(site(homePath.value)) },
-    { name: identity.value.products, item: absolute(site(catalogPath.value)) }
+    { name: identity.value.name, item: toAbsoluteUrl(site(homePath.value), origin) },
+    { name: identity.value.products, item: toAbsoluteUrl(site(catalogPath.value), origin) }
   ]
   if (isCategoryPage.value) {
-    const trail = productCategoryTrail(active.value.key)
-    const start = trail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
-    for (const node of start === -1 ? [] : trail.slice(start)) {
-      items.push({ name: name(node), item: absolute(site(productCategoryHref(locale.value, node.key))) })
+    for (const node of productCatalogTrail(active.value.key)) {
+      items.push({ name: name(node), item: toAbsoluteUrl(site(productCategoryHref(locale.value, node.key)), origin) })
     }
   }
   return items
 })
 
-useHead(() => ({
-  script: [{
-    type: 'application/ld+json',
-    textContent: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: breadcrumbs.value.map((entry, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: entry.name,
-        item: entry.item
-      }))
-    }).replaceAll('<', '\\u003c')
-  }]
-}))
+useHead(() => ({ script: [jsonLdScript(breadcrumbListJsonLd(breadcrumbs.value))] }))
 
 function name(category: ProductCategory) {
   return productCategoryName(category, locale.value)
@@ -190,10 +175,9 @@ function matchesSearch(value: string) {
 const categoryIndex = computed(() => {
   const index = new Map<string, { category: ProductCategory, breadcrumb: string, keywords: string }>()
   for (const category of productCategories) {
-    const trail = productCategoryTrail(category.key)
-    const start = trail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
-    if (start === -1) continue
-    const path = trail.slice(start, -1).map(name)
+    const trail = productCatalogTrail(category.key)
+    if (!trail.length) continue
+    const path = trail.slice(0, -1).map(name)
     index.set(category.key, {
       category,
       breadcrumb: path.join(' / '),

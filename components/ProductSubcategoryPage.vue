@@ -51,10 +51,13 @@ import { usePortalLocale } from '~/composables/usePortalLocale'
 import { useProductCatalogCopy, useProductCatalogScope, productCategoryCover, productCategoryHref, productCategorySilhouette } from '~/composables/useProductCatalog'
 import { useSiteLinks } from '~/composables/useSiteLinks'
 import { portalLocales, productNodePath } from '~/utils/portalLocale'
+import { toAbsoluteUrl } from '~/utils/siteUrl'
+import { breadcrumbListJsonLd, jsonLdScript } from '~/utils/structuredData'
 
 const route = useRoute()
 const { catalogPath, identity, locale } = usePortalLocale()
 const { site } = useSiteLinks()
+const origin = useRequestURL().origin
 const copy = useProductCatalogCopy()
 
 // 路径只取「一级分类 + 节点」两段，分类树再深也不增加层级。
@@ -84,6 +87,18 @@ useSeoMeta({
   ogUrl: () => site(paths[locale.value]),
   ogType: 'website'
 })
+
+// The visible nav starts at the products directory, so the structured trail
+// has the same entries and omits the site home entry used on catalog/detail pages.
+const breadcrumbs = computed(() => [
+  { name: identity.value.products, item: toAbsoluteUrl(site(catalogPath.value), origin) },
+  ...trail.map(crumb => ({
+    name: name(crumb),
+    item: toAbsoluteUrl(site(productCategoryHref(locale.value, crumb.key)), origin)
+  }))
+])
+
+useHead(() => ({ script: [jsonLdScript(breadcrumbListJsonLd(breadcrumbs.value))] }))
 
 function name(category: ProductCategory) {
   return productCategoryName(category, locale.value)

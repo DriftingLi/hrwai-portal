@@ -53,9 +53,11 @@
 <script setup lang="ts">
 import { productContact } from "~/composables/usePortalLocale"
 import { usePortalProducts } from '~/api/portalProducts'
-import { productCatalogCategories, productCategory, productCategoryName, productCategoryTrail } from '~/config/productTaxonomy'
+import { productCategory, productCategoryName, productCatalogTrail } from '~/config/productTaxonomy'
 import { productCategoryHref } from '~/composables/useProductCatalog'
 import { productPath } from '~/utils/portalLocale'
+import { toAbsoluteUrl } from '~/utils/siteUrl'
+import { breadcrumbListJsonLd, jsonLdScript } from '~/utils/structuredData'
 import RichDescription from './RichDescription.vue'
 import ProductInquiryDialog from './ProductInquiryDialog.vue'
 import ProductImageViewer from './ProductImageViewer.vue'
@@ -130,18 +132,16 @@ function openDetail(image: string) {
 const { site } = useSiteLinks()
 const origin = useRequestURL().origin
 const paths = { zh: productPath('zh', code), en: productPath('en', code), ru: productPath('ru', code) }
-const pageUrl = new URL(site(paths[locale.value]), origin).href
+const pageUrl = toAbsoluteUrl(site(paths[locale.value]), origin)
 const imageUrl = new URL(product.image, new URL(site('/'), origin)).href
-const absolute = (path: string) => new URL(path, origin).href
 const category = productCategory(product.category)
-const categoryTrail = category ? productCategoryTrail(category.key) : []
-const categoryStart = categoryTrail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
+const categoryTrail = category ? productCatalogTrail(category.key) : []
 const breadcrumbs = [
-  { name: identity.value.name, item: absolute(site(homePath.value)) },
-  { name: identity.value.products, item: absolute(site(catalogPath.value)) },
-  ...(categoryStart === -1 ? [] : categoryTrail.slice(categoryStart).map(node => ({
+  { name: identity.value.name, item: toAbsoluteUrl(site(homePath.value), origin) },
+  { name: identity.value.products, item: toAbsoluteUrl(site(catalogPath.value), origin) },
+  ...(categoryTrail.map(node => ({
     name: productCategoryName(node, locale.value),
-    item: absolute(site(productCategoryHref(locale.value, node.key)))
+    item: toAbsoluteUrl(site(productCategoryHref(locale.value, node.key)), origin)
   }))),
   { name: title, item: pageUrl }
 ]
@@ -155,33 +155,18 @@ useSeoMeta({
 
 useHead(() => ({
   script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name,
-        sku: product.id,
-        model: model || undefined,
-        description: description || title,
-        image: imageUrl,
-        url: pageUrl,
-        category: category ? productCategoryName(category, locale.value) : product.category
-      }).replaceAll('<', '\\u003c')
-    },
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbs.map((entry, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: entry.name,
-          item: entry.item
-        }))
-      }).replaceAll('<', '\\u003c')
-    }
+    jsonLdScript({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name,
+      sku: product.id,
+      model: model || undefined,
+      description: description || title,
+      image: imageUrl,
+      url: pageUrl,
+      category: category ? productCategoryName(category, locale.value) : product.category
+    }),
+    jsonLdScript(breadcrumbListJsonLd(breadcrumbs))
   ]
 }))
 </script>

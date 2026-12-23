@@ -75,6 +75,12 @@ export function productCategoryTrail(key: string): ProductCategory[] {
   return [...productCategoryTrail(category.parent), category]
 }
 
+export function productCatalogTrail(key: string): ProductCategory[] {
+  const trail = productCategoryTrail(key)
+  const start = trail.findIndex(node => productCatalogCategories.some(primary => primary.key === node.key))
+  return start === -1 ? [] : trail.slice(start)
+}
+
 export function productCategoryContains(parent: string, key: string) {
   return productCategoryTrail(key).some(category => category.key === parent)
 }
