@@ -1,13 +1,14 @@
-import { defineVitestConfig } from '@nuxt/test-utils/config'
-import { configDefaults } from 'vitest/config'
+import { defineConfig, configDefaults } from 'vitest/config'
+import vue from '@vitejs/plugin-vue'
 
-export default defineVitestConfig({
+export default defineConfig({
+  // 与 @astrojs/vue 一致：public/ 绝对路径保留为字面 URL，不交给 Vite 重写。
+  plugins: [vue({ template: { transformAssetUrls: false } })],
   test: {
     environment: 'node',
-    // 新模块测试（src/**/__tests__）与 Nuxt 旧测试共存，均按此模式收集。
-    include: ['**/__tests__/**/*.spec.ts'],
+    include: ['src/**/__tests__/**/*.spec.ts'],
     // .scratch 是本地临时工作副本（已 gitignore），Astro 静态产物 dist/ 不参与测试。
-    exclude: [...configDefaults.exclude, '.scratch/**', '.output/**', '.nuxt/**', 'dist/**'],
+    exclude: [...configDefaults.exclude, '.scratch/**', 'dist/**'],
     globals: false,
     hookTimeout: 30000,
     testTimeout: 30000

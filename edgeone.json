@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build:astro && node scripts/verify-astro-dist.mjs",
+  "buildCommand": "npm run build && node scripts/verify-astro-dist.mjs",
   "installCommand": "npm ci",
   "nodeVersion": "22.17.1",
   "outputDirectory": "./dist",

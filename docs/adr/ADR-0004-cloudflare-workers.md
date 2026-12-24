@@ -1,8 +1,10 @@
 # ADR-0004：迁移到 Cloudflare Workers 与 Workers Cache
 
-- 状态：已接受，待预览环境实测后切流
+- 状态：**已取代（Superseded by ADR-0005）**——Cloudflare Workers 仅为过渡方案，当前方向为 Astro 静态优先 + EdgeOne Makers 手动发布
 - 日期：2026-12-21
-- 关联：ADR-0001（独立门户与混合渲染）、ADR-0003（首屏与静态资源缓存）
+- 关联：ADR-0001（独立门户与混合渲染）、ADR-0003（首屏与静态资源缓存）、ADR-0005（取代本决策）
+
+> 2026-12-24 注：本决策已被 [ADR-0005](ADR-0005-astro-static-edgeone-manual-release.md) 取代。以下内容仅作历史记录，当前构建、部署与发布流程不再使用 Cloudflare Workers、Workers Cache、`_headers` 或 Wrangler。
 
 ## Context
 
