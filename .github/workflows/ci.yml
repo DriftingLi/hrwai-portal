@@ -24,9 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 22.17.1 与 edgeone.json 的 Makers 构建版本一致（Astro 7 要求 Node >=22.12）；24 = 当前 LTS。
+        # 24.5.0 与 edgeone.json 的 Makers 预装版本一致（Astro 7.5 要求 Node >=22.23.4）；24 = 当前 LTS。
         # 两者都过，才说明依赖升级没有偷偷抬高运行时要求。
-        node: ['22.17.1', '24']
+        node: ['24.5.0', '24']
     env:
       # 构建期必须有站点地址：canonical / sitemap / robots 使用绝对 URL。
       # fixture 快照模式由 scripts/astro-fixture.mjs 强制开启，不访问真实后端。

@@ -14,7 +14,7 @@
 - **静态索引**：`dist/indexes/` 只交付运行期查询需要的 `products.json`、`featured-zh/en/ru.json`、`cases.json`（同一份快照生成，CDN 直接提供）；站点配置不写入公开 JSON，路由清单由构建校验使用 sitemap 而非公开索引。
 - **运行期写接口**：仅 `POST /api/portal/inquiries` 与 `POST /api/featured-content/:id/view`，见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
 - **测试**：Vitest（Node + happy-dom）覆盖纯业务规则、快照/路由/SEO、Vue islands 交互、Edge 代理处理器、中间件、`edgeone.json` 契约与仓库/产物边界。
-- **Node.js**：`>=22.12.0`（Astro 7 要求；EdgeOne Makers 构建固定 `22.17.1`，见 `edgeone.json`）。
+- **Node.js**：`>=22.23.4`（Astro 7.5 要求；EdgeOne Makers 构建使用预装的 `24.5.0`，见 `edgeone.json`）。
 
 已移除 Nuxt 4 / Nitro / Vue Router / `@nuxtjs/robots` / `@nuxtjs/sitemap` / `@nuxt/test-utils` / `ofetch` / Wrangler 与 Cloudflare Workers 配置及旧 Nuxt 源码；旧仓库内的兼容 re-export 不再保留。
 
@@ -121,7 +121,7 @@ npm run gen:hero-fonts
 
 ## 构建与部署（EdgeOne Makers 静态托管）
 
-- `edgeone.json` 是唯一部署配置：`installCommand: npm ci`、`buildCommand: npm run build && node scripts/verify-astro-dist.mjs`、`outputDirectory: ./dist`、`nodeVersion: 22.17.1`。
+- `edgeone.json` 是唯一部署配置：`installCommand: npm ci`、`buildCommand: npm run build && node scripts/verify-astro-dist.mjs`、`outputDirectory: ./dist`、`nodeVersion: 24.5.0`。
 - 构建产物只有静态文件与 `indexes/*.json`；没有 SSR adapter、没有 Node.js Cloud Functions、没有 Nitro/Cloudflare `_headers` 等遗留文件。`scripts/verify-astro-dist.mjs` 强制检查路由完整性、关键静态页面（`index.html`、`404.html`、`sitemap.xml`、`robots.txt`、三语首页、资讯/产品/案例/方案入口、百度验证文件）以及禁止的服务端/Nuxt/Cloudflare/Cloud Functions 产物。
 - 静态重定向在 `edgeone.json` 的 `redirects`：隐藏资讯分类 `/news/exam`、`/news/notice` → `/news`（302）；确定性的旧产品分类 `mall-c152` 合并路径（含三语前缀）→ `.../attachments-accessories/mall-c151`（301）。依赖 query 的 `?category=mall-c152` 由根 `middleware.ts` 做 301。
 - 根路径 `/` 由 `middleware.ts` 按 Cookie `portal_locale` → `Accept-Language` → 地区（Makers geo）302 到 `/zh` / `/en` / `/ru`，响应 `Cache-Control: private, no-store`、`Vary: Accept-Language, Cookie`；无中间件时由静态 `dist/index.html` 做浏览器端兜底跳转并给出三语可点击链接。

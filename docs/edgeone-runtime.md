@@ -65,7 +65,7 @@
 - 构建/输出：`buildCommand` 为 `npm run build && node scripts/verify-astro-dist.mjs`（`prebuild` 会先运行
   `npm run gen:hero-fonts` 重建 hero 字体子集生成物，并运行 `npm run gen:body-fonts` 从 `misans` 生成
   按需加载的中文正文样式 `/fonts/body/misans.css` 与对应 woff2 切片）；`installCommand` 为 `npm ci`；
-  `nodeVersion` 为 `22.17.1`（与 CI 的 Node 22.17.1 矩阵一致；`package.json` engines 为 `>=22.12.0`）；
+  `nodeVersion` 为 `24.5.0`（与 CI 的 Node 24.5.0 矩阵一致；`package.json` engines 为 `>=22.23.4`）；
   `outputDirectory` 为 `./dist`。构建后校验脚本确保 `dist/` 含 `index.html`、`404.html`、`sitemap.xml`、
   `robots.txt`、百度验证文件、三语首页与资讯/产品/案例/方案入口、运行期索引 `indexes/products.json`、
   `indexes/featured-zh/en/ru.json`、`indexes/cases.json`，且 `sitemap.xml` 里枚举的每条路由都有对应静态 HTML；

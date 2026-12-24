@@ -55,7 +55,7 @@ describe('package scripts and dependencies', () => {
   })
 
   it('requires a Node runtime compatible with Astro 7 and EdgeOne Makers', () => {
-    expect(pkg.engines.node).toBe('>=22.12.0')
+    expect(pkg.engines.node).toBe('>=22.23.4')
   })
 })
 
@@ -133,7 +133,8 @@ describe('CI workflow', () => {
     expect(ci).toContain('npm run build:fixture')
     expect(ci).toContain('node scripts/verify-astro-dist.mjs')
     expect(ci).toContain('gen:hero-fonts')
-    expect(ci).toContain('22.17.1')
+    expect(ci).toContain('24.5.0')
+    expect(ci).not.toContain('22.17.1')
     expect(ci).not.toMatch(/\bnuxt\b|wrangler|cloudflare/i)
   })
 })

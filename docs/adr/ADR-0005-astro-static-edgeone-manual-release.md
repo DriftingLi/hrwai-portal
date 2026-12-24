@@ -18,7 +18,7 @@
 
 ## Decision
 
-1. **Astro 7 静态优先**：`astro.config.mjs` 使用 `output: 'static'` 与目录式构建，不配置 SSR adapter。交互保留为 `@astrojs/vue` islands（导航、轮播、统计、目录搜索/筛选、产品详情/图库、询盘、归档、文章目录/主题/灯箱、docx 预览、案例/方案）；不使用整页客户端路由或 Nuxt 自动导入。Node.js 构建环境要求 `>=22.12.0`，EdgeOne 构建版本固定 `22.17.1`（`edgeone.json`）。
+1. **Astro 7 静态优先**：`astro.config.mjs` 使用 `output: 'static'` 与目录式构建，不配置 SSR adapter。交互保留为 `@astrojs/vue` islands（导航、轮播、统计、目录搜索/筛选、产品详情/图库、询盘、归档、文章目录/主题/灯箱、docx 预览、案例/方案）；不使用整页客户端路由或 Nuxt 自动导入。Node.js 构建环境要求 `>=22.23.4`，EdgeOne 构建使用预装版本 `24.5.0`（`edgeone.json`）。
 2. **构建期快照与 fail-closed**：构建首先从公开 API 拉取产品清单/详情、精选内容和案例所需数据，形成带版本的快照并经 schema 校验；生产构建在接口不可达、数据非法或无法枚举必需页面时直接失败，保留 EdgeOne 上一次成功部署，不发布降级空站。CI 与本地 fixture 构建使用固定快照，不访问真实后端。
 3. **静态交付与静态查询索引**：构建期生成全部有效路由的三语静态 HTML（首页、资讯归档/分类、文章、产品总览/分类/深层分类/旧分组/详情、案例与方案列表/详情）、`sitemap.xml`、`robots.txt`、静态 `404.html`、根路径兜底 `index.html` 与运行期查询索引 `indexes/*.json`（products / featured-zh/en/ru / cases）。浏览器搜索、筛选、分页读取静态索引并更新 URL query；不再请求任何公开读 API。站点配置与构建路由清单不进入公开索引（构建校验改用 `sitemap.xml` 覆盖路由）。后端返回的媒体 URL 解析为可直接访问的 CDN 或公开 HTTPS 绝对地址，不代理 `/static/**` 或产品图片。
 4. **运行期只保留两个写接口与窄中间件**：
@@ -28,7 +28,7 @@
    - 根 `middleware.ts` 仅做 `/` 的语言协商 302（Cookie → Accept-Language → 地区，`private, no-store` + `Vary: Accept-Language, Cookie`，保留 query）和依赖 query 的旧产品分类 `?category=mall-c152` 301。确定性路径重定向（隐藏资讯分类、旧 `mall-c152` 合并路径）与缓存/头规则放在 `edgeone.json`；无中间件时静态 `index.html` 做语言兜底跳转。
 5. **管理员手动发布，取消自动重建**：公开数据变化（产品上架/下架/发布修改、删除已上架产品、精选内容发布/删除/定时到点、案例上下架等）只在 `portal-backstage` 同一数据库事务中标记“官网待更新”；草稿保存、翻译确认、阅读量、询盘不标记。不实现发布后自动 WebHook、自动防抖或自动重试。后台仅新增 `POST /api/admin/portal/rebuild`：拥有独立官网发布（`release`）权限的管理员可调用，携带 `expected_data_version` 乐观校验与可选 `force`；迁移会给旧的六项全权限管理员补齐该权限，其他管理员仍可读取发布状态但不能触发。默认冷却 10 分钟（`PORTAL_DEPLOY_COOLDOWN_SECONDS`）、WebHook 超时（`PORTAL_DEPLOY_TIMEOUT_SECONDS`）；`PORTAL_DEPLOY_WEBHOOK_URL` 只从部署环境变量读取并视为 bearer secret（不写日志、不入库、不返回前端）；仅 2xx 视为已受理。冷却期重复点击返回“构建已受理/处理中”且不重复调用 WebHook；无待更新且非强制不调用；WebHook 失败保留待更新并记录脱敏错误，可在冷却后重试/强制重试。首版不轮询构建状态，界面只表示“已提交构建”。
 6. **环境变量与仓库清理**：构建期使用无框架前缀的 `PORTAL_SITE_URL`（必填）、`PORTAL_SNAPSHOT_MODE`、`PORTAL_API_BASE`、`PORTAL_MEDIA_BASE`、`PORTAL_TRAINING_URL`、`PORTAL_ICP`、`PORTAL_BAIDU_VERIFICATION`、`PORTAL_SNAPSHOT_TIMEOUT_MS`；运行期 Edge Functions 使用 `PORTAL_API_BASE` 与 Secret `PORTAL_API_ORIGIN_TOKEN`；不再读取 `NUXT_*`。移除 Nuxt / Nitro / Vue Router / Nuxt SEO / test-utils / Wrangler / ofetch 依赖、旧 Nuxt 页面/server/composables/组件/工具兼容 re-export、Cloudflare `wrangler.jsonc`、`.dev.vars.example`、`public/_headers` 等配置与源码。保留并更新 hero 字体生成脚本与入库生成物（`public/fonts/hero/*`、`assets/css/hero-fonts.css`、`config/heroTitleFonts.ts`）；vitest/tsconfig 切换到 Astro 与纯 Vitest 配置；CI 使用 fixture 构建、单测、Astro+Edge 类型检查、`verify-astro-dist.mjs` 产物边界检查与生成物漂移检查。
-7. **部署与回滚**：`edgeone.json` 作为唯一 EdgeOne 配置：`npm ci` 安装、`npm run build && node scripts/verify-astro-dist.mjs` 构建、`./dist` 输出、Node `22.17.1`。迁移与切流稳定前保留现有线上部署与 DNS 回滚路径；本仓库仅按迁移完成清理仓库内旧配置，不删除线上回滚手段。
+7. **部署与回滚**：`edgeone.json` 作为唯一 EdgeOne 配置：`npm ci` 安装、`npm run build && node scripts/verify-astro-dist.mjs` 构建、`./dist` 输出、Node `24.5.0`。迁移与切流稳定前保留现有线上部署与 DNS 回滚路径；本仓库仅按迁移完成清理仓库内旧配置，不删除线上回滚手段。
 
 ## Consequences
 
