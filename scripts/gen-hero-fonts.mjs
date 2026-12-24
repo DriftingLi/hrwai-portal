@@ -2,9 +2,9 @@
 //   1. 解析 misans / @fontsource 包的 unicode-range，找出覆盖 hero 文案的 woff2 切片
 //   2. 逐切片子集化（subset-font），只保留 hero 实际用到的字符（每片 ~1-2KB）
 //   3. 将字形子集按内容哈希命名后写入 public/fonts/hero/
-//   4. 生成标题的 @font-face 和各语言首页的预加载清单
+//   4. 写出 assets/css/hero-fonts.css（@font-face）与 config/heroTitleFonts.ts（各语言预加载清单）
 //
-// hero 文案变更后需重跑：npm run gen:hero-fonts
+// hero 文案变更后需重跑：npm run gen:hero-fonts；outputs 均入库，CI 会检查漂移。
 import { readFileSync, writeFileSync, mkdirSync, statSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, dirname, basename, extname } from 'node:path'
@@ -14,7 +14,7 @@ import { applyWeightOverride } from './font-weights.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-// 与 components/home/SiteHero.vue 的标题保持同步。
+// 标题唯一来源：src/site/hero-titles.json（HomeHero / HeroSlider 构建期读取）。
 const HERO_TEXT = JSON.parse(readFileSync(join(root, 'src/site/hero-titles.json'), 'utf8'))
 
 /** 解析 @font-face 列表（weight / src url / unicode-range） */

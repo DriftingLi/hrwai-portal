@@ -1,8 +1,10 @@
 # ADR-0003：首屏渲染路径（关键 CSS 内联 + 字体异步）
 
-- 状态：已接受（缓存分层第 6 条由 ADR-0004 的 Cloudflare Workers 方案取代）
+- 状态：已接受并由 ADR-0005 修订：首屏关键 CSS 内联、hero 字体子集化/异步加载等结论保留；第 6 条中的 `/_nuxt/*` 缓存分层与 SWR 规则已被取代（先由 ADR-0004，后由 ADR-0005 的 Astro `/_astro/*` + `edgeone.json` 规则取代）
 - 日期：2026-10-23
-- 关联：首屏白屏诊断（首页加载短暂白屏）
+- 关联：首屏白屏诊断（首页加载短暂白屏）、ADR-0005（当前静态架构）
+
+> 2026-12-24 修订（ADR-0005）：核心首屏决策继续沿用；Nuxt/unhead 专属实现细节与 `/_nuxt/*` 缓存规则仅作历史记录。当前关键 CSS 位于 `src/styles/critical-css.ts`，hero 字体生成物为 `assets/css/hero-fonts.css`、`config/heroTitleFonts.ts` 与 `public/fonts/hero/*`，缓存规则见 `edgeone.json` 与 `docs/edgeone-runtime.md`。
 
 ## Context
 

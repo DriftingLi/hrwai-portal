@@ -22,8 +22,7 @@ const config = JSON.parse(readRoot('edgeone.json')) as EdgeOneConfig
 
 describe('edgeone.json deployment boundary', () => {
   it('builds the static Astro output into dist with the fixture-verified Node version', () => {
-    expect(config.buildCommand).toContain('npm run build:astro')
-    expect(config.buildCommand).toContain('scripts/verify-astro-dist.mjs')
+    expect(config.buildCommand).toBe('npm run build && node scripts/verify-astro-dist.mjs')
     expect(config.installCommand).toBe('npm ci')
     expect(config.nodeVersion).toBe('22.17.1')
     expect(config.outputDirectory).toBe('./dist')

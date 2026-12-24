@@ -1,7 +1,7 @@
 name: CI
 
-# 轻量校验：只跑「装依赖 → 单测 → 类型检查 → 构建」这一条链，
-# 目标是在 Dependabot 的升级 PR 上给出绿灯/红灯，而不是做完整发布流水线。
+# 轻量校验：装依赖 → 单测 → 类型检查（Astro + Edge）→ fixture 静态构建 → 产物边界/生成物校验。
+# CI 不访问真实后端，也不做 EdgeOne 部署；真实快照与平台验收见 README / docs/edgeone-runtime.md。
 on:
   push:
     branches: [main]
@@ -24,11 +24,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 22 = package.json engines 的下限（>=22.12），24 = 当前 LTS；
+        # 22.17.1 与 edgeone.json 的 Makers 构建版本一致（Astro 7 要求 Node >=22.12）；24 = 当前 LTS。
         # 两者都过，才说明依赖升级没有偷偷抬高运行时要求。
-        node: [22, 24]
+        node: ['22.17.1', '24']
     env:
-      # 构建期必须有站点地址：sitemap / robots 预渲染要求 site.url 可解析
+      # 构建期必须有站点地址：canonical / sitemap / robots 使用绝对 URL。
+      # fixture 快照模式由 scripts/astro-fixture.mjs 强制开启，不访问真实后端。
       PORTAL_SITE_URL: https://www.hrwai.cn
     steps:
       - uses: actions/checkout@v7
@@ -44,21 +45,25 @@ jobs:
       - name: 单元测试
         run: npm test
 
-      - name: 类型检查
+      - name: 类型检查（Astro/Vue/TS + Edge 函数与中间件）
         run: npm run typecheck
 
-      - name: 构建
-        run: npm run build
+      - name: Fixture 静态构建（不访问真实后端）
+        run: npm run build:fixture
+
+      - name: 产物边界与关键静态文件校验
+        run: node scripts/verify-astro-dist.mjs
 
       # config/heroTitleFonts.ts、assets/css/hero-fonts.css、public/fonts/hero/* 都是入库的生成物
-      # （prebuild 会重写）。字体包或脚本改了却忘了提交生成结果时，构建产物和仓库内容会分叉，
+      # （build:fixture 的 pre 钩子会重写）。字体包或脚本改了却忘了提交生成结果时，构建产物和仓库内容会分叉，
       # 这里直接拦下来。
       - name: 生成物未漂移
         run: |
-          paths="config assets/css public/fonts"
-          if [ -n "$(git status --porcelain -- $paths)" ]; then
-            git status --porcelain -- $paths
+          paths="config/heroTitleFonts.ts assets/css/hero-fonts.css public/fonts/hero"
+          changed="$(git diff --name-only -- $paths; git ls-files --others --exclude-standard -- $paths)"
+          if [ -n "$changed" ]; then
+            echo "$changed"
             git diff -- $paths | head -200
-            echo "::error::构建重写了已入库的生成物，请在本地跑 npm run build 后提交"
+            echo "::error::构建重写了已入库的 hero 字体生成物，请在本地跑 npm run gen:hero-fonts 后提交"
             exit 1
           fi

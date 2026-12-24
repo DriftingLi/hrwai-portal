@@ -1,7 +1,8 @@
-# EdgeOne 运行期与部署边界（#91）
+# EdgeOne 运行期与部署边界
 
-官网交付物保持 **Astro 纯静态**：`astro.config.mjs` 使用 `output: 'static'`，不配置适配器，构建产物 `dist/`
-只包含静态文件，不含 Node.js SSR / Nitro / Cloud Functions 入口。运行期只保留两类计算：
+官网交付物保持 **Astro 7 纯静态**：`astro.config.mjs` 使用 `output: 'static'`，不配置适配器，构建产物 `dist/`
+只包含静态文件与 `indexes/*.json`，不含 Node.js SSR / Nitro / Cloud Functions 入口，也不含 Cloudflare
+`_headers` / `_worker.js` / `_routes.json` 或旧 Nuxt 产物（`scripts/verify-astro-dist.mjs` 在构建后强制检查）。运行期只保留两类计算：
 
 - `edge-functions/`：两个写接口的 Edge Functions（V8 运行时，非 Node.js）；
 - 根 `middleware.ts`：根路径语言协商与 query 型旧产品筛选跳转（V8 运行时）。
@@ -59,10 +60,14 @@
 
 ## `edgeone.json` 配置说明
 
-- 构建/输出：`buildCommand` 为 `npm run build:astro && node scripts/verify-astro-dist.mjs`；`installCommand` 为 `npm ci`；
-  `nodeVersion` 为 `22.17.1`；`outputDirectory` 为 `./dist`。构建后校验脚本确保 `dist/` 含
-  `index.html`、`404.html`、`sitemap.xml`、`robots.txt`、`indexes/*.json`，且不含 `server`、`cloud-functions`、
-  `functions`、`_worker.js`、`.mjs` 服务端入口等。
+- 构建/输出：`buildCommand` 为 `npm run build && node scripts/verify-astro-dist.mjs`（`prebuild` 会先运行
+  `npm run gen:hero-fonts` 重建并校验 hero 字体子集生成物）；`installCommand` 为 `npm ci`；
+  `nodeVersion` 为 `22.17.1`（与 CI 的 Node 22.17.1 矩阵一致；`package.json` engines 为 `>=22.12.0`）；
+  `outputDirectory` 为 `./dist`。构建后校验脚本确保 `dist/` 含 `index.html`、`404.html`、`sitemap.xml`、
+  `robots.txt`、百度验证文件、三语首页与资讯/产品/案例/方案入口、`indexes/*.json`，且 `indexes/routes.json`
+  里枚举的每条路由都有对应静态 HTML；同时禁止 `server`、`cloud-functions`、`functions`、`edge-functions`、
+  `_worker.js`、`_nuxt`、`_headers`、`_redirects`、`_routes.json`、`wrangler.jsonc`、`.mjs` 非 `_astro` 脚本以及
+  `__NUXT__` / `/_nuxt/` / `cloudflare_module` 等遗留标记出现在产物中。
 - 静态重定向 `redirects`（仅路径型，不匹配 query）：
   - 隐藏资讯分类：`/news/exam`、`/news/notice`（含尾斜杠）→ `/news`，`302`；
   - 确定性旧产品分类（`mall-c152` 合并入 `attachments-accessories/mall-c151`，含三语前缀与尾斜杠）：
@@ -86,20 +91,38 @@
 - `src/pages/index.astro` → `dist/index.html`：根路径静态兜底跳转页；
 - `src/pages/404.astro` → `dist/404.html`：静态 404 页（`noindex, nofollow`，三语首页与产品/资讯入口）。
 
+## 管理员手动发布与回滚边界
+
+- 内容变化只在 `portal-backstage` 标记“官网待更新”；**不会**在保存、上架、下架、发布或定时到点时自动调用构建
+  WebHook。只有全权限管理员调用 `POST /api/admin/portal/rebuild`（`expected_data_version` 乐观校验、可选
+  `force`、默认 10 分钟冷却）才会向 `PORTAL_DEPLOY_WEBHOOK_URL` 发起一次带超时的 POST，2xx 视为已受理；
+  冷却期重复点击、无待更新且非强制、WebHook 失败/超时都不消耗新的部署。
+- 成功受理仅表示“已提交构建”，首版不轮询 EdgeOne 构建状态；构建读取触发时后端数据库最新公开数据，构建期间
+  若仍有新变化，“官网待更新”保持为真。构建失败时 EdgeOne 保留上一次成功部署（需在预览环境实测确认），
+  管理员在 EdgeOne 查看结果后可在冷却后强制重试当前版本。
+- 每次受理的重建消耗一次 EdgeOne 免费部署额度（500 次）；代码推送部署与内容手动重建相互独立。
+- 迁移稳定前保留线上旧部署与 DNS 回滚路径；本仓库清理不删除线上回滚资源。管理后台配置项
+  （`PORTAL_DEPLOY_WEBHOOK_URL` / `PORTAL_DEPLOY_COOLDOWN_SECONDS` / `PORTAL_DEPLOY_TIMEOUT_SECONDS`）见
+  portal-backstage 的 `deploy/example.env` 与 README。
+
 ## 本地验证（不替代平台预览验收）
 
 ```bash
-npx vitest run src/lib/edge/__tests__   # Edge 代理处理器 + 中间件 + 静态端点/配置契约单测
-npm run typecheck:astro                 # Astro/TS 类型检查（页面、测试与共享模块）
-npx tsc -p tsconfig.edge.json           # Edge Functions 入口/共享模块与根中间件的严格类型检查
-node scripts/astro-fixture.mjs build    # fixture 快照静态构建（不访问真实后端）
-node scripts/verify-astro-dist.mjs      # 检查 dist 静态产物与无服务端入口边界
+npm ci
+npm test                                # 全量单测（含 Edge/中间件/配置/仓库边界契约）
+npm run typecheck                       # Astro/Vue/TS 检查 + Edge Functions/根中间件的严格 TS 检查
+npm run build:fixture                   # fixture 快照静态构建（不访问真实后端；pre 钩子重建 hero 字体）
+node scripts/verify-astro-dist.mjs      # 检查 dist 路由/关键静态文件与无服务端/Nuxt/Cloudflare 边界
+git status --porcelain -- config/heroTitleFonts.ts assets/css/hero-fonts.css public/fonts/hero
+                                        # 应无输出：生成物与仓库一致
 ```
 
-本地没有 EdgeOne Makers 预览环境，因此 **未在本机验证** 平台侧行为：Edge Functions 实际路由/环境变量注入、
-中间件与 edgeone.json redirects/headers/caches 在边缘的生效顺序、静态 404 状态与真实用量。
-上线前需在 EdgeOne Makers 预览项目验证：两个写接口的状态透传（含 429）与 no-store、/ 的 302 与 Vary、
-旧分类 301、隐藏分类 302、HTML 重新验证头、图片/字体/哈希资源缓存头，以及 Cloud Functions 调用与 GB-s 不增加。
+本地没有 EdgeOne Makers 预览环境，因此 **未在本机验证** 平台侧行为：Edge Functions 实际路由/环境变量与 Secret 注入、
+中间件与 edgeone.json redirects/headers/caches 在边缘的生效顺序、静态 404 状态、真实 CDN 缓存与部署切换原子性、
+真实 Cloud Functions GB-s / Edge Functions 调用次数与 CPU 用量。上线前必须按 [README](../README.md) 的
+“EdgeOne 预览验收清单”在 Makers 预览项目逐项实测并记录证据：两个写接口的状态透传（含 429）与 no-store、
+`/` 的 302 与 Vary、旧分类 query 301、隐藏分类 302、确定性旧分类 301、HTML 重新验证头、图片/字体/哈希资源缓存头、
+真实后端快照构建失败不覆盖旧部署，以及 Cloud Functions 调用与 GB-s 不增加。
 
 `.env.example` 只列 `PORTAL_*` 占位；真实 `PORTAL_API_ORIGIN_TOKEN` 只配置在部署环境（Makers 控制台 / Secret），
 不要提交、不要打印到日志或放入任何 `PUBLIC_`/前端可见配置。
