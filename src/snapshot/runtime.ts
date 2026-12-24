@@ -23,15 +23,37 @@ export async function createPortalContext(env: PortalEnv, deps: PortalContextDep
   return { config, snapshot }
 }
 
-const ENV_KEYS = [
-  'PORTAL_SITE_URL', 'PORTAL_SNAPSHOT_MODE', 'PORTAL_API_BASE', 'PORTAL_MEDIA_BASE',
-  'PORTAL_TRAINING_URL', 'PORTAL_ICP', 'PORTAL_BAIDU_VERIFICATION', 'PORTAL_SNAPSHOT_TIMEOUT_MS'
-] as const
 const contextCache = new Map<string, Promise<PortalContext>>()
 
-/** 同一次 Astro 构建内共享一份快照；失败不会被缓存成成功结果。 */
+let nextDepRef = 0
+const depRefs = new WeakMap<object, number>()
+
+function dependencyToken(value: unknown): unknown {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'object' || typeof value === 'function') {
+    const ref = value as object
+    let id = depRefs.get(ref)
+    if (id === undefined) {
+      id = ++nextDepRef
+      depRefs.set(ref, id)
+    }
+    return 'ref:' + id
+  }
+  return typeof value + ':' + String(value)
+}
+
+function contextCacheKey(env: PortalEnv, deps: PortalContextDeps): string {
+  return JSON.stringify({
+    // 记录传入 env 的全部键（排序）：新增/变化的变量都不会误用旧上下文。
+    env: Object.keys(env).sort().map(name => [name, env[name] ?? null]),
+    // fetch 按引用标识；generatedAt / concurrency 等标量按值区分。
+    deps: Object.keys(deps).sort().map(name => [name, dependencyToken((deps as Record<string, unknown>)[name])])
+  })
+}
+
+/** 同一次 Astro 构建内按完整 env + 依赖共享一份快照；失败不会被缓存成成功结果。 */
 export function loadPortalContext(env: PortalEnv = process.env, deps: PortalContextDeps = {}): Promise<PortalContext> {
-  const key = JSON.stringify(ENV_KEYS.map(name => env[name] ?? null))
+  const key = contextCacheKey(env, deps)
   let pending = contextCache.get(key)
   if (!pending) {
     pending = createPortalContext(env, deps)

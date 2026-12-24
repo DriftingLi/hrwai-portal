@@ -17,6 +17,7 @@ import { homePaths } from '../../i18n/locale'
 import type { RawIndustry } from '../../snapshot/schema'
 import { asStory } from './story-adapter'
 import { queryCasesClient } from './case-query'
+import { applyShowcaseRobots } from './query-seo'
 import { caseStoryGroups, solutionStoryGroups } from './relations'
 import type { StorySectionGroup } from './types'
 import type { ShowcaseView } from './views'
@@ -158,6 +159,7 @@ function writeCaseLocation() {
   }
   const search = params.toString()
   window.history.pushState(null, '', window.location.pathname + (search ? '?' + search : '') + window.location.hash)
+  syncRobots()
 }
 
 async function change(key: string, value: string) {
@@ -187,6 +189,7 @@ const visibleSolutionItems = computed(() => {
 function resetIndustry() {
   industry.value = ''
   window.history.pushState(null, '', window.location.pathname + window.location.hash)
+  syncRobots()
 }
 
 function syncCaseQuery() {
@@ -200,22 +203,29 @@ function syncCaseQuery() {
 function syncIndustry() {
   industry.value = new URLSearchParams(window.location.search).get('industry') ?? ''
 }
+function syncRobots() {
+  applyShowcaseRobots(document, props.mode, window.location.search)
+}
 function onPopState() {
   if (props.mode === 'case-index') {
     syncCaseQuery()
+    syncRobots()
     void loadIndex()
   } else if (props.mode === 'solution-index') {
     syncIndustry()
+    syncRobots()
   }
 }
 
 onMounted(() => {
   if (props.mode === 'case-index') {
     syncCaseQuery()
+    syncRobots()
     window.addEventListener('popstate', onPopState)
     void loadIndex()
   } else if (props.mode === 'solution-index') {
     syncIndustry()
+    syncRobots()
     window.addEventListener('popstate', onPopState)
   }
 })

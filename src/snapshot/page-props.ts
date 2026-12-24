@@ -242,6 +242,39 @@ function breadcrumbJsonLd(items: Crumb[], siteUrl: string) {
   }
 }
 
+type PageSeoOptions = Omit<SeoHeadInput, 'locale' | 'canonicalPath' | 'alternates' | 'xDefaultPath' | 'robots' | 'twitterCard'> & {
+  alternates?: Partial<Record<PortalLocale, string>>
+  xDefaultPath?: string
+  robots?: string
+  twitterCard?: SeoHeadInput['twitterCard']
+}
+
+/**
+ * 所有可索引页面的统一 SEO 头装配：
+ * - 默认 robots 为 index,follow（案例/方案查询态由 island 在浏览器内临时切换为 noindex,follow，基础页保持可索引）；
+ * - alternates 只能传真实存在的跨语言对应路径；x-default 默认取中文对应页；
+ * - 没有跨语言对应页的单语页面（文章、中文资讯分类）不伪造他语 URL，只声明自身 hreflang 且 x-default 指向自身。
+ */
+function indexableSeo(locale: PortalLocale, canonicalPath: string, options: PageSeoOptions): SeoHeadInput {
+  const alternates: Partial<Record<PortalLocale, string>> = options.alternates ?? { [locale]: canonicalPath }
+  return {
+    locale,
+    title: options.title,
+    description: options.description,
+    canonicalPath,
+    alternates,
+    xDefaultPath: options.xDefaultPath ?? alternates.zh ?? canonicalPath,
+    robots: options.robots ?? 'index,follow',
+    twitterCard: options.twitterCard ?? 'summary_large_image',
+    ...(options.ogType ? { ogType: options.ogType } : {}),
+    ...(options.ogImage ? { ogImage: options.ogImage } : {}),
+    ...(options.ogImageAlt ? { ogImageAlt: options.ogImageAlt } : {}),
+    ...(options.jsonLd ? { jsonLd: options.jsonLd } : {}),
+    ...(options.preloadFonts ? { preloadFonts: options.preloadFonts } : {}),
+    ...(options.preloadImages ? { preloadImages: options.preloadImages } : {})
+  }
+}
+
 function absoluteStoryUrl(id: string, file: string, config: PortalBuildConfig, siteUrl: string): string {
   return toAbsoluteUrl(storyMediaUrl(id, file, { apiBase: config.apiBase, mediaBase: config.mediaBase }), siteUrl)
 }
@@ -251,16 +284,13 @@ export function buildHomePageProps(ctx: PortalContext, locale: PortalLocale): Ho
   const identity = portalIdentity[locale]
   const common = base(ctx, locale)
   const featured = featuredList(snapshot, locale).slice(0, 6)
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, homePaths[locale], {
     title: formatDocumentTitle('', locale),
     description: identity.description,
-    canonicalPath: homePaths[locale],
     alternates: homePaths,
     xDefaultPath: '/',
     ogType: 'website',
     ogImage: portalHeroSlides[0].src,
-    twitterCard: 'summary_large_image',
     preloadFonts: heroFontPreloads(locale),
     preloadImages: [{
       href: heroAvif.src,
@@ -269,7 +299,7 @@ export function buildHomePageProps(ctx: PortalContext, locale: PortalLocale): Ho
       imagesizes: portalHeroPreload.sizes,
       fetchpriority: 'high'
     }]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -314,17 +344,14 @@ export function buildNewsArchivePageProps(
     { name: identity.featured, path: archivePaths[locale] },
     ...(category ? [{ name: title, path: canonicalPath }] : [])
   ]
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, canonicalPath, {
     title: formatDocumentTitle(title, locale),
     description,
-    canonicalPath,
     ...(category ? {} : { alternates: archivePaths, xDefaultPath: archivePaths.zh }),
     ogType: 'website',
     ogImage: equipmentImage(heroEquipmentId),
-    twitterCard: 'summary_large_image',
     jsonLd: [breadcrumbJsonLd(crumbs, config.siteUrl)]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -365,16 +392,13 @@ export function buildArticlePageProps(ctx: PortalContext, locale: PortalLocale, 
       logo: buildSiteUrl(portalLogo, config.siteUrl)
     }
   }
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, article.canonicalPath, {
     title: formatDocumentTitle(article.title, locale),
     description,
-    canonicalPath: article.canonicalPath,
     ogType: 'article',
     ogImage: imageSource,
-    twitterCard: 'summary_large_image',
     jsonLd: [articleLd]
-  }
+  })
   return {
     ...common,
     article,
@@ -454,16 +478,13 @@ export function buildProductCatalogPageProps(
   const ownModels = scopeData.models[params.variant === 'node' ? params.node : active.key] ?? []
   const description = copy.description
   const canonicalPath = paths[locale]
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, canonicalPath, {
     title: formatDocumentTitle(title, locale),
     description,
-    canonicalPath,
     alternates: paths,
-    xDefaultPath: paths.zh,
     ogType: 'website',
     jsonLd: [breadcrumbJsonLd(breadcrumbs, config.siteUrl)]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -529,18 +550,15 @@ export function buildProductDetailPageProps(ctx: PortalContext, locale: PortalLo
     url: pageUrl,
     category: category ? productCategoryName(category, locale) : product.category
   }
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, paths[locale]!, {
     title: formatDocumentTitle(title, locale),
     description: description || title,
-    canonicalPath: paths[locale]!,
     alternates: paths,
     xDefaultPath: paths.en,
     ogType: 'website',
     ogImage: imageUrl,
-    twitterCard: 'summary_large_image',
     jsonLd: [productLd, breadcrumbJsonLd(breadcrumbs, config.siteUrl)]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -578,18 +596,14 @@ export function buildCasesIndexPageProps(ctx: PortalContext, locale: PortalLocal
     { name: identity.name, path: homePaths[locale] },
     { name: title, path: paths[locale]! }
   ]
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, paths[locale]!, {
     title: formatDocumentTitle(title, locale),
     description,
-    canonicalPath: paths[locale]!,
     alternates: paths,
-    xDefaultPath: paths.zh,
     ogType: 'website',
     ogImage: cover,
-    twitterCard: 'summary_large_image',
     jsonLd: [breadcrumbJsonLd(crumbs, config.siteUrl)]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -653,20 +667,15 @@ export function buildCaseDetailPageProps(ctx: PortalContext, locale: PortalLocal
     })
   }
   const seoTitle = info.seo || title
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, paths[locale]!, {
     title: formatDocumentTitle(seoTitle, locale),
     description,
-    canonicalPath: paths[locale]!,
     alternates: paths,
-    xDefaultPath: paths.zh,
     ogType: 'article',
     ...(coverUrl ? { ogImage: coverUrl } : {}),
     ogImageAlt: title,
-    twitterCard: 'summary_large_image',
-    robots: 'index,follow',
     jsonLd: [{ '@context': 'https://schema.org', '@graph': graph }]
-  }
+  })
   const relatedSolutions = solutions.filter(solution => story.data.industries.includes(solution.code)).slice(0, 3)
   return {
     ...common,
@@ -700,18 +709,14 @@ export function buildSolutionsIndexPageProps(ctx: PortalContext, locale: PortalL
     { name: identity.name, path: homePaths[locale] },
     { name: title, path: paths[locale]! }
   ]
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, paths[locale]!, {
     title: formatDocumentTitle(title, locale),
     description: summary,
-    canonicalPath: paths[locale]!,
     alternates: paths,
-    xDefaultPath: paths.zh,
     ogType: 'website',
     ogImage: cover,
-    twitterCard: 'summary_large_image',
     jsonLd: [breadcrumbJsonLd(crumbs, config.siteUrl)]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],
@@ -760,20 +765,15 @@ export function buildSolutionDetailPageProps(ctx: PortalContext, locale: PortalL
       }))
     }
   ]
-  const seo: SeoHeadInput = {
-    locale,
+  const seo = indexableSeo(locale, paths[locale]!, {
     title: formatDocumentTitle(info.seo || title, locale),
     description,
-    canonicalPath: paths[locale]!,
     alternates: paths,
-    xDefaultPath: paths.zh,
     ogType: 'article',
     ...(cover ? { ogImage: cover } : {}),
     ogImageAlt: title,
-    twitterCard: 'summary_large_image',
-    robots: 'index,follow',
     jsonLd: [{ '@context': 'https://schema.org', '@graph': graph }]
-  }
+  })
   return {
     ...common,
     homePath: homePaths[locale],

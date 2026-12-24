@@ -52,7 +52,8 @@ export function enumerateStaticRoutes(snapshot: PortalSnapshot): StaticRoute[] {
 
   for (const locale of portalLocales) {
     routes.push({ kind: 'product-catalog', path: productCatalogPaths[locale], locale, variant: 'index' })
-    for (const category of equipmentCategoryKeys) {
+    const categoryKeys = [...new Set([...equipmentCategoryKeys, ...productCatalogCategories.map(category => category.key)])]
+    for (const category of categoryKeys) {
       routes.push({ kind: 'product-catalog', path: productCategoryPath(locale, category), locale, variant: 'category', category })
     }
     for (const group of productGroups) {

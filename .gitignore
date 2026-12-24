@@ -1,5 +1,6 @@
 # ===== 官网门户（portal）=====
 node_modules/
+public/fonts/body/
 .astro/
 dist/
 .env

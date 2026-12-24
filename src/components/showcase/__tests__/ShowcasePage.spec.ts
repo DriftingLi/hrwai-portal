@@ -12,6 +12,7 @@ import { caseDetailRouteView, caseIndexRouteView, solutionDetailRouteView, solut
 afterEach(() => {
   vi.unstubAllGlobals()
   window.history.replaceState(null, '', '/')
+  document.head.querySelector('meta[name="robots"]')?.remove()
 })
 
 function fixtureContext() {
@@ -24,6 +25,10 @@ function mountIsland(props: unknown): VueWrapper<any> {
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+function robotsMeta(): string | null {
+  return document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null
 }
 
 function buildSyntheticIndex(baseItems: Story[]) {
@@ -44,6 +49,7 @@ it('filters and paginates the case index on the client from the static cases ind
   const page = mountIsland(base.view)
   try {
     expect(page.findAll('.case-row')).toHaveLength(3)
+    expect(robotsMeta()).toBe('index,follow')
     await vi.waitFor(() => expect(page.findAll('.pages button')).toHaveLength(2))
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(String(fetchMock.mock.calls[0]![0])).toBe('/indexes/cases.json')
@@ -53,6 +59,7 @@ it('filters and paginates the case index on the client from the static cases ind
     await page.findAll('.pages button')[1]!.trigger('click')
     await vi.waitFor(() => expect(page.findAll('.case-row')).toHaveLength(2))
     expect(window.location.search).toBe('?page=2')
+    expect(robotsMeta()).toBe('noindex,follow')
     expect(page.findAll('.case-row')[0]!.attributes('href')).toBe('/cases/slug-12')
     expect(page.findAll('.pages button')[1]!.attributes('aria-pressed')).toBe('true')
     const typeRow = page.findAll('.controls .row')[0]!
@@ -66,7 +73,16 @@ it('filters and paginates the case index on the client from the static cases ind
     await page.get('.selected .more').trigger('click')
     await vi.waitFor(() => expect(page.findAll('.case-row')).toHaveLength(12))
     expect(window.location.search).toBe('')
+    expect(robotsMeta()).toBe('index,follow')
     expect(page.findAll('.pages button')).toHaveLength(2)
+    // PopState 恢复到带 query 的历史记录及回到基础页时同步切换 robots。
+    window.history.pushState(null, '', '/cases?type=delivery')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await vi.waitFor(() => expect(robotsMeta()).toBe('noindex,follow'))
+    window.history.replaceState(null, '', '/cases')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await vi.waitFor(() => expect(robotsMeta()).toBe('index,follow'))
+    await vi.waitFor(() => expect(page.findAll('.case-row')).toHaveLength(12))
   } finally {
     page.unmount()
   }
@@ -179,11 +195,20 @@ it('filters the solution index by ?industry= on the client and resets the query'
   try {
     expect(base.view.solutionItems).toHaveLength(8)
     await vi.waitFor(() => expect(page.findAll('.mosaic article')).toHaveLength(1))
+    expect(robotsMeta()).toBe('noindex,follow')
     expect(page.get('.mosaic article h3').text()).toContain('Mining')
     expect(page.get('.mosaic article h3 a').attributes('href')).toBe('/en/solutions/mining')
     await page.get('.intro a').trigger('click')
     await vi.waitFor(() => expect(page.findAll('.mosaic article')).toHaveLength(8))
     expect(window.location.pathname + window.location.search).toBe('/en/solutions')
+    expect(robotsMeta()).toBe('index,follow')
+    window.history.pushState(null, '', '/en/solutions?industry=mining')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await vi.waitFor(() => expect(robotsMeta()).toBe('noindex,follow'))
+    window.history.replaceState(null, '', '/en/solutions')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await vi.waitFor(() => expect(robotsMeta()).toBe('index,follow'))
+    await vi.waitFor(() => expect(page.findAll('.mosaic article')).toHaveLength(8))
   } finally {
     page.unmount()
   }

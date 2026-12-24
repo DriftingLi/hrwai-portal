@@ -40,13 +40,36 @@ const KEY_PAGES = [
 ]
 for (const page of KEY_PAGES) requireFile(page)
 
-for (const name of ['site', 'products', 'featured-zh', 'featured-en', 'featured-ru', 'cases', 'routes']) {
+const RUNTIME_INDEXES = ['products', 'featured-zh', 'featured-en', 'featured-ru', 'cases']
+for (const name of RUNTIME_INDEXES) {
   const raw = requireFile(`indexes/${name}.json`)
   if (!raw) continue
   try {
-    JSON.parse(raw)
+    const parsed = JSON.parse(raw)
+    const forbiddenKeys = new Set(['apiBase', 'mediaBase', 'trainingUrl', 'icp', 'baiduVerification', 'originToken', 'origin_token'])
+    const seen = new Set()
+    const scan = value => {
+      if (!value || typeof value !== 'object' || seen.has(value)) return
+      seen.add(value)
+      for (const [key, child] of Object.entries(value)) {
+        if (forbiddenKeys.has(key)) fail(`static index leaks build/runtime config key "${key}": dist/indexes/${name}.json`)
+        scan(child)
+      }
+    }
+    scan(parsed)
   } catch {
     fail(`static index is not valid JSON: dist/indexes/${name}.json`)
+  }
+}
+for (const name of ['site', 'routes']) {
+  if (existsSync(join(dist, `indexes/${name}.json`))) fail(`non-runtime build index must not ship: dist/indexes/${name}.json`)
+}
+const indexDir = join(dist, 'indexes')
+if (existsSync(indexDir)) {
+  for (const name of readdirSync(indexDir)) {
+    if (!RUNTIME_INDEXES.includes(name.replace(/\.json$/, '')) || !name.endsWith('.json')) {
+      fail(`unexpected file in dist/indexes: ${name}`)
+    }
   }
 }
 
@@ -58,27 +81,30 @@ if (sitemapXml && !sitemapXml.includes('<loc>http')) fail('dist/sitemap.xml has 
 if (robotsTxt && !/^User-agent: \*/m.test(robotsTxt)) fail('dist/robots.txt is missing User-agent')
 if (robotsTxt && !/^Sitemap: https?:\/\//m.test(robotsTxt)) fail('dist/robots.txt is missing an absolute Sitemap line')
 
-// Every route enumerated into the static routes index must have its own HTML document.
+// Every route enumerated into the static sitemap must have its own HTML document.
 let routeCount = 0
-const routesRaw = existsSync(join(dist, 'indexes/routes.json')) ? readFileSync(join(dist, 'indexes/routes.json'), 'utf8') : ''
-if (routesRaw) {
+const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match =>
+  match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+)
+routeCount = sitemapLocs.length
+if (!routeCount) fail('dist/sitemap.xml contains no <loc> entries')
+const seenRoutes = new Set()
+for (const loc of sitemapLocs) {
+  let routePath
   try {
-    const parsed = JSON.parse(routesRaw)
-    const routes = Array.isArray(parsed.routes) ? parsed.routes : []
-    routeCount = routes.length
-    if (!routeCount) fail('dist/indexes/routes.json contains no routes')
-    for (const route of routes) {
-      const routePath = route && typeof route.path === 'string' ? route.path : ''
-      if (!routePath.startsWith('/')) {
-        fail(`invalid route path in dist/indexes/routes.json: ${JSON.stringify(routePath)}`)
-        continue
-      }
-      const rel = routePath === '/' ? 'index.html' : routePath.replace(/^\/+|\/+$/g, '') + '/index.html'
-      if (!existsSync(join(dist, rel))) fail(`route has no static HTML document: ${routePath} (expected dist/${rel})`)
-    }
+    routePath = decodeURIComponent(new URL(loc).pathname)
   } catch {
-    // Already reported above as invalid JSON.
+    fail(`invalid absolute URL in dist/sitemap.xml: ${JSON.stringify(loc)}`)
+    continue
   }
+  if (!routePath.startsWith('/') || routePath === '/') {
+    fail(`invalid route path in dist/sitemap.xml: ${JSON.stringify(routePath)}`)
+    continue
+  }
+  if (seenRoutes.has(routePath)) fail(`duplicate route in dist/sitemap.xml: ${routePath}`)
+  seenRoutes.add(routePath)
+  const rel = routePath.replace(/^\/+|\/+$/g, '') + '/index.html'
+  if (!existsSync(join(dist, rel))) fail(`sitemap route has no static HTML document: ${routePath} (expected dist/${rel})`)
 }
 
 const FORBIDDEN_TOP_LEVEL = new Set([
@@ -120,6 +146,41 @@ function walk(dir) {
 }
 walk(dist)
 
+// 中文正文 MiSans（Regular/Demibold）必须按需加载：样式表与字体切片随构建产出，
+// 但初始 HTML 不得静态链接该样式表或内联其 @font-face；由布局脚本在首屏后注入。
+const bodyFontCss = requireFile('fonts/body/misans.css')
+if (bodyFontCss) {
+  if (!bodyFontCss.includes('MiSans-Regular') || !bodyFontCss.includes('MiSans-Demibold')) {
+    fail('dist/fonts/body/misans.css is missing MiSans Regular/Demibold faces')
+  }
+  const fontUrls = [...new Set([...bodyFontCss.matchAll(/url\(['"]?([^'")]+\.woff2)['"]?\)/g)].map(match => match[1]))]
+  if (fontUrls.length < 20) fail('dist/fonts/body/misans.css has too few woff2 slices')
+  for (const url of fontUrls) {
+    const file = join(dist, 'fonts', 'body', url)
+    if (!existsSync(file) || !statSync(file).size) fail(`missing lazy body font slice: dist/fonts/body/${url}`)
+  }
+}
+for (const file of files.filter(name => name.endsWith('.html'))) {
+  const html = readFileSync(join(dist, file), 'utf8')
+  const blockingBodyStylesheet = [...html.matchAll(/<link\b[^>]*>/gi)].some(tag =>
+    /rel=["']?stylesheet/i.test(tag[0]) && /fonts\/body\//.test(tag[0])
+  )
+  const inlineBodyFaces = /@font-face\s*\{[^}]*MiSans-(?:Regular|Demibold)/i.test(html)
+  if (blockingBodyStylesheet || inlineBodyFaces) fail(`zh body fonts must be lazy-loaded, not render-blocking in dist/${file}`)
+}
+const htmlFiles = files.filter(name => name.endsWith('.html'))
+const loaderInExternalJs = files.filter(name => name.endsWith('.js')).some(file => readFileSync(join(dist, file), 'utf8').includes('fonts/body/misans.css'))
+const loaderInHtmlModule = htmlFiles.some(file => {
+  const html = readFileSync(join(dist, file), 'utf8')
+  const index = html.indexOf('fonts/body/misans.css')
+  if (index < 0) return false
+  const tagStart = html.lastIndexOf('<script', index)
+  return tagStart >= 0 && /type=["']?module/i.test(html.slice(tagStart, tagStart + 120))
+})
+if (!loaderInExternalJs && !loaderInHtmlModule) {
+  fail('dist is missing a deferred/module lazy zh body font loader (fonts/body/misans.css reference)')
+}
+
 if (failures.length) {
   console.error('[astro-dist] static boundary check failed:')
   for (const message of failures) console.error('  - ' + message)
@@ -128,6 +189,6 @@ if (failures.length) {
 
 const htmlCount = files.filter(file => file.endsWith('.html')).length
 console.log(
-  `[astro-dist] OK: ${files.length} static files, ${routeCount} static routes, ${htmlCount} HTML documents; ` +
+  `[astro-dist] OK: ${files.length} static files, ${routeCount} sitemap routes, ${htmlCount} HTML documents; ` +
   'index/404/sitemap/robots/indexes present; no server, Nuxt, Cloudflare or cloud-functions artifact.'
 )

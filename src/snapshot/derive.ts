@@ -100,19 +100,33 @@ function positiveInt(value: number | undefined, fallback: number): number {
   return Number.isInteger(value) && (value as number) > 0 ? value as number : fallback
 }
 
+interface Paginated<T> {
+  items: T[]
+  page: number
+  pages: number
+  total: number
+}
+
+/** 归档与案例共用的分页切片规则：page/pageSize 必须是正整数，空集合的 pages 为 0。 */
+function paginate<T>(items: T[], options: { page?: number; pageSize?: number }, defaultPageSize: number): Paginated<T> {
+  const page = positiveInt(options.page, 1)
+  const pageSize = positiveInt(options.pageSize, defaultPageSize)
+  const total = items.length
+  const pages = total === 0 ? 0 : Math.ceil(total / pageSize)
+  return {
+    items: items.slice((page - 1) * pageSize, page * pageSize),
+    page,
+    pages,
+    total
+  }
+}
+
 export function featuredArchive(snapshot: PortalSnapshot, locale: PortalLocale, options: FeaturedArchiveOptions = {}): FeaturedArchiveResult {
   const sort = options.sort === 'hot' ? 'hot' : 'latest'
   const ordered = sort === 'hot' ? featuredListHot(snapshot, locale) : featuredList(snapshot, locale)
   const filtered = options.category ? ordered.filter(item => item.category === options.category) : ordered
-  const page = positiveInt(options.page, 1)
-  const pageSize = positiveInt(options.pageSize, 9)
-  const total = filtered.length
-  const pages = total === 0 ? 0 : Math.ceil(total / pageSize)
   return {
-    items: filtered.slice((page - 1) * pageSize, page * pageSize),
-    page,
-    pages,
-    total,
+    ...paginate(filtered, options, 9),
     sort
   }
 }
@@ -221,14 +235,5 @@ export function queryCases(summaries: RawCaseStory[], query: CasesQuery = {}): C
     ].join(' ').toLowerCase()
     return haystack.includes(keyword)
   })
-  const page = positiveInt(query.page, 1)
-  const pageSize = positiveInt(query.pageSize, 12)
-  const total = filtered.length
-  const pages = total === 0 ? 0 : Math.ceil(total / pageSize)
-  return {
-    items: filtered.slice((page - 1) * pageSize, page * pageSize),
-    page,
-    pages,
-    total
-  }
+  return paginate(filtered, query, 12)
 }

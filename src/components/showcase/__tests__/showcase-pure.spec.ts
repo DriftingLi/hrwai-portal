@@ -4,6 +4,7 @@ import type { PortalProduct } from '../../../catalog/types'
 import { caseSummaries, queryCases } from '../../../snapshot/derive'
 import { createPortalContext, type PortalContext } from '../../../snapshot/runtime'
 import { queryCasesClient } from '../case-query'
+import { showcaseQueryActive, showcaseRobots } from '../query-seo'
 import {
   caseStoryGroups, productStoryGroups, relatedCasesForStory, solutionRelatedSolutions, solutionStoryGroups
 } from '../relations'
@@ -39,6 +40,21 @@ it('client case query matches the build-time queryCases semantics', async () => 
   }
   expect(queryCasesClient(stories, { category: 'excavators' }).items.map(story => story.code)).toEqual(['case-002'])
   expect(queryCasesClient(stories, { q: 'NTE240' }).items.map(story => story.code)).toEqual(['case-001'])
+})
+
+it('keeps showcase base pages indexable while any legacy filter/page query is noindex,follow', () => {
+  expect(showcaseRobots('case-index', '')).toBe('index,follow')
+  expect(showcaseQueryActive('case-index', '')).toBe(false)
+  for (const search of ['?page=2', '?page=1', '?type=delivery', '?country=CL', '?industry=mining', '?category=excavators', '?q=NTE240']) {
+    expect(showcaseQueryActive('case-index', search), search).toBe(true)
+    expect(showcaseRobots('case-index', search), search).toBe('noindex,follow')
+  }
+  expect(showcaseRobots('case-index', '?utm_source=x')).toBe('index,follow')
+  expect(showcaseRobots('solution-index', '')).toBe('index,follow')
+  expect(showcaseRobots('solution-index', '?industry=mining')).toBe('noindex,follow')
+  expect(showcaseRobots('solution-index', '?type=delivery')).toBe('index,follow')
+  expect(showcaseRobots('case-detail', '?page=2')).toBe('index,follow')
+  expect(showcaseRobots('solution-detail', '?industry=mining')).toBe('index,follow')
 })
 
 it('builds solution guide groups and points from snapshot products', async () => {

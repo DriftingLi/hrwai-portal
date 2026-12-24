@@ -4,7 +4,7 @@
 - 日期：2026-10-23
 - 关联：首屏白屏诊断（首页加载短暂白屏）、ADR-0005（当前静态架构）
 
-> 2026-12-24 修订（ADR-0005）：核心首屏决策继续沿用；Nuxt/unhead 专属实现细节与 `/_nuxt/*` 缓存规则仅作历史记录。当前关键 CSS 位于 `src/styles/critical-css.ts`，hero 字体生成物为 `assets/css/hero-fonts.css`、`config/heroTitleFonts.ts` 与 `public/fonts/hero/*`，缓存规则见 `edgeone.json` 与 `docs/edgeone-runtime.md`。
+> 2026-12-24 修订（ADR-0005）：核心首屏决策继续沿用；Nuxt/unhead 专属实现细节、`/_nuxt/*` 规则与旧 `/fonts/site/*` 方案仅作历史记录（`public/fonts/site/`、`scripts/gen-site-fonts.mjs`、`config/siteFonts.ts` 均已不存在）。当前关键 CSS 位于 `src/styles/critical-css.ts`，hero 字体生成物为 `assets/css/hero-fonts.css`、`config/heroTitleFonts.ts` 与 `public/fonts/hero/*`；中文正文 MiSans Regular/Demibold 由 `scripts/gen-body-fonts.mjs` 生成到 `public/fonts/body/`，由布局模块脚本在首屏后按需注入 `/fonts/body/misans.css`。缓存规则见 `edgeone.json` 与 `docs/edgeone-runtime.md`。
 
 ## Context
 
