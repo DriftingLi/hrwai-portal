@@ -1,0 +1,20 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import ProductDetailPage from './ProductDetailPage.vue'
+import type { PortalLocale } from '../../i18n/locale'
+import { loadPortalContext } from '../../snapshot/runtime'
+import { productDetailRouteView } from './views'
+
+interface Props {
+  locale: PortalLocale
+  code: string
+}
+const { locale, code } = Astro.props
+const ctx = await loadPortalContext()
+const result = productDetailRouteView(ctx, locale, code)
+if (!result) throw new Error(`Unknown product code: ${code}`)
+const { props, view } = result
+---
+<PortalLayout site={ctx.config} seo={props.seo}>
+  <ProductDetailPage client:load {...view} />
+</PortalLayout>

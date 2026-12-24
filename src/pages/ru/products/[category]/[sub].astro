@@ -1,0 +1,7 @@
+---
+import ProductCatalogRoute from '../../../../components/product/ProductCatalogRoute.astro'
+import { catalogStaticPaths } from '../../../../components/product/static-paths'
+export async function getStaticPaths() { return catalogStaticPaths('ru', 'node') }
+const { category, sub } = Astro.props as { category: string; sub: string }
+---
+<ProductCatalogRoute locale="ru" params={{ variant: 'node', primary: category, node: sub }} />

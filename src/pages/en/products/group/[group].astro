@@ -1,0 +1,7 @@
+---
+import ProductCatalogRoute from '../../../../components/product/ProductCatalogRoute.astro'
+import { catalogStaticPaths } from '../../../../components/product/static-paths'
+export async function getStaticPaths() { return catalogStaticPaths('en', 'group') }
+const { group } = Astro.props as { group: string }
+---
+<ProductCatalogRoute locale="en" params={{ variant: 'group', group }} />
