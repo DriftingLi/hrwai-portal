@@ -30,7 +30,9 @@
 - 回源请求不转发任何浏览器请求头（Cookie、Authorization、自定义头、客户端伪造的 `X-Origin-Token` 一律丢弃），
   只重建最小请求头，并用部署环境中的 `PORTAL_API_ORIGIN_TOKEN` 注入 `X-Origin-Token`。
 - `PORTAL_API_BASE` 与 `PORTAL_API_ORIGIN_TOKEN` 均从 `context.env`（EdgeOne Makers 控制台环境变量 / Secret）读取；
-  任一缺失或非法（非绝对 http(s) 地址、token 含空白/控制字符等）返回脱敏 `503`，不会回源。
+  两者先去除首尾空白，基址再去除尾斜杠（`https://api.example.com///` 归一为 `https://api.example.com`）。
+  归一后任一缺失或非法（基址非绝对 http(s) 地址、带凭据/查询串/片段；token 为空或含内部空白/控制字符等）
+  返回脱敏 `503`，不会回源。
 - 回源使用 `redirect: 'manual'` 与超时控制（默认 8000 ms）；上游返回的任何状态码与响应体都原样保留
   （含 `429`，并保留 `Retry-After`），但上游缓存头会被覆盖为 `no-store`；网络失败返回脱敏 `502`，超时返回脱敏 `504`。
 - 错误响应为脱敏 JSON（`{ code, message }`），不包含上游地址、token、异常信息；处理器不写任何日志，询盘个人数据不会进入日志。
@@ -39,8 +41,8 @@
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `PORTAL_API_BASE` | 是 | 回源后端基址（绝对 http(s) URL，可带路径前缀，不带尾斜杠）；运行期与构建期同名但分别配置 |
-| `PORTAL_API_ORIGIN_TOKEN` | 是（Secret） | 回源鉴权 token；仅注入到回源请求头 `X-Origin-Token`，不进入静态产物与浏览器 |
+| `PORTAL_API_BASE` | 是 | 回源后端基址（绝对 http(s) URL，可带路径前缀；首尾空白忽略、尾斜杠归一化去除）；运行期与构建期同名但分别配置 |
+| `PORTAL_API_ORIGIN_TOKEN` | 是（Secret） | 回源鉴权 token；首尾空白忽略，内部必须只含可见 ASCII；仅注入到回源请求头 `X-Origin-Token`，不进入静态产物与浏览器 |
 
 未配置时两个写接口都会安全失败（503），不会把未鉴权请求发到后端。
 
@@ -61,28 +63,36 @@
 ## `edgeone.json` 配置说明
 
 - 构建/输出：`buildCommand` 为 `npm run build && node scripts/verify-astro-dist.mjs`（`prebuild` 会先运行
-  `npm run gen:hero-fonts` 重建并校验 hero 字体子集生成物）；`installCommand` 为 `npm ci`；
+  `npm run gen:hero-fonts` 重建 hero 字体子集生成物，并运行 `npm run gen:body-fonts` 从 `misans` 生成
+  按需加载的中文正文样式 `/fonts/body/misans.css` 与对应 woff2 切片）；`installCommand` 为 `npm ci`；
   `nodeVersion` 为 `22.17.1`（与 CI 的 Node 22.17.1 矩阵一致；`package.json` engines 为 `>=22.12.0`）；
   `outputDirectory` 为 `./dist`。构建后校验脚本确保 `dist/` 含 `index.html`、`404.html`、`sitemap.xml`、
-  `robots.txt`、百度验证文件、三语首页与资讯/产品/案例/方案入口、`indexes/*.json`，且 `indexes/routes.json`
-  里枚举的每条路由都有对应静态 HTML；同时禁止 `server`、`cloud-functions`、`functions`、`edge-functions`、
+  `robots.txt`、百度验证文件、三语首页与资讯/产品/案例/方案入口、运行期索引 `indexes/products.json`、
+  `indexes/featured-zh/en/ru.json`、`indexes/cases.json`，且 `sitemap.xml` 里枚举的每条路由都有对应静态 HTML；
+  同时禁止 `site.json` / `routes.json` 等非运行期索引进入产物（站点/后端配置不对外输出），并禁止 `server`、`cloud-functions`、`functions`、`edge-functions`、
   `_worker.js`、`_nuxt`、`_headers`、`_redirects`、`_routes.json`、`wrangler.jsonc`、`.mjs` 非 `_astro` 脚本以及
   `__NUXT__` / `/_nuxt/` / `cloudflare_module` 等遗留标记出现在产物中。
+  同时校验 `dist/fonts/body/misans.css` 含 MiSans Regular/Demibold 且引用的 woff2 切片齐全，
+  初始 HTML 不静态链接该样式表或内联这两个字重（只允许 deferred/module 加载器引用它）。
 - 静态重定向 `redirects`（仅路径型，不匹配 query）：
   - 隐藏资讯分类：`/news/exam`、`/news/notice`（含尾斜杠）→ `/news`，`302`；
   - 确定性旧产品分类（`mall-c152` 合并入 `attachments-accessories/mall-c151`，含三语前缀与尾斜杠）：
     `/products/attachments-accessories/mall-c152`、`/products/mall-c152` → `/{locale?}/products/attachments-accessories/mall-c151`，`301`。
   - 依赖 query 的 `?category=mall-c152` 兼容只在根中间件中处理，不写入静态 redirects。
-- 响应头 `headers`（规则互不重叠，不依赖平台对多条命中规则的先后顺序；未使用 `/*` 兜底规则以免覆盖函数响应头）：
+- 响应头 `headers`（规则按路径集合互不重叠，不依赖平台对多条命中规则的先后顺序；未使用 `/*` 或 `/*.html` 兜底规则，
+  以免覆盖函数响应头或与语言前缀规则重叠。契约测试逐条校验任意两条规则不重叠，并校验 `enumerateStaticRoutes` 的
+  每条路由及其 `/index.html` 文档恰好命中一条 HTML 重新验证规则）：
   - `/`：`Cache-Control: private, no-store` + `Vary: Accept-Language, Cookie`；
   - `/api/*`：`Cache-Control: no-store`（与 Edge Functions 自身响应头一致，双重保证）；
-  - `/_astro/*`、`/fonts/site/*`：`public, max-age=31536000, immutable`（构建产物带内容哈希）；
-  - `/fonts/hero/*`、`/images/*`：`public, max-age=86400, stale-while-revalidate=604800`；
-  - HTML 页面路径（`/*.html`、`/zh`、`/en`、`/en/*`、`/ru`、`/ru/*`、`/news*`、`/products*`、`/content*`、`/cases*`、`/solutions*`）、
+  - `/_astro/*`：`public, max-age=31536000, immutable`（构建产物带内容哈希）；
+  - `/fonts/hero/*`、`/fonts/body/*`、`/images/*`：`public, max-age=86400, stale-while-revalidate=604800`（`/fonts/body/misans.css` 由中文页面首屏后注入，不阻塞渲染）；
+  - HTML 页面路径（`/zh`、`/zh/*`、`/en`、`/en/*`、`/ru`、`/ru/*`、`/news`、`/news/*`、`/products`、`/products/*`、
+    中文产品详情前缀 `/product/*`、`/content/*`、`/cases`、`/cases/*`、`/solutions`、`/solutions/*`，以及静态文件
+    `/index.html`、`/404.html`、`/baidu_verify_codeva-XN3yApWheb.html`）、
     静态索引 `/indexes/*`、`/sitemap.xml`、`/robots.txt`：`public, max-age=0, must-revalidate`（可重新验证，部署后立即生效）。
   - 所有 header key/value 满足平台限制（key 仅字母数字与 `-`，value ASCII 且 1–1000 字符），条目数 ≤ 30。
-- 边缘缓存 `caches`（沿用旧 EdgeOne 规则并替换为 Astro 产物路径）：`/_astro/*`、`/fonts/site/*` 为 31536000 秒；
-  `/fonts/hero/*`、`/images/*` 为 86400 秒；不设置全站 `/*` 缓存规则，HTML/索引按响应头与平台默认 `max-age=0` 保持新鲜。
+- 边缘缓存 `caches`（沿用旧 EdgeOne 规则并替换为 Astro 产物路径）：`/_astro/*` 为 31536000 秒；
+  `/fonts/hero/*`、`/fonts/body/*`、`/images/*` 为 86400 秒；不设置全站 `/*` 缓存规则，HTML/索引按响应头与平台默认 `max-age=0` 保持新鲜。
 
 ## 静态端点与页面
 

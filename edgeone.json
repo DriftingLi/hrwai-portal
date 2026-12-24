@@ -118,16 +118,16 @@
       ]
     },
     {
-      "source": "/fonts/site/*",
+      "source": "/fonts/hero/*",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },
     {
-      "source": "/fonts/hero/*",
+      "source": "/fonts/body/*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -145,43 +145,16 @@
       ]
     },
     {
-      "source": "/*.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/sitemap.xml",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/robots.txt",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/indexes/*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/zh",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/zh/*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -262,7 +235,7 @@
       ]
     },
     {
-      "source": "/content",
+      "source": "/product/*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -314,6 +287,60 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/404.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/baidu_verify_codeva-XN3yApWheb.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/indexes/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "caches": [
@@ -322,11 +349,11 @@
       "cacheTtl": 31536000
     },
     {
-      "source": "/fonts/site/*",
-      "cacheTtl": 31536000
+      "source": "/fonts/hero/*",
+      "cacheTtl": 86400
     },
     {
-      "source": "/fonts/hero/*",
+      "source": "/fonts/body/*",
       "cacheTtl": 86400
     },
     {

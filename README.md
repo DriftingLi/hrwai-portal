@@ -11,7 +11,7 @@
 - **Astro 7**（`output: 'static'`，`build.format: 'directory'`）+ `@astrojs/vue`；没有 SSR adapter。
 - **Vue 3 islands**：导航、轮播、统计、产品搜索/筛选/图库、询盘、资讯归档、文章目录/主题/灯箱、Word 正文、案例/方案筛选与图库；组件显式导入 Vue API，不使用 Nuxt 自动导入或整页客户端路由。
 - **构建期快照**：`src/snapshot/` 负责拉取/校验/派生；生产构建从 `PORTAL_API_BASE` 的公开 API 拉取，失败即构建失败（不会发布空站）；CI 与本地 fixture 构建使用固定快照，不访问真实后端。
-- **静态索引**：`dist/indexes/` 下的 `site.json`、`products.json`、`featured-zh/en/ru.json`、`cases.json`、`routes.json` 由同一份快照生成，CDN 直接提供。
+- **静态索引**：`dist/indexes/` 只交付运行期查询需要的 `products.json`、`featured-zh/en/ru.json`、`cases.json`（同一份快照生成，CDN 直接提供）；站点配置不写入公开 JSON，路由清单由构建校验使用 sitemap 而非公开索引。
 - **运行期写接口**：仅 `POST /api/portal/inquiries` 与 `POST /api/featured-content/:id/view`，见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
 - **测试**：Vitest（Node + happy-dom）覆盖纯业务规则、快照/路由/SEO、Vue islands 交互、Edge 代理处理器、中间件、`edgeone.json` 契约与仓库/产物边界。
 - **Node.js**：`>=22.12.0`（Astro 7 要求；EdgeOne Makers 构建固定 `22.17.1`，见 `edgeone.json`）。
@@ -53,7 +53,7 @@ docs/               EdgeOne 运行期/部署说明与 ADR
 | --- | --- | --- |
 | `PORTAL_SITE_URL` | 是 | canonical / OG / hreflang / sitemap / robots 使用的站点基址（如 `https://www.hrwai.cn`）；裸域会自动补 `www.`。缺失时构建失败 |
 | `PORTAL_SNAPSHOT_MODE` | 否 | `api`（默认，生产构建从公开 API 拉取并校验）或 `fixture`（仅本地/CI 固定快照，不访问真实后端） |
-| `PORTAL_API_BASE` | api 模式必填 | 公开后端绝对 http(s) 基址；Edge Functions 运行期也读取同名变量，但两者分别在构建/运行环境配置 |
+| `PORTAL_API_BASE` | api 模式必填 | 公开后端绝对 http(s) 基址；首尾空白忽略、尾斜杠归一化去除；Edge Functions 运行期也读取同名变量，但两者分别在构建/运行环境配置 |
 | `PORTAL_MEDIA_BASE` | 否 | 后端 `/static`、`/uploads` 等媒体的公开 CDN/回源基址；缺省沿用 `PORTAL_API_BASE` |
 | `PORTAL_TRAINING_URL` | 否 | 培训站入口，缺省 `https://training.gdyidao.cn` |
 | `PORTAL_ICP` | 否 | 页脚 ICP 备案号；留空使用默认值，显式设为空字符串则不输出备案信息 |
@@ -64,8 +64,8 @@ docs/               EdgeOne 运行期/部署说明与 ADR
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `PORTAL_API_BASE` | 是 | Edge Functions 回源后端基址（绝对 http(s) URL，可带路径前缀，不带尾斜杠） |
-| `PORTAL_API_ORIGIN_TOKEN` | 是（Secret） | 回源鉴权 token；Edge Functions 先删除客户端同名头，再仅注入部署环境中的 `X-Origin-Token`；留空或非法时写接口安全失败 503，不回源 |
+| `PORTAL_API_BASE` | 是 | Edge Functions 回源后端基址（绝对 http(s) URL，可带路径前缀，不带凭据/查询串/片段）；首尾空白忽略，尾斜杠归一化去除 |
+| `PORTAL_API_ORIGIN_TOKEN` | 是（Secret） | 回源鉴权 token；首尾空白忽略后必须非空且只含可见 ASCII（内部空白/控制字符非法）；Edge Functions 先删除客户端同名头，再仅注入部署环境中的 `X-Origin-Token`；留空或非法时写接口安全失败 503，不回源 |
 
 不要提交真实 token，不要打印到日志或放入任何 `PUBLIC_` / 前端可见配置。最小权限：token 只应允许调用询盘与阅读量计数相关的回源接口。
 
@@ -87,12 +87,13 @@ npm ci
 # 以下二选一：
 # 1) 不依赖真实后端：fixture 快照 + 默认站点地址
 npm run dev:fixture          # Astro dev（fixture 模式）
-# 2) 连接公开后端（在 .env 中配置 PORTAL_SITE_URL / PORTAL_API_BASE 等）
+# 2) 连接公开后端：复制 .env.example 为 .env 并填写 PORTAL_SITE_URL / PORTAL_API_BASE 等
+#    （astro.config.mjs 会在 dev/build 加载项目根 .env；已导出的 shell 环境变量优先）
 npm run dev                  # Astro dev
 
 npm test                     # Vitest（单测 + Edge/中间件/配置/边界契约）
 npm run typecheck            # Astro/Vue/TS 类型检查 + Edge Functions/中间件严格 TS 检查
-npm run build:fixture        # 固定快照静态构建（含 gen:hero-fonts 前置钩子），产出 dist/
+npm run build:fixture        # 固定快照静态构建（含 gen:hero-fonts / gen:body-fonts 前置钩子），产出 dist/
 node scripts/verify-astro-dist.mjs   # 产物边界 + 路由/关键静态文件校验
 npm run preview              # 本地预览已构建的 dist/
 ```
@@ -104,6 +105,8 @@ PORTAL_SITE_URL=https://www.hrwai.cn PORTAL_API_BASE=https://api.example.com npm
 node scripts/verify-astro-dist.mjs
 ```
 
+`npm run dev` / `npm run build` 会在启动时把项目根目录 `.env` 载入 `process.env`（Astro 自身不会把 `.env` 写入 `process.env`）；已有的 shell/CI 环境变量优先于 `.env`。`.env` 已被 `.gitignore` 忽略，不要提交真实 token。
+
 ### Hero 字体生成物
 
 Hero 标题唯一来源是 `src/site/hero-titles.json`。修改标题或字体包后运行：
@@ -114,13 +117,15 @@ npm run gen:hero-fonts
 
 会重写并入库：`public/fonts/hero/*`（子集 woff2）、`assets/css/hero-fonts.css`、`config/heroTitleFonts.ts`。`npm run build` 的 `prebuild` 与 `npm run build:fixture` 的 `prebuild:fixture` 钩子会自动重新生成；CI 检查这些路径无漂移。
 
+中文正文 MiSans Regular/Demibold 由 `npm run gen:body-fonts` 从 `misans` 包生成到 `public/fonts/body/`（不入库，由 `prebuild` / `predev` 钩子生成）；`PortalLayout` 的模块脚本在 zh-CN 页面首屏后按需注入 `/fonts/body/misans.css`，不进入阻塞样式表，en/ru 页面不加载。
+
 ## 构建与部署（EdgeOne Makers 静态托管）
 
 - `edgeone.json` 是唯一部署配置：`installCommand: npm ci`、`buildCommand: npm run build && node scripts/verify-astro-dist.mjs`、`outputDirectory: ./dist`、`nodeVersion: 22.17.1`。
 - 构建产物只有静态文件与 `indexes/*.json`；没有 SSR adapter、没有 Node.js Cloud Functions、没有 Nitro/Cloudflare `_headers` 等遗留文件。`scripts/verify-astro-dist.mjs` 强制检查路由完整性、关键静态页面（`index.html`、`404.html`、`sitemap.xml`、`robots.txt`、三语首页、资讯/产品/案例/方案入口、百度验证文件）以及禁止的服务端/Nuxt/Cloudflare/Cloud Functions 产物。
 - 静态重定向在 `edgeone.json` 的 `redirects`：隐藏资讯分类 `/news/exam`、`/news/notice` → `/news`（302）；确定性的旧产品分类 `mall-c152` 合并路径（含三语前缀）→ `.../attachments-accessories/mall-c151`（301）。依赖 query 的 `?category=mall-c152` 由根 `middleware.ts` 做 301。
 - 根路径 `/` 由 `middleware.ts` 按 Cookie `portal_locale` → `Accept-Language` → 地区（Makers geo）302 到 `/zh` / `/en` / `/ru`，响应 `Cache-Control: private, no-store`、`Vary: Accept-Language, Cookie`；无中间件时由静态 `dist/index.html` 做浏览器端兜底跳转并给出三语可点击链接。
-- 缓存策略：`/api/*` 一律 `no-store`（Edge Functions 自身也强制）；`/_astro/*`、`/fonts/site/*` 内容哈希一年 immutable；`/fonts/hero/*`、`/images/*` 一天 + 一周 SWR；HTML 页面、`/indexes/*`、`sitemap.xml`、`robots.txt` 为 `public, max-age=0, must-revalidate`，保证新部署后 HTML 与静态索引一起刷新。完整规则与边界见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
+- 缓存策略：`/api/*` 一律 `no-store`（Edge Functions 自身也强制）；`/_astro/*` 内容哈希一年 immutable；`/fonts/hero/*`、`/fonts/body/*`、`/images/*` 一天 + 一周 SWR；HTML 页面（含 `/product/*` 与 `/zh/*`）、`/indexes/*`、`sitemap.xml`、`robots.txt` 为 `public, max-age=0, must-revalidate`，保证新部署后 HTML 与静态索引一起刷新。header 规则按路径集合互不重叠，构建守卫逐条校验每条静态路由与 HTML 文件恰好命中一条规则。完整规则与边界见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
 - Edge Functions 只暴露两个写接口（`POST /api/portal/inquiries` 与 `POST /api/featured-content/:id/view`），不提供通用 `/api/**` 或 `/static/**` 代理；回源令牌只来自 Makers Secret。Edge Functions 使用独立的调用次数/CPU 时间额度，目标是让 Cloud Functions 调用次数与 GB-s 相对基线 **不增加（目标 0）**。
 
 ### 管理员手动发布流程（官网待更新）

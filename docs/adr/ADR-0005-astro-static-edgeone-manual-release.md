@@ -20,7 +20,7 @@
 
 1. **Astro 7 静态优先**：`astro.config.mjs` 使用 `output: 'static'` 与目录式构建，不配置 SSR adapter。交互保留为 `@astrojs/vue` islands（导航、轮播、统计、目录搜索/筛选、产品详情/图库、询盘、归档、文章目录/主题/灯箱、docx 预览、案例/方案）；不使用整页客户端路由或 Nuxt 自动导入。Node.js 构建环境要求 `>=22.12.0`，EdgeOne 构建版本固定 `22.17.1`（`edgeone.json`）。
 2. **构建期快照与 fail-closed**：构建首先从公开 API 拉取产品清单/详情、精选内容和案例所需数据，形成带版本的快照并经 schema 校验；生产构建在接口不可达、数据非法或无法枚举必需页面时直接失败，保留 EdgeOne 上一次成功部署，不发布降级空站。CI 与本地 fixture 构建使用固定快照，不访问真实后端。
-3. **静态交付与静态查询索引**：构建期生成全部有效路由的三语静态 HTML（首页、资讯归档/分类、文章、产品总览/分类/深层分类/旧分组/详情、案例与方案列表/详情）、`sitemap.xml`、`robots.txt`、静态 `404.html`、根路径兜底 `index.html` 与 `indexes/*.json`（site / products / featured-zh/en/ru / cases / routes）。浏览器搜索、筛选、分页读取静态索引并更新 URL query；不再请求任何公开读 API。后端返回的媒体 URL 解析为可直接访问的 CDN 或公开 HTTPS 绝对地址，不代理 `/static/**` 或产品图片。
+3. **静态交付与静态查询索引**：构建期生成全部有效路由的三语静态 HTML（首页、资讯归档/分类、文章、产品总览/分类/深层分类/旧分组/详情、案例与方案列表/详情）、`sitemap.xml`、`robots.txt`、静态 `404.html`、根路径兜底 `index.html` 与运行期查询索引 `indexes/*.json`（products / featured-zh/en/ru / cases）。浏览器搜索、筛选、分页读取静态索引并更新 URL query；不再请求任何公开读 API。站点配置与构建路由清单不进入公开索引（构建校验改用 `sitemap.xml` 覆盖路由）。后端返回的媒体 URL 解析为可直接访问的 CDN 或公开 HTTPS 绝对地址，不代理 `/static/**` 或产品图片。
 4. **运行期只保留两个写接口与窄中间件**：
    - `POST /api/portal/inquiries`（同源 JSON、体积限制、剥离客户端同名头后注入部署环境 token、保留上游状态码含 429、no-store，不记录询盘个人信息）；
    - `POST /api/featured-content/:id/view`（仅正整数文章 id 的 POST 计数代理，no-store）；

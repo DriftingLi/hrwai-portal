@@ -52,6 +52,11 @@ const showFooter = !isProductDetailPath(currentPath)
       </main>
       {showFooter && <PortalSiteFooter client:idle locale={seo.locale} icp={site.icp} />}
     </div>
+    <script>
+      import { scheduleZhBodyFonts } from '../site/body-fonts'
+      // 中文正文 MiSans 在首屏之后按需加载，不阻塞渲染；en/ru 页面不加载。
+      scheduleZhBodyFonts()
+    </script>
   </body>
 </html>
 

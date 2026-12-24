@@ -18,7 +18,8 @@ export const STATIC_URLS: SitemapUrl[] = [
   ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key })),
   ...portalLocales.flatMap((locale) => [
     { loc: productCatalogPaths[locale] },
-    ...equipmentCategoryKeys.map((key) => ({ loc: productCategoryPath(locale, key) })),
+    ...[...new Set([...equipmentCategoryKeys, ...productCatalogCategories.map(category => category.key)])]
+      .map((key) => ({ loc: productCategoryPath(locale, key) })),
     ...productGroups.map(({ key }) => ({ loc: productGroupPath(locale, key) })),
     ...productCatalogCategories.flatMap(({ key }) =>
       productCategoryDescendants(key).map(node => ({ loc: productNodePath(locale, key, node.key) }))

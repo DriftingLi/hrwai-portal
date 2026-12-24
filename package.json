@@ -4,18 +4,21 @@
   "type": "module",
   "scripts": {
     "build": "astro build",
-    "prebuild": "npm run gen:hero-fonts",
+    "prebuild": "npm run gen:hero-fonts && npm run gen:body-fonts",
     "dev": "astro dev",
+    "predev": "npm run gen:body-fonts",
     "preview": "astro preview",
     "build:fixture": "node scripts/astro-fixture.mjs build",
-    "prebuild:fixture": "npm run gen:hero-fonts",
+    "prebuild:fixture": "npm run gen:hero-fonts && npm run gen:body-fonts",
     "dev:fixture": "node scripts/astro-fixture.mjs dev",
+    "predev:fixture": "npm run gen:body-fonts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "npm run typecheck:astro && npm run typecheck:edge",
     "typecheck:astro": "astro check --tsconfig tsconfig.astro.json",
     "typecheck:edge": "tsc -p tsconfig.edge.json",
-    "gen:hero-fonts": "node scripts/gen-hero-fonts.mjs"
+    "gen:hero-fonts": "node scripts/gen-hero-fonts.mjs",
+    "gen:body-fonts": "node scripts/gen-body-fonts.mjs"
   },
   "dependencies": {
     "@astrojs/vue": "^7.1.7",

@@ -53,8 +53,10 @@ describe('news/article page props', () => {
       canonical: 'https://www.hrwai.cn/news/company',
       description: '公司动态、行业新闻与产品资讯。'
     })
-    expect(headOf(company).alternates).toEqual([])
-    expect(headOf(company).xDefault).toBeUndefined()
+    expect(headOf(company).alternates).toEqual([
+      { hreflang: 'zh-CN', href: 'https://www.hrwai.cn/news/company' }
+    ])
+    expect(headOf(company).xDefault).toBe('https://www.hrwai.cn/news/company')
     expect(headOf(company).openGraph.image).toBe('https://www.hrwai.cn/images/equipment/nte240.webp')
     const breadcrumb = JSON.parse(headOf(company).jsonLd[0]!)
     expect(breadcrumb['@type']).toBe('BreadcrumbList')
@@ -78,6 +80,10 @@ describe('news/article page props', () => {
       canonical: 'https://www.hrwai.cn/content/101',
       openGraph: expect.objectContaining({ type: 'article' })
     })
+    expect(headOf(props).alternates).toEqual([
+      { hreflang: 'zh-CN', href: 'https://www.hrwai.cn/content/101' }
+    ])
+    expect(headOf(props).xDefault).toBe('https://www.hrwai.cn/content/101')
     expect(headOf(props).openGraph.image).toBe('https://www.hrwai.cn/images/hero-roads-800.webp')
     const ld = JSON.parse(headOf(props).jsonLd[0]!)
     expect(ld).toMatchObject({ '@type': 'Article', headline: '公司动态一', inLanguage: 'zh-CN' })
@@ -88,6 +94,11 @@ describe('news/article page props', () => {
     expect(docx.article.renderedContent).toBe('')
     expect(buildArticlePageProps(ctx, 'en', 101)).toBeUndefined()
     expect(buildArticlePageProps(ctx, 'zh', 999)).toBeUndefined()
+    const enArticle = buildArticlePageProps(ctx, 'en', 201)!
+    expect(headOf(enArticle).alternates).toEqual([
+      { hreflang: 'en', href: 'https://www.hrwai.cn/en/content/201' }
+    ])
+    expect(headOf(enArticle).xDefault).toBe('https://www.hrwai.cn/en/content/201')
   })
 })
 
@@ -193,5 +204,43 @@ describe('cases/solutions page props', () => {
       expect(props, route.path).toBeDefined()
       expect(props!.locale).toBe(route.locale)
     }
+  })
+
+  it('gives every indexable static route canonical, index,follow robots and only real reciprocal hreflang/x-default targets', () => {
+    const routes = enumerateStaticRoutes(ctx.snapshot)
+    const heads = new Map<string, ReturnType<typeof headOf>>()
+    for (const route of routes) {
+      const props = buildPagePropsForRoute(ctx, route)!
+      heads.set(route.path, headOf(props))
+    }
+    const existing = new Set([...heads.keys(), '/'])
+    for (const [path, head] of heads) {
+      const canonicalPath = new URL(head.canonical).pathname
+      expect(existing.has(canonicalPath), path + ' canonical ' + canonicalPath).toBe(true)
+      if (canonicalPath !== path) {
+        // 历史分类/旧分组别名仍生成静态页，但 canonical 合并到对应一级分类页。
+        const route = routes.find(item => item.path === path)!
+        expect(route.kind, path).toBe('product-catalog')
+        expect(route.kind === 'product-catalog' ? ['category', 'group'] : [], path).toContain(route.kind === 'product-catalog' ? route.variant : '')
+      }
+      expect(head.robots, path).toBe('index,follow')
+      expect(head.alternates.length, path).toBeGreaterThan(0)
+      expect(head.alternates.some(alt => alt.href === head.canonical), path).toBe(true)
+      expect(head.xDefault, path).toBeTruthy()
+      expect(existing.has(new URL(head.xDefault!).pathname), path + ' x-default').toBe(true)
+      for (const alternate of head.alternates) {
+        const targetPath = new URL(alternate.href).pathname
+        expect(existing.has(targetPath), `${path} -> ${alternate.hreflang} ${targetPath}`).toBe(true)
+        const target = heads.get(targetPath)
+        expect(target, path + ' -> ' + targetPath).toBeDefined()
+        expect(target!.alternates.some(alt => alt.href === head.canonical), `${path} <-> ${targetPath}`).toBe(true)
+      }
+    }
+    // 只有确实拥有跨语言对应页的页面声明三语成组；不存在的 en/ru 分类页与文章翻译不会被伪造。
+    expect(heads.get('/zh')!.alternates).toHaveLength(3)
+    expect(heads.get('/news/company')!.alternates).toHaveLength(1)
+    expect(heads.get('/content/101')!.alternates).toHaveLength(1)
+    expect(heads.get('/en/content/201')!.alternates.map(alt => alt.hreflang)).toEqual(['en'])
+    expect(heads.get('/products/drill-rigs')!.canonical).toBe('https://www.hrwai.cn/products/mining')
   })
 })

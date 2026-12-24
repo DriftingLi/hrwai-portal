@@ -20,6 +20,7 @@ describe('enumerateStaticRoutes', () => {
       '/news', '/en/news', '/ru/news', '/news/company', '/news/industry', '/news/product', '/news/news',
       '/content/101', '/content/106', '/en/content/201', '/ru/content/301',
       '/products', '/en/products', '/ru/products', '/products/excavators', '/products/group/forklifts',
+      '/products/mining', '/en/products/mining', '/ru/products/mining',
       '/products/excavators/mall-c253', '/products/specialty-trucks/mining-trucks',
       '/product/nte240', '/en/product/sy75c', '/ru/product/zgyx-420ta-1',
       '/cases', '/en/cases', '/ru/cases', '/cases/mining-fleet', '/ru/cases/port-project',
@@ -70,11 +71,14 @@ describe('sitemap data source', () => {
 })
 
 describe('buildStaticIndexes', () => {
-  it('emits client query indexes and a route manifest from one context', async () => {
+  it('emits only runtime query indexes and never exposes build config or a route manifest', async () => {
     const context = await createPortalContext(env)
     const indexes = buildStaticIndexes(context)
-    expect(Object.keys(indexes)).toEqual(['site', 'products', 'featured-zh', 'featured-en', 'featured-ru', 'cases', 'routes'])
-    expect(indexes.site).toMatchObject({ version: 1, siteUrl: 'https://www.hrwai.cn', apiBase: '', mediaBase: '', trainingUrl: 'https://training.gdyidao.cn', icp: '粤ICP备2026161235号-1' })
+    expect(Object.keys(indexes)).toEqual(['products', 'featured-zh', 'featured-en', 'featured-ru', 'cases'])
+    const serialized = JSON.stringify(indexes)
+    for (const key of ['apiBase', 'mediaBase', 'trainingUrl', 'baiduVerification', 'siteUrl', 'routes']) {
+      expect(serialized, key).not.toContain('"' + key + '"')
+    }
     expect(indexes.products.products).toHaveLength(4)
     expect(indexes.products.counts['mall-c253']).toBe(1)
     expect(indexes.products.covers.excavators).toBe('/images/equipment/sy75c.webp')
@@ -85,7 +89,6 @@ describe('buildStaticIndexes', () => {
     expect(indexes.cases.items[0]!.data.blocks).toEqual([])
     expect(indexes.cases.filters.industry).toContain('mining')
     expect(indexes.cases.industries.map(item => item.id)).toContain('roads')
-    expect(indexes.routes.routes).toHaveLength(routes.length)
     // 必须可 JSON 序列化为静态文件
     expect(JSON.parse(JSON.stringify(indexes)).cases.total).toBe(3)
   })

@@ -113,6 +113,18 @@ describe('POST /api/portal/inquiries edge handler', () => {
     expect(JSON.stringify(upstream.calls[0]!.headers)).not.toContain('forged')
   })
 
+  it('normalizes surrounding whitespace and trailing slashes in runtime base/token env values', async () => {
+    const upstream = fakeFetch(() => jsonResponse('{"code":200,"data":{"sent":true}}'))
+    const response = await handleInquiry({
+      request: inquiryRequest(VALID_BODY),
+      env: { PORTAL_API_BASE: '  https://api.example.test/prefix///  ', PORTAL_API_ORIGIN_TOKEN: '  ' + TOKEN + '  ' }
+    }, { fetch: upstream.fetch })
+    expect(response.status).toBe(200)
+    expect(upstream.calls).toHaveLength(1)
+    expect(upstream.calls[0]!.url).toBe('https://api.example.test/prefix/api/portal/inquiries')
+    expect(upstream.calls[0]!.headers['x-origin-token']).toBe(TOKEN)
+  })
+
   it('never answers with a success status when the backend returns 429 or 502', async () => {
     for (const [status, body] of [[429, '{"code":429,"message":"too many"}'], [502, '{"code":502,"message":"bad gateway"}']] as const) {
       const upstream = fakeFetch(() => jsonResponse(body, status, { 'Cache-Control': 'public, max-age=60', 'Retry-After': '60' }))

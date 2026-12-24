@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { parseBuildEnv } from '../../../config/env'
+import { loadFixtureSnapshot } from '../../../snapshot/fixture'
+import { enumerateStaticRoutes } from '../../../snapshot/routes'
 
 interface RedirectRule { source: string; destination: string; statusCode: number }
 interface HeaderRule { source: string; headers: Array<{ key: string; value: string }> }
@@ -19,6 +22,24 @@ function readRoot(name: string): string {
 }
 
 const config = JSON.parse(readRoot('edgeone.json')) as EdgeOneConfig
+
+function matchesSource(source: string, path: string): boolean {
+  const body = source.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')
+  return new RegExp('^' + body + '$').test(path)
+}
+
+function isWildcard(source: string): boolean {
+  return source.endsWith('/*') && !source.slice(0, -2).includes('*')
+}
+
+function sourcesOverlap(a: string, b: string): boolean {
+  if (!isWildcard(a) && !isWildcard(b)) return a === b
+  if (!isWildcard(a)) return matchesSource(b, a)
+  if (!isWildcard(b)) return matchesSource(a, b)
+  const pa = a.slice(0, -1)
+  const pb = b.slice(0, -1)
+  return pa.startsWith(pb) || pb.startsWith(pa)
+}
 
 describe('edgeone.json deployment boundary', () => {
   it('builds the static Astro output into dist with the fixture-verified Node version', () => {
@@ -62,13 +83,15 @@ describe('edgeone.json deployment boundary', () => {
     expect(bySource.get('/')?.find(header => header.key.toLowerCase() === 'vary')?.value).toContain('Accept-Language')
     expect(cacheControl('/api/*')).toBe('no-store')
     expect(cacheControl('/_astro/*')).toBe('public, max-age=31536000, immutable')
-    expect(cacheControl('/fonts/site/*')).toBe('public, max-age=31536000, immutable')
+    expect(cacheControl('/fonts/site/*')).toBeUndefined()
     expect(cacheControl('/fonts/hero/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    expect(cacheControl('/fonts/body/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
     expect(cacheControl('/images/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
-    for (const source of ['/*.html', '/sitemap.xml', '/robots.txt', '/indexes/*', '/zh', '/en', '/en/*', '/ru', '/ru/*', '/news', '/news/*', '/products', '/products/*', '/content', '/content/*', '/cases', '/cases/*', '/solutions', '/solutions/*']) {
+    for (const source of ['/sitemap.xml', '/robots.txt', '/indexes/*', '/zh', '/zh/*', '/en', '/en/*', '/ru', '/ru/*', '/news', '/news/*', '/products', '/products/*', '/product/*', '/content/*', '/cases', '/cases/*', '/solutions', '/solutions/*', '/404.html', '/index.html', '/baidu_verify_codeva-XN3yApWheb.html']) {
       expect(cacheControl(source), source).toBe('public, max-age=0, must-revalidate')
     }
     expect(bySource.has('/*')).toBe(false)
+    expect(bySource.has('/*.html')).toBe(false)
     expect(config.headers.flatMap(rule => rule.headers).length).toBeLessThanOrEqual(30)
     for (const rule of config.headers) {
       for (const header of rule.headers) {
@@ -80,11 +103,41 @@ describe('edgeone.json deployment boundary', () => {
     }
   })
 
+  it('keeps header sources pairwise non-overlapping and matches every static route and HTML document exactly once', () => {
+    const sources = config.headers.map(rule => rule.source)
+    expect(new Set(sources).size).toBe(sources.length)
+    for (let i = 0; i < sources.length; i += 1) {
+      for (let j = i + 1; j < sources.length; j += 1) {
+        expect(sourcesOverlap(sources[i]!, sources[j]!), sources[i] + ' overlaps ' + sources[j]).toBe(false)
+      }
+    }
+
+    const env = { PORTAL_SITE_URL: 'https://www.hrwai.cn', PORTAL_SNAPSHOT_MODE: 'fixture' }
+    const routes = enumerateStaticRoutes(loadFixtureSnapshot(parseBuildEnv(env)))
+    expect(routes.length).toBeGreaterThan(100)
+    const documents = routes.map(route => route.path + '/index.html')
+    const allPaths = [
+      ...routes.map(route => route.path),
+      ...documents,
+      '/index.html',
+      '/404.html',
+      '/baidu_verify_codeva-XN3yApWheb.html'
+    ]
+    for (const path of allPaths) {
+      const matched = config.headers.filter(rule => matchesSource(rule.source, path))
+      expect(matched.map(rule => rule.source), path).toHaveLength(1)
+      expect(matched[0]!.headers.find(header => header.key.toLowerCase() === 'cache-control')?.value, path).toBe('public, max-age=0, must-revalidate')
+    }
+    // 中文产品详情 `/product/<code>` 过去没有命中规则，必须与其它 HTML 一样可重新验证。
+    expect(matchesSource('/product/*', '/product/nte240')).toBe(true)
+    expect(matchesSource('/product/*', '/products/excavators')).toBe(false)
+  })
+
   it('configures edge cache TTLs adapted from the old EdgeOne rules without a broad catch-all rule', () => {
     expect(config.caches).toEqual([
       { source: '/_astro/*', cacheTtl: 31536000 },
-      { source: '/fonts/site/*', cacheTtl: 31536000 },
       { source: '/fonts/hero/*', cacheTtl: 86400 },
+      { source: '/fonts/body/*', cacheTtl: 86400 },
       { source: '/images/*', cacheTtl: 86400 }
     ])
     for (const rule of config.caches) {
