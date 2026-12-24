@@ -1,8 +1,12 @@
 ---
 import '../styles/portal.css'
 import SeoHead from '../components/SeoHead.astro'
+import PortalNavbar from '../components/site/PortalNavbar.vue'
+import PortalSiteFooter from '../components/site/PortalSiteFooter.vue'
 import type { PortalBuildConfig } from '../config/env'
+import { isProductDetailPath } from '../i18n/locale'
 import { buildSeoHead, type SeoHeadInput } from '../seo/head'
+import { loadPortalContext } from '../snapshot/runtime'
 import { criticalCss } from '../styles/critical-css'
 
 interface Props {
@@ -15,6 +19,19 @@ interface Props {
 
 const { site, seo, bodyClass } = Astro.props
 const head = buildSeoHead(seo, site.siteUrl)
+
+// 所有页面的公共外壳：导航与页脚在构建期渲染为完整 HTML，再由 Vue islands 接管交互。
+// 当前路径只用于导航高亮 / 语言切换目标；静态构建期即确定，无需客户端路由。
+function normalizePath(pathname: string): string {
+  const stripped = pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '')
+  return stripped || '/'
+}
+const currentPath = normalizePath(Astro.url.pathname)
+
+// 案例入口是否存在由同一份构建快照决定（构建期读取，浏览器不再请求 case-filters）。
+const context = await loadPortalContext()
+const hasCases = context.snapshot.cases.items.length > 0
+const showFooter = !isProductDetailPath(currentPath)
 ---
 <!doctype html>
 <html lang={head.htmlLang}>
@@ -29,11 +46,11 @@ const head = buildSeoHead(seo, site.siteUrl)
   </head>
   <body class={bodyClass}>
     <div class="portal-layout">
-      <slot name="header" />
+      <PortalNavbar client:load locale={seo.locale} path={currentPath} hasCases={hasCases} />
       <main id="main-content" class="portal-main" tabindex="-1">
         <slot />
       </main>
-      <slot name="footer" />
+      {showFooter && <PortalSiteFooter client:idle locale={seo.locale} icp={site.icp} />}
     </div>
   </body>
 </html>

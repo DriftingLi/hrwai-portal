@@ -1,0 +1,36 @@
+---
+// 首页精选资讯（静态标题区块 + 精选轮播 island）：条目来自构建期 props，不再请求首页精选接口。
+import { newsCopyWithLocale } from '../../i18n/copy'
+import type { PortalLocale } from '../../i18n/locale'
+import type { HomePageProps } from '../../snapshot/page-props'
+import FeaturedCarousel from './FeaturedCarousel.vue'
+
+interface Props {
+  locale: PortalLocale
+  identity: HomePageProps['identity']
+  archivePath: string
+  items: HomePageProps['featured']
+}
+const { locale, identity, archivePath, items } = Astro.props
+const copy = newsCopyWithLocale(locale)
+---
+<section id="featured" class="home-section featured-section" aria-labelledby="featured-title">
+  <div class="portal-shell">
+    <header class="portal-section-heading">
+      <h2 id="featured-title">{identity.featured}</h2>
+      <a href={archivePath} class="portal-text-link">
+        {copy.viewAll} <span aria-hidden="true">→</span>
+      </a>
+    </header>
+    {items.length > 0 ? (
+      <FeaturedCarousel client:visible locale={locale} items={items} />
+    ) : (
+      <p class="portal-empty" role="status">{copy.empty}</p>
+    )}
+  </div>
+</section>
+
+<style>
+.featured-section { background: var(--surface-card-alt); }
+.portal-empty { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+</style>

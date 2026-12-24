@@ -1,0 +1,12 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import HomePage from '../../components/home/HomePage.astro'
+import { buildHomePageProps } from '../../snapshot/page-props'
+import { loadPortalContext } from '../../snapshot/runtime'
+
+const context = await loadPortalContext()
+const page = buildHomePageProps(context, 'en')
+---
+<PortalLayout site={page.site} seo={page.seo}>
+  <HomePage {...page} industries={context.snapshot.cases.industries} />
+</PortalLayout>

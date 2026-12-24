@@ -1,0 +1,56 @@
+---
+// 三语首页（静态 Astro 页面组合）：首屏 Hero 轮播、设备分类、关于我们、统计动画、
+// 解决方案/案例展示、精选资讯轮播与留资区；所有数据来自同一份构建快照或静态配置。
+import type { RawIndustry } from '../../snapshot/schema'
+import type { HomePageProps } from '../../snapshot/page-props'
+import HomeHero from './HomeHero.vue'
+import HomeInquiryHost from './HomeInquiryHost.vue'
+import HomeStories from './HomeStories.astro'
+import SectionAbout from './SectionAbout.astro'
+import SectionEquipment from './SectionEquipment.astro'
+import SectionFeatured from './SectionFeatured.astro'
+import SectionStats from './SectionStats.vue'
+
+type Props = HomePageProps & { industries: RawIndustry[] }
+const { locale, identity, archivePath, catalogPath, counts, covers, featured, featuredCases, solutions, industries } = Astro.props as Props
+---
+<HomeHero client:load locale={locale} />
+<SectionEquipment locale={locale} identity={identity} catalogPath={catalogPath} counts={counts} covers={covers} />
+<SectionAbout locale={locale} identity={identity} />
+<SectionStats client:visible locale={locale} counts={counts} />
+<HomeStories locale={locale} solutions={solutions} featuredCases={featuredCases} industries={industries} site={Astro.props.site} />
+<SectionFeatured locale={locale} identity={identity} archivePath={archivePath} items={featured} />
+<HomeInquiryHost client:visible locale={locale} />
+
+<script>
+  // 区块入场：视口外内容进入视口时播放一次；减少动态效果时直接显示。
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduced && typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      }
+    })
+    document.querySelectorAll('.home-section, .portal-inquiry--inline').forEach(section => {
+      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section)
+    })
+  }
+
+  // 设备分类封面加载失败回退：先试本地封面，再退到分类剪影。
+  document.addEventListener('error', event => {
+    const target = event.target
+    if (!(target instanceof HTMLImageElement)) return
+    const figure = target.closest('.category-figure')
+    if (!figure) return
+    const fallback = target.dataset.fallback
+    if (fallback) {
+      delete target.dataset.fallback
+      target.src = fallback
+      return
+    }
+    const silhouette = figure.querySelector('template[data-silhouette]')
+    if (silhouette instanceof HTMLTemplateElement) target.replaceWith(silhouette.content.cloneNode(true))
+  }, true)
+</script>

@@ -1,0 +1,39 @@
+---
+// 资讯归档页面外壳（Astro 静态标题 + Vue 归档 island + 内页询盘弹窗宿主）。
+import type { PortalLocale } from '../../i18n/locale'
+import type { NewsArchiveState } from './archive-query'
+import InquiryDialogHost from '../site/InquiryDialogHost.vue'
+import NewsArchive from './NewsArchive.vue'
+
+interface Props {
+  locale: PortalLocale
+  title: string
+  description: string
+  category?: string
+  archivePath: string
+  initial: NewsArchiveState
+}
+const { locale, title, description, category, archivePath, initial } = Astro.props
+---
+<div class="portal-shell news-page">
+  <header class="news-header">
+    <h1>{title}</h1>
+    <p>{description}</p>
+  </header>
+  <NewsArchive client:load locale={locale} category={category} archivePath={archivePath} initial={initial} />
+  <InquiryDialogHost client:load locale={locale} />
+</div>
+
+<style>
+.news-page { padding-block: clamp(40px, 6vw, 84px); }
+.news-header { margin-bottom: 27px; }
+.news-header h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+.news-header p {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+}
+</style>
