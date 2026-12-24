@@ -1,0 +1,9 @@
+/* Astro 全局样式与字体挂载点：沿用现有设计令牌/首屏字体，页面与 PortalLayout 无需重复引入。 */
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '../../assets/css/hero-fonts.css';
+@import '../../assets/css/design-tokens.css';
+@import '../../assets/css/global.css';
+@import '../../assets/css/markdown.css';
+@import '../../assets/css/catalog.css';

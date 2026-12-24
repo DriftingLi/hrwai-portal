@@ -13,13 +13,21 @@
     "test:watch": "vitest",
     "typecheck": "nuxt typecheck",
     "gen:hero-fonts": "node scripts/gen-hero-fonts.mjs",
-    "prebuild": "npm run gen:hero-fonts"
+    "prebuild": "npm run gen:hero-fonts",
+    "build:astro": "astro build",
+    "build:astro:fixture": "node scripts/astro-fixture.mjs build",
+    "dev:astro": "astro dev",
+    "dev:astro:fixture": "node scripts/astro-fixture.mjs dev",
+    "preview:astro": "astro preview",
+    "typecheck:astro": "astro check --tsconfig tsconfig.astro.json"
   },
   "dependencies": {
+    "@astrojs/vue": "^7.1.7",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "@nuxtjs/robots": "^7.3.1",
     "@nuxtjs/sitemap": "^9.4.1",
+    "astro": "^7.5.3",
     "docx-preview": "^0.4.1",
     "libphonenumber-js": "^1.13.18",
     "marked": "^18.4.1",
@@ -31,6 +39,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@nuxt/test-utils": "^4.5.0",
     "@types/node": "^26.6.12",
     "@vue/test-utils": "^2.6.0",

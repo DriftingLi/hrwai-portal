@@ -1,0 +1,879 @@
+{
+  "version": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "source": "fixture",
+  "products": [
+    {
+      "id": "nte240",
+      "category": "mining-trucks",
+      "name": {
+        "zh": "电传动矿用自卸车",
+        "en": "Electric Drive Mining Truck",
+        "ru": "Карьерный самосвал с электроприводом"
+      },
+      "model": "NTE240",
+      "model_i18n": {
+        "zh": "NTE240",
+        "en": "NTE240",
+        "ru": "NTE240"
+      },
+      "description": "适用于露天矿山的电传动矿用自卸车。",
+      "description_i18n": {
+        "zh": "适用于露天矿山的电传动矿用自卸车。",
+        "en": "Electric drive haul truck for open-pit mines.",
+        "ru": "Карьерный самосвал с электроприводом для открытых горных работ."
+      },
+      "description_rich": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "NTE240 电传动矿用自卸车"
+              }
+            ]
+          }
+        ]
+      },
+      "description_rich_i18n": {
+        "zh": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "NTE240 电传动矿用自卸车"
+                }
+              ]
+            }
+          ]
+        },
+        "en": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "NTE240 electric drive mining truck"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "image": "/images/equipment/nte240.webp",
+      "images": [
+        "/images/equipment/nte240.webp",
+        "/images/hero-a-800.webp"
+      ],
+      "detail_images": {
+        "common": [
+          "/images/equipment/nte240.webp"
+        ],
+        "zh": [
+          "/images/equipment/nte240.webp"
+        ],
+        "en": [
+          "/images/equipment/nte240.webp"
+        ]
+      }
+    },
+    {
+      "id": "sy75c",
+      "category": "mall-c253",
+      "name": {
+        "zh": "小型液压挖掘机",
+        "en": "Compact Hydraulic Excavator",
+        "ru": "Компактный гидравлический экскаватор"
+      },
+      "model": "SY75C",
+      "model_i18n": {
+        "zh": "SY75C",
+        "en": "SY75C",
+        "ru": "SY75C"
+      },
+      "description": "适合狭窄场地的液压挖掘机。",
+      "description_i18n": {
+        "zh": "适合狭窄场地的液压挖掘机。",
+        "en": "Hydraulic excavator for confined sites.",
+        "ru": "Гидравлический экскаватор для стеснённых условий."
+      },
+      "image": "/images/equipment/sy75c.webp",
+      "images": [
+        "/images/equipment/sy75c.webp"
+      ],
+      "detail_images": {
+        "common": [
+          "/images/equipment/sy75c.webp"
+        ]
+      }
+    },
+    {
+      "id": "sw955k-s",
+      "category": "mall-c262",
+      "name": {
+        "zh": "轮式装载机",
+        "en": "Wheel Loader",
+        "ru": "Колёсный погрузчик"
+      },
+      "model": "SW955K-S",
+      "model_i18n": {
+        "zh": "SW955K-S",
+        "en": "SW955K-S",
+        "ru": "SW955K-S"
+      },
+      "description": "5 吨级轮式装载机。",
+      "description_i18n": {
+        "zh": "5 吨级轮式装载机。",
+        "en": "5-tonne wheel loader.",
+        "ru": "Колёсный погрузчик 5 т."
+      },
+      "image": "/images/equipment/sw955k-s.webp",
+      "images": [
+        "/images/equipment/sw955k-s.webp"
+      ]
+    },
+    {
+      "id": "zgyx-420ta-1",
+      "category": "drill-rigs",
+      "name": {
+        "zh": "分体式露天潜孔钻机",
+        "en": "Surface DTH Drill Rig",
+        "ru": "Станок погружного бурения для открытых работ"
+      },
+      "model": "ZGYX 420TA-1",
+      "model_i18n": {
+        "zh": "ZGYX 420TA-1",
+        "en": "ZGYX 420TA-1",
+        "ru": "ZGYX 420TA-1"
+      },
+      "description": "露天矿山钻孔设备。",
+      "description_i18n": {
+        "zh": "露天矿山钻孔设备。",
+        "en": "Drilling rig for open-pit mines.",
+        "ru": "Буровая установка для открытых горных работ."
+      },
+      "image": "/images/equipment/zgyx-420ta-1.webp",
+      "images": [
+        "/images/equipment/zgyx-420ta-1.webp"
+      ]
+    }
+  ],
+  "featured": {
+    "zh": [
+      {
+        "content_id": 101,
+        "title": "公司动态一",
+        "summary": "公司动态一 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "company",
+        "category_label": "公司动态",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 12,
+        "sort_order": 0,
+        "created_at": "2026-01-10T07:00:00Z",
+        "updated_at": "2026-01-10T07:00:00Z",
+        "published_at": "2026-01-10T08:00:00Z",
+        "content": "# 公司动态一\n\n## 项目进展\n\n正文 ![现场](/static/uploads/featured/demo.webp)\n\n## 下一步\n\n- 推进项目\n- 交付验收",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 102,
+        "title": "行业新闻",
+        "summary": "行业新闻 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "industry",
+        "category_label": "行业新闻",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 50,
+        "sort_order": 0,
+        "created_at": "2026-01-09T07:00:00Z",
+        "updated_at": "2026-01-09T07:00:00Z",
+        "published_at": "2026-01-09T08:00:00Z",
+        "content": "# 行业新闻\n\n## 市场趋势\n\n内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 103,
+        "title": "产品资讯",
+        "summary": "产品资讯 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "product",
+        "category_label": "产品资讯",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 5,
+        "sort_order": 0,
+        "created_at": "2026-01-08T07:00:00Z",
+        "updated_at": "2026-01-08T07:00:00Z",
+        "published_at": "2026-01-08T08:00:00Z",
+        "content": "# 产品资讯\n\n## 详情\n\n正文内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 104,
+        "title": "政策法规",
+        "summary": "政策法规 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "news",
+        "category_label": "政策法规",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 7,
+        "sort_order": 0,
+        "created_at": "2026-01-07T07:00:00Z",
+        "updated_at": "2026-01-07T07:00:00Z",
+        "published_at": "2026-01-07T08:00:00Z",
+        "content": "# 政策法规\n\n## 详情\n\n正文内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 105,
+        "title": "考情内容",
+        "summary": "考情内容 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "exam",
+        "category_label": "考情",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 1,
+        "sort_order": 0,
+        "created_at": "2026-01-06T07:00:00Z",
+        "updated_at": "2026-01-06T07:00:00Z",
+        "published_at": "2026-01-06T08:00:00Z",
+        "content": "# 考情内容\n\n## 详情\n\n正文内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 106,
+        "title": "Word 正文",
+        "summary": "Word 正文 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "company",
+        "category_label": "公司动态",
+        "language": "zh",
+        "source": "官网",
+        "status": 1,
+        "view_count": 3,
+        "sort_order": 0,
+        "created_at": "2026-01-05T07:00:00Z",
+        "updated_at": "2026-01-05T07:00:00Z",
+        "published_at": "2026-01-05T08:00:00Z",
+        "content": "",
+        "content_type": "docx",
+        "docx_url": "/static/uploads/featured/sample.docx"
+      }
+    ],
+    "en": [
+      {
+        "content_id": 201,
+        "title": "Company update",
+        "summary": "Company update 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "company",
+        "category_label": "Company News",
+        "language": "en",
+        "source": "官网",
+        "status": 1,
+        "view_count": 10,
+        "sort_order": 0,
+        "created_at": "2026-01-10T08:00:00Z",
+        "updated_at": "2026-01-10T08:00:00Z",
+        "published_at": "2026-01-10T09:00:00Z",
+        "content": "# Company update\n\n## Milestone\n\nEnglish content",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 202,
+        "title": "Industry insight",
+        "summary": "Industry insight 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "industry",
+        "category_label": "Industry News",
+        "language": "en",
+        "source": "官网",
+        "status": 1,
+        "view_count": 20,
+        "sort_order": 0,
+        "created_at": "2026-01-08T08:00:00Z",
+        "updated_at": "2026-01-08T08:00:00Z",
+        "published_at": "2026-01-08T09:00:00Z",
+        "content": "# Industry insight\n\n## 详情\n\n正文内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      }
+    ],
+    "ru": [
+      {
+        "content_id": 301,
+        "title": "Новости компании",
+        "summary": "Новости компании 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "company",
+        "category_label": "Новости компании",
+        "language": "ru",
+        "source": "官网",
+        "status": 1,
+        "view_count": 8,
+        "sort_order": 0,
+        "created_at": "2026-01-10T09:00:00Z",
+        "updated_at": "2026-01-10T09:00:00Z",
+        "published_at": "2026-01-10T10:00:00Z",
+        "content": "# Новости компании\n\n## Итоги\n\nРусский текст",
+        "content_type": "markdown",
+        "docx_url": ""
+      },
+      {
+        "content_id": 302,
+        "title": "Новости отрасли",
+        "summary": "Новости отрасли 摘要",
+        "cover_image": "/images/hero-roads-800.webp",
+        "category": "industry",
+        "category_label": "Новости отрасли",
+        "language": "ru",
+        "source": "官网",
+        "status": 1,
+        "view_count": 15,
+        "sort_order": 0,
+        "created_at": "2026-01-08T09:00:00Z",
+        "updated_at": "2026-01-08T09:00:00Z",
+        "published_at": "2026-01-08T10:00:00Z",
+        "content": "# Новости отрасли\n\n## 详情\n\n正文内容",
+        "content_type": "markdown",
+        "docx_url": ""
+      }
+    ]
+  },
+  "cases": {
+    "items": [
+      {
+        "code": "case-001",
+        "kind": "case",
+        "publishedAt": "2026-01-05T00:00:00Z",
+        "models": [
+          {
+            "id": "nte240",
+            "category": "mining-trucks",
+            "name": {
+              "zh": "电传动矿用自卸车",
+              "en": "Electric Drive Mining Truck",
+              "ru": "Карьерный самосвал с электроприводом"
+            },
+            "model": "NTE240",
+            "model_i18n": {
+              "zh": "NTE240",
+              "en": "NTE240",
+              "ru": "NTE240"
+            },
+            "image": "/images/equipment/nte240.webp",
+            "images": [
+              "/images/equipment/nte240.webp",
+              "/images/hero-a-800.webp"
+            ]
+          }
+        ],
+        "media": {
+          "asset-case-1": {
+            "video": false,
+            "duration": 0,
+            "focus": 50
+          },
+          "asset-video-1": {
+            "video": true,
+            "duration": 75,
+            "focus": 40
+          }
+        },
+        "data": {
+          "slug": "mining-fleet",
+          "type": "delivery",
+          "cover": "asset-case-1",
+          "banner": "asset-case-1",
+          "country": "CL",
+          "quantity": "6 units",
+          "date": "2025-12",
+          "gallery": [
+            "asset-case-1",
+            "asset-video-1"
+          ],
+          "categories": [
+            "mining-trucks"
+          ],
+          "industries": [
+            "mining"
+          ],
+          "related": [
+            "case-002"
+          ],
+          "products": [
+            "nte240"
+          ],
+          "featured": true,
+          "rank": 1,
+          "blocks": [
+            {
+              "id": "b1",
+              "type": "gallery",
+              "layout": "full",
+              "media": [
+                "asset-case-1",
+                "asset-video-1"
+              ]
+            },
+            {
+              "id": "b2",
+              "type": "text",
+              "layout": "split",
+              "media": []
+            }
+          ],
+          "languages": {
+            "zh": {
+              "title": "智利露天矿车队交付",
+              "summary": "为智利露天矿交付 6 台电传动矿用自卸车。",
+              "description": "为智利露天矿交付 6 台电传动矿用自卸车。 — description",
+              "seo": "智利露天矿车队交付 — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "项目背景",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "交付内容"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "en": {
+              "title": "Chile Mining Fleet Delivery",
+              "summary": "Delivered six electric drive haul trucks to an open-pit mine in Chile.",
+              "description": "Delivered six electric drive haul trucks to an open-pit mine in Chile. — description",
+              "seo": "Chile Mining Fleet Delivery — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Project background",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Delivery scope"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "ru": {
+              "title": "Поставка парка самосвалов в Чили",
+              "summary": "Поставили шесть карьерных самосвалов с электроприводом.",
+              "description": "Поставили шесть карьерных самосвалов с электроприводом. — description",
+              "seo": "Поставка парка самосвалов в Чили — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Контекст проекта",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Объём поставки"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "code": "case-002",
+        "kind": "case",
+        "publishedAt": "2026-01-03T00:00:00Z",
+        "models": [
+          {
+            "id": "sy75c",
+            "category": "mall-c253",
+            "name": {
+              "zh": "小型液压挖掘机",
+              "en": "Compact Hydraulic Excavator",
+              "ru": "Компактный гидравлический экскаватор"
+            },
+            "model": "SY75C",
+            "model_i18n": {
+              "zh": "SY75C",
+              "en": "SY75C",
+              "ru": "SY75C"
+            },
+            "image": "/images/equipment/sy75c.webp",
+            "images": [
+              "/images/equipment/sy75c.webp"
+            ]
+          }
+        ],
+        "media": {
+          "asset-case-2": {
+            "video": false,
+            "duration": 0,
+            "focus": 60
+          }
+        },
+        "data": {
+          "slug": "road-project",
+          "type": "application",
+          "cover": "asset-case-2",
+          "banner": "asset-case-2",
+          "country": "KE",
+          "quantity": "4 units",
+          "date": "2025-11",
+          "gallery": [
+            "asset-case-2"
+          ],
+          "categories": [
+            "excavators",
+            "mall-c253"
+          ],
+          "industries": [
+            "roads"
+          ],
+          "related": [
+            "case-001"
+          ],
+          "products": [
+            "sy75c"
+          ],
+          "featured": false,
+          "rank": 2,
+          "blocks": [
+            {
+              "id": "b2",
+              "type": "text",
+              "layout": "full",
+              "media": []
+            }
+          ],
+          "languages": {
+            "zh": {
+              "title": "肯尼亚道路施工项目",
+              "summary": "小型挖掘机参与肯尼亚道路施工。",
+              "description": "小型挖掘机参与肯尼亚道路施工。 — description",
+              "seo": "肯尼亚道路施工项目 — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "项目背景",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "交付内容"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "en": {
+              "title": "Kenya Road Project",
+              "summary": "Compact excavators working on a road project in Kenya.",
+              "description": "Compact excavators working on a road project in Kenya. — description",
+              "seo": "Kenya Road Project — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Project background",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Delivery scope"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "ru": {
+              "title": "Дорожный проект в Кении",
+              "summary": "Компактные экскаваторы на дорожном проекте в Кении.",
+              "description": "Компактные экскаваторы на дорожном проекте в Кении. — description",
+              "seo": "Дорожный проект в Кении — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Контекст проекта",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Объём поставки"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "code": "case-003",
+        "kind": "case",
+        "publishedAt": "2026-01-02T00:00:00Z",
+        "models": [],
+        "media": {
+          "asset-case-3": {
+            "video": false,
+            "duration": 0,
+            "focus": 50
+          }
+        },
+        "data": {
+          "slug": "port-project",
+          "type": "parts",
+          "cover": "asset-case-3",
+          "banner": "asset-case-3",
+          "country": "AE",
+          "quantity": "200 parts",
+          "date": "2025-10",
+          "gallery": [
+            "asset-case-3"
+          ],
+          "categories": [
+            "loaders"
+          ],
+          "industries": [
+            "ports",
+            "warehousing"
+          ],
+          "related": [],
+          "products": [],
+          "featured": true,
+          "rank": 3,
+          "blocks": [],
+          "languages": {
+            "zh": {
+              "title": "阿联酋港口配件供应",
+              "summary": "为港口设备提供轮式装载机配件。",
+              "description": "为港口设备提供轮式装载机配件。 — description",
+              "seo": "阿联酋港口配件供应 — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "项目背景",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "交付内容"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "en": {
+              "title": "UAE Port Parts Supply",
+              "summary": "Wheel loader parts supplied for port equipment.",
+              "description": "Wheel loader parts supplied for port equipment. — description",
+              "seo": "UAE Port Parts Supply — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Project background",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Delivery scope"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "ru": {
+              "title": "Поставка запчастей в порт ОАЭ",
+              "summary": "Запчасти для колёсных погрузчиков для портовой техники.",
+              "description": "Запчасти для колёсных погрузчиков для портовой техники. — description",
+              "seo": "Поставка запчастей в порт ОАЭ — seo",
+              "overrides": {},
+              "blocks": {
+                "b2": {
+                  "caption": "Контекст проекта",
+                  "doc": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Объём поставки"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "filters": {
+      "kinds": [
+        "case"
+      ],
+      "type": [
+        "delivery",
+        "application",
+        "parts"
+      ],
+      "country": [
+        "CL",
+        "KE",
+        "AE"
+      ],
+      "industry": [
+        "mining",
+        "roads",
+        "ports",
+        "warehousing"
+      ],
+      "category": [
+        "mining-trucks",
+        "excavators",
+        "mall-c253",
+        "loaders"
+      ]
+    },
+    "industries": [
+      {
+        "id": "mining",
+        "names": {
+          "zh": "矿山开采",
+          "en": "Mining",
+          "ru": "Горные работы"
+        },
+        "cover": "",
+        "enabled": true,
+        "icon": "",
+        "rank": 1,
+        "version": 1
+      },
+      {
+        "id": "roads",
+        "names": {
+          "zh": "道路建设",
+          "en": "Road Construction",
+          "ru": "Дорожное строительство"
+        },
+        "cover": "",
+        "enabled": true,
+        "icon": "",
+        "rank": 2,
+        "version": 1
+      },
+      {
+        "id": "ports",
+        "names": {
+          "zh": "港口码头",
+          "en": "Ports & Terminals",
+          "ru": "Порты и терминалы"
+        },
+        "cover": "",
+        "enabled": true,
+        "icon": "",
+        "rank": 3,
+        "version": 1
+      },
+      {
+        "id": "warehousing",
+        "names": {
+          "zh": "仓储物流",
+          "en": "Warehousing & Logistics",
+          "ru": "Складская логистика"
+        },
+        "cover": "",
+        "enabled": true,
+        "icon": "",
+        "rank": 4,
+        "version": 1
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 # ===== 官网门户（portal）=====
 node_modules/
 .nuxt/
+.astro/
 .output/
 dist/
 .wrangler/

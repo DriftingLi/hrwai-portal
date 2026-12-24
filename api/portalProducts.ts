@@ -1,28 +1,8 @@
-import { equipment, equipmentImage, type Equipment } from '~/config/equipment'
-import { productCategoryContains } from '~/config/productTaxonomy'
-import type { PortalLocale } from '~/utils/portalLocale'
+import { equipment, equipmentImage } from '../src/catalog/equipment'
+import { productCategoryContains } from '../src/catalog/taxonomy'
+import type { ProductDetail, PortalProduct, RichDocument, RichNode } from '../src/catalog/types'
 
-export type PortalProduct = Omit<Equipment, 'category'> & {
-  category: string
-  image: string
-  images?: string[]
-  description?: string
-  model_i18n?: Partial<Record<PortalLocale, string>>
-  description_i18n?: Partial<Record<PortalLocale, string>>
-}
-
-export interface RichNode {
-  type: string
-  text?: string
-  marks?: { type: string }[]
-  content?: RichNode[]
-}
-
-export type ProductDetail = PortalProduct & {
-  description_rich?: RichNode
-  description_rich_i18n?: Partial<Record<PortalLocale, RichNode>>
-  detail_images?: Partial<Record<PortalLocale | 'common', string[]>>
-}
+export type { ProductDetail, PortalProduct, RichDocument, RichNode } from '../src/catalog/types'
 
 type Envelope<T> = { data: T }
 
