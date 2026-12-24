@@ -1,0 +1,25 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro'
+import ArticleView from '../../../components/article/ArticleView.astro'
+import { buildArticlePageProps } from '../../../snapshot/page-props'
+import { enumerateStaticRoutes, type StaticRoute } from '../../../snapshot/routes'
+import { loadPortalContext } from '../../../snapshot/runtime'
+
+type ArticleRoute = Extract<StaticRoute, { kind: 'article' }>
+
+// 文章详情静态路由来自同一份构建快照；仅枚举当前语言 bucket 的文章。
+export async function getStaticPaths() {
+  const context = await loadPortalContext()
+  const routes = enumerateStaticRoutes(context.snapshot)
+    .filter((route): route is ArticleRoute => route.kind === 'article' && route.locale === 'en')
+  return routes.map(route => ({ params: { id: String(route.id) }, props: { id: route.id } }))
+}
+
+const { id } = Astro.props as { id: number }
+const context = await loadPortalContext()
+const page = buildArticlePageProps(context, 'en', id)
+if (!page) throw new Error('Article not found: ' + id)
+---
+<PortalLayout site={page.site} seo={page.seo}>
+  <ArticleView locale={page.locale} article={page.article} isDocx={page.isDocx} categoryLabel={page.categoryLabel} />
+</PortalLayout>

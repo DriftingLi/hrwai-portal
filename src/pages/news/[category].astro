@@ -1,0 +1,27 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import NewsArchiveView from '../../components/news/NewsArchiveView.astro'
+import { featuredCategoryKeys } from '../../content/featured'
+import { buildNewsArchivePageProps } from '../../snapshot/page-props'
+import { loadPortalContext } from '../../snapshot/runtime'
+
+// 只枚举有效中文分类（/news/company 等）；隐藏分类（exam/notice）与未知分类由平台重定向或 404 处理。
+export function getStaticPaths() {
+  return featuredCategoryKeys.map(category => ({ params: { category }, props: { category } }))
+}
+
+const { category } = Astro.props as { category: string }
+const context = await loadPortalContext()
+const page = buildNewsArchivePageProps(context, 'zh', { category })
+const initial = { items: page.items, page: page.page, pages: page.pages, total: page.total, sort: page.sort }
+---
+<PortalLayout site={page.site} seo={page.seo}>
+  <NewsArchiveView
+    locale={page.locale}
+    title={page.title}
+    description={page.description}
+    category={category}
+    archivePath={page.archivePath}
+    initial={initial}
+  />
+</PortalLayout>

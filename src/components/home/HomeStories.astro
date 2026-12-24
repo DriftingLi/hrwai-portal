@@ -1,0 +1,450 @@
+---
+// 首页解决方案与客户案例展示（静态 Astro 组件）：
+// 解决方案来自仓库内静态配置，精选案例来自构建快照（featuredCaseSummaries），浏览器不再请求 /api/portal/showcase-featured。
+import { productCategoryHref } from '../../catalog/helpers'
+import { productCategory, productCategoryName } from '../../catalog/taxonomy'
+import { solutionTile } from '../../content/solution-tiles'
+import { countryName, storyInfo, storyLabels, storyMediaUrl, storyType, storyURL, type Story } from '../../content/showcase'
+import { productPath, type PortalLocale } from '../../i18n/locale'
+import type { HomePageProps } from '../../snapshot/page-props'
+import type { RawIndustry } from '../../snapshot/schema'
+
+interface Props {
+  locale: PortalLocale
+  solutions: HomePageProps['solutions']
+  featuredCases: HomePageProps['featuredCases']
+  industries: RawIndustry[]
+  site: HomePageProps['site']
+}
+const { locale, solutions, featuredCases, industries, site } = Astro.props
+const labels = storyLabels(locale)
+const bases = { apiBase: site.apiBase, mediaBase: site.mediaBase }
+
+function categoryTag(key: string) {
+  const category = productCategory(key)
+  return { href: productCategoryHref(locale, key), label: category ? productCategoryName(category, locale) : key }
+}
+
+const solutionCards = solutions.slice(0, 8).map(story => {
+  const tile = solutionTile(story.data.industries)
+  const info = storyInfo(story, locale)
+  const title = tile?.names[locale] ?? info.title
+  const categories = (tile?.categories ?? story.data.categories ?? []).map(categoryTag)
+  return {
+    code: story.code,
+    title,
+    url: storyURL(locale, 'solution', story.data.slug),
+    cover: tile?.cover ?? info.media(story.data.cover),
+    position: tile?.position ?? '50% 50%',
+    tone: tile?.tone ?? 'scene',
+    size: tile?.size ?? '',
+    categories
+  }
+})
+
+const caseCards = featuredCases.slice(0, 3).map(raw => {
+  const story = raw as unknown as Story
+  const info = storyInfo(story, locale)
+  const cover = info.media(story.data.cover)
+  const video = Object.values(story.media || {}).find(entry => entry.video)
+  return {
+    code: story.code,
+    title: info.title,
+    url: storyURL(locale, 'case', story.data.slug),
+    thumb: storyMediaUrl(cover, 'thumb.jpg', bases),
+    detail: storyMediaUrl(cover, 'detail.jpg', bases),
+    position: '50% ' + (story.media?.[cover]?.focus ?? 50) + '%',
+    type: storyType(story.data.type, locale),
+    country: story.data.country ? countryName(story.data.country, locale) : '',
+    industries: industries
+      .filter(industry => story.data.industries?.includes(industry.id))
+      .map(industry => industry.names[locale] || industry.names.zh)
+      .join(' · '),
+    categories: (story.data.categories ?? []).map(categoryTag),
+    models: (story.models ?? []).slice(0, 2).map(model => ({
+      href: productPath(locale, model.id),
+      label: model.model_i18n?.[locale] || model.model || model.name[locale]
+    })),
+    extraModels: Math.max(0, (story.models ?? []).length - 2),
+    video: video ? { duration: video.duration } : undefined
+  }
+})
+---
+{solutionCards.length > 0 && (
+  <section class="stories-section solution">
+    <header>
+      <h2>{labels.solution}</h2>
+    </header>
+    <div class="stories mosaic">
+      {solutionCards.map(card => (
+        <article class:list={['solution', card.tone, card.size]}>
+          <a href={card.url} class="photo" tabindex="-1" aria-label={card.title}>
+            <img src={card.cover} alt={card.title} loading="lazy" decoding="async" style={'object-position:' + card.position} />
+          </a>
+          <div class="caption">
+            <h3><a href={card.url}>{card.title}</a></h3>
+            <div class="tags">
+              {card.categories.map(category => <a href={category.href}>{category.label}</a>)}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <a class="all" href={storyURL(locale, 'solution')}>{labels.more} <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
+  </section>
+)}
+{caseCards.length > 0 && (
+  <section class="stories-section case">
+    <header>
+      <h2>{labels.case}</h2>
+    </header>
+    <div class="stories">
+      {caseCards.map(card => (
+        <article class="case">
+          <a href={card.url} class="photo" tabindex="-1" aria-label={card.title}>
+            <img
+              src={card.thumb}
+              srcset={`${card.thumb} 640w, ${card.detail} 1440w`}
+              sizes="(min-width:1200px) 450px,(min-width:768px) 46vw,92vw"
+              alt={card.title}
+              loading="lazy"
+              decoding="async"
+              style={'object-position:' + card.position}
+            />
+            {card.type && <span>{card.type}</span>}
+            {card.video && (
+              <>
+                <i><svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg></i>
+                <b>{Math.floor(card.video.duration / 60)}:{String(Math.floor(card.video.duration % 60)).padStart(2, '0')}</b>
+              </>
+            )}
+          </a>
+          <div class="caption">
+            <h3>
+              <a href={card.url}>{card.title} <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
+            </h3>
+            {(card.country || card.industries) && (
+              <p>
+                {card.country && <span><svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></svg>{card.country}</span>}
+                {card.industries && <span><svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 21V9l7 4V9l7 4 1-10h4l1 18zM6 17h1m4 0h1m4 0h1" /></svg>{card.industries}</span>}
+              </p>
+            )}
+            {card.categories.length > 0 && (
+              <div class="tags">
+                {card.categories.map(category => <a href={category.href}>{category.label}</a>)}
+              </div>
+            )}
+            {card.models.length > 0 && (
+              <div class="tags models">
+                {card.models.map(model => <a href={model.href}>{model.label}</a>)}
+                {card.extraModels > 0 && <span>+{card.extraModels}</span>}
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+    <a class="all" href={storyURL(locale, 'case')}>{labels.more} <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
+  </section>
+)}
+
+<style>
+/* 样式沿用旧 StoryGrid / StorySections（首页解决方案马赛克与客户案例卡片）。 */
+.stories-section {
+  width: min(92%, 1440px);
+  margin: clamp(48px, 6vw, 100px) auto;
+}
+.stories-section header {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: baseline;
+  margin-bottom: 38px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.stories-section h2 {
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.15;
+  margin: 0;
+}
+.stories-section h2:after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 18px auto 0;
+  background: var(--color-primary-600);
+}
+.all {
+  width: fit-content;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 36px auto 0;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 12px 30px;
+  color: var(--color-primary-700);
+  font-weight: 600;
+}
+.all:hover {
+  background: var(--color-primary-700);
+  color: white;
+}
+.stories-section.case {
+  background: #f5f7f6;
+  box-shadow: 0 0 0 100vmax #f5f7f6;
+  clip-path: inset(0 -100vmax);
+  padding-block: clamp(44px, 6vw, 92px);
+  margin-block: 0;
+}
+
+.stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2vw, 32px);
+  --green: var(--color-primary-700);
+}
+.stories article {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  background: white;
+}
+.photo {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #173e31;
+  aspect-ratio: 16/9;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s;
+}
+.photo span,
+.photo b {
+  position: absolute;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 550;
+  color: white;
+}
+.photo span {
+  left: 0;
+  top: 0;
+  background: var(--green);
+}
+.photo b {
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #071812b8;
+  border-radius: 3px;
+}
+.photo i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fffc;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  color: white;
+  background: #06201f77;
+  font-size: 20px;
+}
+.caption {
+  padding: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stories h3 {
+  margin: 0;
+  font-size: clamp(21px, 1.65vw, 26px);
+  line-height: 1.36;
+}
+.stories h3 a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+}
+.stories h3 svg {
+  flex: none;
+  transition: transform 0.3s;
+}
+.stories p,
+.stories p span,
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.stories p {
+  gap: 16px;
+  color: #586862;
+  font-size: 15px;
+}
+.tags a {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  font-size: 15px;
+  color: inherit;
+}
+.tags a + a:before {
+  content: '';
+  height: 12px;
+  border-left: 1px solid;
+  margin-right: 8px;
+  opacity: 0.5;
+}
+.tags a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stories article.case { border: 1px solid #dfe7e3; }
+.case h3 a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-right: 32px;
+  position: relative;
+}
+.case h3 svg {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  color: var(--green);
+}
+.models {
+  margin-top: auto;
+  border-top: 1px solid #e2e6e4;
+  padding-top: 16px;
+  font-weight: 700;
+  color: var(--green);
+}
+.stories article.solution {
+  aspect-ratio: 4/3;
+  background: #12382e;
+  min-height: 250px;
+}
+.solution .photo,
+.solution .photo:after {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+.solution .photo:after {
+  content: '';
+  background: linear-gradient(0deg, #041610f5, transparent 82%);
+}
+.solution .caption {
+  position: relative;
+  pointer-events: none;
+  justify-content: end;
+  padding: clamp(22px, 2vw, 36px);
+  gap: 10px;
+  color: white;
+}
+.solution h3 {
+  color: white;
+  font-size: clamp(24px, 2vw, 30px);
+}
+.solution a { pointer-events: auto; }
+.solution .tags a { color: white; }
+.stories article:focus-within {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stories article:hover img { transform: scale(1.05); }
+  .stories article:hover h3 svg { transform: translateX(4px); }
+  .stories article.case:hover h3 { color: var(--green); }
+}
+@media (max-width: 1199px) {
+  .stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .stories { grid-template-columns: minmax(0, 1fr); }
+  .caption { padding: 18px; }
+}
+.mosaic {
+  gap: clamp(14px, 1.2vw, 22px);
+  grid-auto-rows: minmax(clamp(230px, 14vw, 276px), auto);
+}
+.mosaic article.solution {
+  aspect-ratio: auto;
+  min-height: 0;
+  border-radius: 0;
+  background: #303e44;
+  color: white;
+}
+.mosaic .green { background: var(--color-primary-600); }
+.mosaic .light { background: #e7eae9; color: #293b40; }
+.mosaic .photo { background: transparent; }
+.mosaic .photo:after { background: none; }
+.mosaic .scene .photo:after {
+  background: linear-gradient(180deg, #10232eef, #10232e9c 40%, #10232e14 85%);
+}
+.mosaic .caption {
+  justify-content: start;
+  padding: clamp(22px, 1.85vw, 34px);
+  gap: 18px;
+  color: inherit;
+}
+.mosaic h3 {
+  font-size: clamp(26px, 2.25vw, 42px);
+  font-weight: 750;
+  color: inherit;
+}
+.mosaic h3:after {
+  content: '';
+  display: block;
+  width: 38px;
+  margin-top: 10px;
+  border-bottom: 2px solid;
+  transition: width .25s;
+}
+.mosaic article:is(:hover, :focus-within) h3:after { width: 80px; }
+.mosaic .tags a {
+  color: inherit;
+  border: 1px solid;
+  padding: 6px 12px;
+  font-size: clamp(15px, 1vw, 18px);
+  line-height: 1.5;
+  text-decoration: none;
+}
+.mosaic .tags a + a:before { content: none; }
+.mosaic .tags a:is(:hover, :focus-visible) { background: white; color: var(--green); }
+.mosaic .light .tags a:is(:hover, :focus-visible) { background: var(--green); color: white; }
+@media (min-width: 1200px) {
+  .mosaic { grid-auto-flow: dense; }
+  .mosaic .tall { grid-row: span 2; }
+  .mosaic .wide { grid-column: span 2; }
+  .mosaic article:only-child { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .mosaic { grid-auto-rows: auto; }
+  .mosaic .scene { min-height: 310px; }
+  .mosaic .caption { padding: 24px 20px 32px; }
+}
+</style>

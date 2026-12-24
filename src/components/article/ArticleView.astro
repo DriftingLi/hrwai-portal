@@ -1,0 +1,11 @@
+---
+// 文章详情页面外壳：整页为构建期 HTML + 一个客户端 Vue island（含内页询盘弹窗宿主）。
+import type { ArticlePageProps } from '../../snapshot/page-props'
+import InquiryDialogHost from '../site/InquiryDialogHost.vue'
+import ArticleDetail from './ArticleDetail.vue'
+
+type Props = Pick<ArticlePageProps, 'locale' | 'article' | 'isDocx' | 'categoryLabel'>
+const { locale, article, isDocx, categoryLabel } = Astro.props as Props
+---
+<ArticleDetail client:load locale={locale} article={article} isDocx={isDocx} categoryLabel={categoryLabel} />
+<InquiryDialogHost client:load locale={locale} />
