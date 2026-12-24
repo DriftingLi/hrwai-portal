@@ -185,7 +185,7 @@ describe('.env.example contract', () => {
   it('documents only PORTAL_* variables for snapshot build and edge runtime', () => {
     for (const name of [
       'PORTAL_SITE_URL', 'PORTAL_SNAPSHOT_MODE', 'PORTAL_API_BASE', 'PORTAL_MEDIA_BASE',
-      'PORTAL_TRAINING_URL', 'PORTAL_ICP', 'PORTAL_BAIDU_VERIFICATION', 'PORTAL_SNAPSHOT_TIMEOUT_MS',
+      'PORTAL_ICP', 'PORTAL_BAIDU_VERIFICATION', 'PORTAL_SNAPSHOT_TIMEOUT_MS',
       'PORTAL_API_ORIGIN_TOKEN'
     ]) {
       expect(names).toContain(name)

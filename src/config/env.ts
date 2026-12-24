@@ -7,7 +7,6 @@ export interface PortalBuildConfig {
   snapshotMode: SnapshotMode
   /** canonical 使用的站点基址：绝对地址、www 归一、无尾斜杠 */
   siteUrl: string
-  trainingUrl: string
   icp: string
   baiduVerification: string
   /** 公开后端基址（api 模式必填；fixture 模式可空） */
@@ -55,9 +54,6 @@ export function parseBuildEnv(env: PortalEnv): PortalBuildConfig {
   }
   const mediaBase = absoluteBase(env.PORTAL_MEDIA_BASE, 'PORTAL_MEDIA_BASE')
 
-  const trainingRaw = (env.PORTAL_TRAINING_URL ?? '').trim() || 'https://training.gdyidao.cn'
-  const trainingUrl = absoluteBase(trainingRaw, 'PORTAL_TRAINING_URL')
-
   const rawTimeout = (env.PORTAL_SNAPSHOT_TIMEOUT_MS ?? '').trim()
   const timeoutMs = rawTimeout ? Number(rawTimeout) : 8000
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) {
@@ -67,7 +63,6 @@ export function parseBuildEnv(env: PortalEnv): PortalBuildConfig {
   return {
     snapshotMode,
     siteUrl,
-    trainingUrl,
     icp: env.PORTAL_ICP === undefined ? '粤ICP备2026161235号-1' : env.PORTAL_ICP,
     baiduVerification: (env.PORTAL_BAIDU_VERIFICATION ?? '').trim(),
     apiBase,

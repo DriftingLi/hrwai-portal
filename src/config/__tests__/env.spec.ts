@@ -28,7 +28,6 @@ describe('parseBuildEnv', () => {
       ...base,
       PORTAL_SNAPSHOT_MODE: 'fixture',
       PORTAL_MEDIA_BASE: 'https://cdn.example.com/',
-      PORTAL_TRAINING_URL: 'https://training.example.com/',
       PORTAL_ICP: '',
       PORTAL_BAIDU_VERIFICATION: 'verify-token',
       PORTAL_SNAPSHOT_TIMEOUT_MS: '2500'
