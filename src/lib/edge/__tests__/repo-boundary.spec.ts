@@ -67,11 +67,20 @@ describe('legacy Nuxt and Cloudflare files', () => {
     'server/plugins/cache-policy.ts', 'api/featured.ts', 'api/portalProducts.ts',
     'composables/useFeaturedApi.ts', 'composables/useProductCatalog.ts',
     'pages/index.vue', 'pages/zh.vue', 'components/home/HeroSlider.vue',
-    'utils/markdown.ts', 'config/portalHero.ts', 'config/criticalCss.ts'
+    'utils/markdown.ts', 'config/portalHero.ts', 'config/criticalCss.ts',
+    'public/images/hero-bg.webp',
+    'public/images/equipment-hero-480.webp', 'public/images/equipment-hero-800.webp', 'public/images/equipment-hero-1280.webp',
+    'public/favicon-16x16.png', 'public/favicon-32x32.png', 'public/favicon-48x48.png'
   ]
 
   it('removes old Nuxt app/server/pages/config duplication rather than leaving compatibility shims', () => {
     for (const path of removed) expect(rootExists(path), path).toBe(false)
+  })
+
+  it('does not restore retired hero assets or the legacy static equipment catalog', () => {
+    expect(readRoot('src/site/hero.ts')).not.toContain('portalHeroImage')
+    const catalog = readRoot('src/catalog/equipment.ts')
+    expect(catalog).not.toMatch(/export const equipment\b/)
   })
 
   it('uses plain Vitest configuration and Astro tsconfig without Nuxt inheritance', () => {

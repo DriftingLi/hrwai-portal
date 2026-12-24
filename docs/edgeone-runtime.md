@@ -101,21 +101,20 @@
 - `src/pages/index.astro` → `dist/index.html`：根路径静态兜底跳转页；
 - `src/pages/404.astro` → `dist/404.html`：静态 404 页（`noindex, nofollow`，三语首页与产品/资讯入口）。
 
-## 管理员手动发布与回滚边界
+## 管理员手动发布与生产边界
 
 - 内容变化只在 `portal-backstage` 标记“官网待更新”；**不会**在保存、上架、下架、发布或定时到点时自动调用构建
   WebHook。只有拥有官网发布（`release`）权限的管理员可调用 `POST /api/admin/portal/rebuild`（`expected_data_version` 乐观校验、可选
   `force`、默认 10 分钟冷却）才会向 `PORTAL_DEPLOY_WEBHOOK_URL` 发起一次带超时的 POST，2xx 视为已受理；
   冷却期重复点击、无待更新且非强制、WebHook 失败/超时都不消耗新的部署。
 - 成功受理仅表示“已提交构建”，首版不轮询 EdgeOne 构建状态；构建读取触发时后端数据库最新公开数据，构建期间
-  若仍有新变化，“官网待更新”保持为真。构建失败时 EdgeOne 保留上一次成功部署（需在预览环境实测确认），
-  管理员在 EdgeOne 查看结果后可在冷却后强制重试当前版本。
+  若仍有新变化，“官网待更新”保持为真。构建失败时保留上一次成功部署，管理员在 EdgeOne 控制台查看构建结果后
+  可在冷却后强制重试当前版本。
 - 每次受理的重建消耗一次 EdgeOne 免费部署额度（500 次）；代码推送部署与内容手动重建相互独立。
-- 迁移稳定前保留线上旧部署与 DNS 回滚路径；本仓库清理不删除线上回滚资源。管理后台配置项
-  （`PORTAL_DEPLOY_WEBHOOK_URL` / `PORTAL_DEPLOY_COOLDOWN_SECONDS` / `PORTAL_DEPLOY_TIMEOUT_SECONDS`）见
-  portal-backstage 的 `deploy/example.env` 与 README。
+- 生产已切换为 EdgeOne Makers 的 `main` 分支，`www.hrwai.cn` 域名 DNS 已接入；本仓库不再保留旧 Cloudflare/Nuxt 配置。生产回滚与发布状态以 EdgeOne Makers 控制台的部署记录为准。
+- 管理后台配置项（`PORTAL_DEPLOY_WEBHOOK_URL` / `PORTAL_DEPLOY_COOLDOWN_SECONDS` / `PORTAL_DEPLOY_TIMEOUT_SECONDS`）见 portal-backstage 的 `deploy/example.env` 与 README。
 
-## 本地验证（不替代平台预览验收）
+## 本地验证
 
 ```bash
 npm ci
@@ -127,12 +126,11 @@ git status --porcelain -- config/heroTitleFonts.ts assets/css/hero-fonts.css pub
                                         # 应无输出：生成物与仓库一致
 ```
 
-本地没有 EdgeOne Makers 预览环境，因此 **未在本机验证** 平台侧行为：Edge Functions 实际路由/环境变量与 Secret 注入、
-中间件与 edgeone.json redirects/headers/caches 在边缘的生效顺序、静态 404 状态、真实 CDN 缓存与部署切换原子性、
-真实 Cloud Functions GB-s / Edge Functions 调用次数与 CPU 用量。上线前必须按 [README](../README.md) 的
-“EdgeOne 预览验收清单”在 Makers 预览项目逐项实测并记录证据：两个写接口的状态透传（含 429）与 no-store、
-`/` 的 302 与 Vary、旧分类 query 301、隐藏分类 302、确定性旧分类 301、HTML 重新验证头、图片/字体/哈希资源缓存头、
-真实后端快照构建失败不覆盖旧部署，以及 Cloud Functions 调用与 GB-s 不增加。
+GitHub Actions 运行与本地相同的等价校验（fixture 快照、单测、类型检查、静态产物边界与生成物漂移），
+不访问真实后端、不注入 Makers Secret，也不触发 Makers 部署。EdgeOne 平台侧的实际行为——Edge Functions 路由与
+Secret 注入、中间件与 `edgeone.json` redirects/headers/caches 的生效顺序、静态 404、真实 CDN 缓存与部署切换、
+真实用量及生产后端快照构建——以 Makers 生产控制台、部署记录和线上实测为准；生产分支为 `main`，`www.hrwai.cn`
+域名 DNS 已接入。
 
 `.env.example` 只列 `PORTAL_*` 占位；真实 `PORTAL_API_ORIGIN_TOKEN` 只配置在部署环境（Makers 控制台 / Secret），
 不要提交、不要打印到日志或放入任何 `PUBLIC_`/前端可见配置。

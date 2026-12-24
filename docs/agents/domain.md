@@ -4,9 +4,8 @@ Engineering skills 探索 codebase 时，应如何消费这个 repo 的 domain d
 
 ## Before exploring, read these
 
-- repo 根目录的 **`CONTEXT.md`**，或
-- repo 根目录的 **`CONTEXT-MAP.md`**（如果存在）— 它指向每个 context 的一个 `CONTEXT.md`。读取与当前话题相关的每个文件。
-- **`docs/adr/`** — 读取与你即将处理区域相关的 ADRs。在 multi-context repos 中，也检查 `src/<context>/docs/adr/` 中的 context-scoped decisions。
+- 本仓库是 FL 工程的独立门户仓库，不维护根目录 `CONTEXT.md` / `CONTEXT-MAP.md`；领域词汇见 FL 主仓库 `CONTEXT.md` 的「门户与内容」小节（见 [README](../../README.md#领域词汇)）。
+- **`docs/adr/`** — 读取与你即将处理区域相关的 ADRs。
 
 如果这些文件不存在，**静默继续**。不要标记缺失；不要提前建议创建。`/domain-modeling` skill（经由 `/grill-with-docs` 和 `/improve-codebase-architecture` 调用）会在 terms 或 decisions 实际被解决时懒创建它们。
 

@@ -1,4 +1,4 @@
-// 旧产品分类 query（?category=）兼容解析：只在客户端水合后运行，等价旧 Nuxt 页面的 entry + 302 深链行为。
+// 旧产品分类 query（?category=）兼容解析：只在客户端水合后运行，解析为合并后的目录入口。
 import { productCatalogCategories, productCategory, productCategoryContains } from '../../catalog/taxonomy'
 
 export type CatalogVariant = 'index' | 'category' | 'group' | 'node'

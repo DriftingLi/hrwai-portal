@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { portalHeroImage, portalHeroPreload, portalHeroSlides } from '../hero'
+import { portalHeroPreload, portalHeroSlides } from '../hero'
 
 const repoRoot = join(__dirname, '..', '..', '..')
 
 describe('portalHero', () => {
-  it('keeps the legacy hero image export and ships its asset', () => {
-    expect(portalHeroImage).toBe('/images/equipment-hero-1280.webp')
-    expect(existsSync(join(repoRoot, 'public', portalHeroImage.slice(1)))).toBe(true)
-  })
-
   it('ships every slide asset with a full srcset and sizes', () => {
     expect(portalHeroSlides.length).toBeGreaterThanOrEqual(2)
     for (const slide of portalHeroSlides) {

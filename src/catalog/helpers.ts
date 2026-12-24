@@ -1,4 +1,4 @@
-// 分类站内路径/封面/占位剪影派生（纯函数，Nuxt 组件与 Astro 页面/islands 共用）。
+// 分类站内路径/封面/占位剪影派生（纯函数，Astro 页面与 Vue islands 共用）。
 import type { PortalLocale } from '../i18n/locale'
 import { productCategoryPath, productNodePath } from '../i18n/locale'
 import { equipmentCategories, equipmentImage, isEquipmentCategory, type EquipmentCategory } from './equipment'

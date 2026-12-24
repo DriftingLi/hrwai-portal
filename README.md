@@ -36,10 +36,10 @@ src/
   config/env.ts     构建期 PORTAL_* 环境契约
 edge-functions/     两个写接口 Edge Functions（V8 Web API）+ 共享 _lib/portal-proxy.ts
 middleware.ts       EdgeOne 根中间件（根路径语言协商 + 旧 query 筛选 301）
-scripts/            astro-fixture.mjs / verify-astro-dist.mjs / gen-hero-fonts.mjs / font-weights.mjs
+scripts/            astro-fixture.mjs / verify-astro-dist.mjs / gen-hero-fonts.mjs / gen-body-fonts.mjs / font-weights.mjs
 assets/css/         设计令牌、全局/目录/Markdown 样式与生成的 hero-fonts.css
 config/             生成的 heroTitleFonts.ts（字体预载清单）与图片来源说明
-public/             静态图片、字体子集、百度验证 HTML 等（不再包含 Cloudflare _headers）
+public/             静态图片、字体子集、百度验证 HTML 等静态资源
 docs/               EdgeOne 运行期/部署说明与 ADR
 ```
 
@@ -121,6 +121,7 @@ npm run gen:hero-fonts
 
 ## 构建与部署（EdgeOne Makers 静态托管）
 
+- **生产环境**：EdgeOne Makers 生产分支为 `main`，`www.hrwai.cn` 域名 DNS 已接入；代码合入 `main` 后走 Makers Git 集成的常规构建部署。GitHub Actions 只执行校验，不触发部署。
 - `edgeone.json` 是唯一部署配置：`installCommand: npm ci`、`buildCommand: npm run build && node scripts/verify-astro-dist.mjs`、`outputDirectory: ./dist`、`nodeVersion: 24.5.0`。
 - 构建产物只有静态文件与 `indexes/*.json`；没有 SSR adapter、没有 Node.js Cloud Functions、没有 Nitro/Cloudflare `_headers` 等遗留文件。`scripts/verify-astro-dist.mjs` 强制检查路由完整性、关键静态页面（`index.html`、`404.html`、`sitemap.xml`、`robots.txt`、三语首页、资讯/产品/案例/方案入口、百度验证文件）以及禁止的服务端/Nuxt/Cloudflare/Cloud Functions 产物。
 - 静态重定向在 `edgeone.json` 的 `redirects`：隐藏资讯分类 `/news/exam`、`/news/notice` → `/news`（302）；确定性的旧产品分类 `mall-c152` 合并路径（含三语前缀）→ `.../attachments-accessories/mall-c151`（301）。依赖 query 的 `?category=mall-c152` 由根 `middleware.ts` 做 301。
@@ -139,23 +140,12 @@ npm run gen:hero-fonts
 
 > 注意：每次受理的重建会消耗一次 EdgeOne 免费部署额度（免费版 500 次），因此禁止恢复“保存即构建/发布后自动 WebHook/自动重试”。官网静态页在管理员手动重建前不会反映后台内容变化。
 
-### 上线前 EdgeOne 预览验收清单（本地无法验证的平台事项）
+### 生产验证边界
 
-本地 CI 只能验证 fixture 构建、单测、类型检查与产物静态边界；下面这些必须在未切 DNS 的 EdgeOne Makers 预览项目上实测并记录证据：
-
-- [ ] **真实后端构建**：用真实 `PORTAL_SITE_URL` / `PORTAL_API_BASE` 触发一次构建，确认快照 schema 校验通过、页面枚举完整；人为让后端不可达或返回非法数据时构建失败，且旧部署仍可访问。
-- [ ] **Cloud Functions 用量**：记录预览项目基线，在完整页面/交互巡检与模拟写请求后，Cloud Functions 调用次数与 GB-s **不增加（目标 0）**；确认没有 Node SSR / API Cloud Functions 入口。
-- [ ] **Edge Functions**：两个写接口方法/路径白名单与 no-store；询盘同源/大小限制/429 与后端状态透传；阅读量正整数 id；客户端伪造 `X-Origin-Token` 被覆盖；未配置 Secret/后端时安全 503/502；确认只出现根/旧链接重定向、询盘、阅读量这几类 Edge Function 调用，执行次数与 CPU 时间在免费额度 30% 内。
-- [ ] **根中间件与静态跳转**：`/` 的 Cookie → `Accept-Language` → 地区 302、`Vary` 与 `private, no-store`；旧分类 query 301、隐藏资讯分类 302、确定性旧产品分类 301；静态 `dist/index.html` 在无中间件时仍可跳转。
-- [ ] **静态响应头与缓存**：HTML/索引/sitemap/robots 可重新验证，`/_astro/*` 与字体哈希资源 immutable，图片/hero 字体缓存符合预期；确认部署后 HTML 与 `indexes/*.json` 同时切换、下架内容不会因长缓存长期可见。
-- [ ] **静态 404 与路由**：不存在的路径与已下架产品返回真正 404（平台默认 404 状态行为需实测）；三语全部静态路由、sitemap、robots、百度验证文件可访问。
-- [ ] **真实浏览器验收**：桌面与移动端首页/目录/资讯/文章/案例/方案；搜索、筛选、分页、图库、灯箱、Word 正文、询盘弹窗与失败/429 提示、阅读量计数；键盘/焦点/无障碍；SEO 标签与结构化数据。
-- [ ] **手动发布链路**：后台公开数据变化只置“官网待更新”；批量发布后管理员一次点击只触发一次 WebHook；冷却期重复点击不重复调用；无待更新/非强制不消耗部署；WebHook 失败保留待更新可重试；重建后页面/索引/sitemap 一致，下架产品 404；确认后台默认冷却 10 分钟与超时配置。
-- [ ] **回滚路径**：迁移稳定前保留原有线上部署与 DNS 回滚路径；记录 Cloudflare / 旧 EdgeOne 部署的回滚负责人和步骤。此仓库只清理仓库内的旧配置，不删除任何线上回滚资源。
-
-### 本地已知限制
-
-本机没有 EdgeOne Makers 预览环境，因此无法在本地验证：Edge Functions 实际路由与 Secret 注入、中间件与 `edgeone.json` redirects/headers/caches 在边缘的生效顺序、静态 404 平台状态、真实 CDN 缓存与部署切换原子性、真实 GB-s / Edge Functions 用量。上述事项以上线前预览清单为准，不能用 fixture 构建结果替代。
+- 生产已切换为 EdgeOne Makers 的 `main` 分支，`www.hrwai.cn` 域名 DNS 已接入；旧 Nuxt/Cloudflare 预览与回滚配置不再保留在本仓库。
+- GitHub Actions 仅做本地等价校验（fixture 快照、单测、类型检查、静态产物边界与生成物漂移），不访问真实后端、不读取 Makers Secret，也不触发部署。
+- EdgeOne 平台侧的真实后端快照构建、Edge Functions 路由与 Secret 注入、根中间件与 `edgeone.json` 的规则生效顺序、静态 404、CDN 缓存与部署结果以 Makers 控制台、部署记录和线上实测为准，不能用本地 fixture 构建替代。
+- 生产回滚与发布状态以 EdgeOne Makers 控制台的部署记录为准；后台内容发布仍只通过管理员手动重建 WebHook 触发。
 
 ## 领域词汇
 

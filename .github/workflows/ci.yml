@@ -1,7 +1,7 @@
 name: CI
 
 # 轻量校验：装依赖 → 单测 → 类型检查（Astro + Edge）→ fixture 静态构建 → 产物边界/生成物校验。
-# CI 不访问真实后端，也不做 EdgeOne 部署；真实快照与平台验收见 README / docs/edgeone-runtime.md。
+# CI 不访问真实后端，也不做 EdgeOne 部署；生产验证边界见 README / docs/edgeone-runtime.md。
 on:
   push:
     branches: [main]

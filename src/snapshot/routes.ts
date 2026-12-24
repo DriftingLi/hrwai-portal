@@ -1,4 +1,4 @@
-// 从快照枚举当前官网的全部有效静态路由（等价于旧 Nuxt 动态路由 + sitemap 的可生成页面集合）。
+// 从快照枚举当前官网的全部有效静态路由（与 sitemap 共用同一组可生成页面）。
 import { equipmentCategoryKeys } from '../catalog/equipment'
 import { productCatalogCategories, productCategoryDescendants, productGroups } from '../catalog/taxonomy'
 import { featuredArticlePath, featuredCategoryKeys } from '../content/featured'

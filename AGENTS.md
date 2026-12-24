@@ -1,6 +1,6 @@
 # AGENTS.md — 和润天下官网门户（HRWAI Portal）
 
-独立 Astro 7 静态优先应用（Vue islands），部署在 EdgeOne Makers 静态托管并采用管理员手动重建发布，承载 www 子域名官网。领域词汇见 `CONTEXT.md`（single-context）；架构决策见 `docs/adr/`，运行期/部署边界见 `docs/edgeone-runtime.md`。
+独立 Astro 7 静态优先应用（Vue islands），部署在 EdgeOne Makers 静态托管并采用管理员手动重建发布，承载 www 子域名官网。领域词汇见 FL 主仓库 `CONTEXT.md`「门户与内容」小节；架构决策见 `docs/adr/`，运行期/部署边界见 `docs/edgeone-runtime.md`。
 
 ## Agent skills
 
@@ -14,4 +14,4 @@ Five canonical labels, identical to role names: `needs-triage` / `needs-info` / 
 
 ### Domain docs
 
-Single-context: root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
+FL 主仓库 `CONTEXT.md`「门户与内容」小节 + 本仓库 `docs/adr/`. See `docs/agents/domain.md`.
