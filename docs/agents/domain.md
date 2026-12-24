@@ -1,50 +1,5 @@
-# Domain Docs
+# 门户领域说明
 
-Engineering skills 探索 codebase 时，应如何消费这个 repo 的 domain documentation。
-
-## Before exploring, read these
-
-- 本仓库是 FL 工程的独立门户仓库，不维护根目录 `CONTEXT.md` / `CONTEXT-MAP.md`；领域词汇见 FL 主仓库 `CONTEXT.md` 的「门户与内容」小节（见 [README](../../README.md#领域词汇)）。
-- **`docs/adr/`** — 读取与你即将处理区域相关的 ADRs。
-
-如果这些文件不存在，**静默继续**。不要标记缺失；不要提前建议创建。`/domain-modeling` skill（经由 `/grill-with-docs` 和 `/improve-codebase-architecture` 调用）会在 terms 或 decisions 实际被解决时懒创建它们。
-
-## File structure
-
-Single-context repo（大多数 repos）：
-
-```
-/
-├── CONTEXT.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── src/
-```
-
-Multi-context repo（根目录存在 `CONTEXT-MAP.md`）：
-
-```
-/
-├── CONTEXT-MAP.md
-├── docs/adr/                          ← system-wide decisions
-└── src/
-    ├── ordering/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/                  ← context-specific decisions
-    └── billing/
-        ├── CONTEXT.md
-        └── docs/adr/
-```
-
-## Use the glossary's vocabulary
-
-当你的输出命名某个 domain concept 时（issue title、refactor proposal、hypothesis、test name），使用 `CONTEXT.md` 中定义的 term。不要漂移到 glossary 明确避免的 synonyms。
-
-如果你需要的概念还不在 glossary 中，这是一个信号：要么你正在发明项目没有使用的语言（重新考虑），要么确实存在缺口（为 `/domain-modeling` 记录）。
-
-## Flag ADR conflicts
-
-如果你的输出与现有 ADR 矛盾，明确指出，而不是静默覆盖：
-
-> _Contradicts ADR-0007 (event-sourced orders) — but worth reopening because…_
+- [README](../../README.md) 说明官网与管理后台的职责。后台保存、上架或下架内容后，官网处于“待更新”状态。管理员手动触发重建，部署成功后官网才展示更新。
+- 修改产品分类、展示文案或静态路由时，沿用对应模块已有的术语。
+- 修改架构前查阅 [相关决策](../adr/)。当前构建与发布流程以 [ADR-0005](../adr/ADR-0005-astro-static-edgeone-manual-release.md) 为准，运行期边界见 [EdgeOne 运行说明](../edgeone-runtime.md)。如果方案与现行决策冲突，请明确指出。

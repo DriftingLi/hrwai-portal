@@ -2,7 +2,7 @@
 
 - 状态：已接受并已投入生产（2026-12-24：EdgeOne Makers 生产分支切换为 `main`，`www.hrwai.cn` 域名 DNS 已接入）
 - 日期：2026-12-24
-- 关联：取代 ADR-0004（Cloudflare Workers）；修订 ADR-0001（独立门户与 Nuxt 混合渲染）与 ADR-0003（首屏与缓存分层）
+- 关联：取代 ADR-0004（Cloudflare Workers）；修订 ADR-0003（首屏与缓存分层）
 - 关联规格/工单：GitHub #86、#87–#92
 
 ## Context
@@ -36,4 +36,4 @@
 - 内容更新时延从自动周期刷新变为**管理员手动发布的分钟到小时级**；这是为守住 500 次免费部署额度的有意取舍。每次受理的重建消耗一次部署，管理员应批量处理内容后再点击一次；失败不丢发布意图。
 - 构建期间旧静态部署继续服务；新部署成功时页面、静态索引、sitemap 与下架结果一起切换。生产平台侧的真实 CDN 缓存、部署切换与失败保留行为以 EdgeOne Makers 控制台和线上实测为准。
 - Edge Functions 实际路由与 Secret 注入、中间件与 `edgeone.json` redirects/headers/caches 在边缘的生效顺序、静态 404 平台状态、真实用量（Cloud Functions 0、Edge Functions 调用次数与 CPU 在免费额度 30% 内）以及真实后端快照构建，均在生产控制台、部署记录和线上实测中验证；仓库 CI 仅覆盖 fixture、单测、类型检查与静态产物边界。
-- 本 ADR 取代 ADR-0004 的 Cloudflare Workers/Workers Cache 部署方案；修订 ADR-0001：独立仓库、URL 形状与阅读量语义保留，Nuxt 混合渲染、Nitro 代理与 SWR 不再适用；修订 ADR-0003：首屏关键 CSS 内联与 hero 字体异步/子集化结论保留，Nuxt 专属的 `/_nuxt/*` 缓存分层与 SWR 规则由 Astro `/_astro/*` 与 `edgeone.json` 的 HTML 可重新验证缓存取代。
+- 本 ADR 取代 ADR-0004 的 Cloudflare Workers/Workers Cache 部署方案。门户保留独立仓库、原有 URL 结构与阅读量语义，Nuxt 混合渲染、Nitro 代理与 SWR 不再适用；修订 ADR-0003：首屏关键 CSS 内联与 hero 字体异步/子集化结论保留，Nuxt 专属的 `/_nuxt/*` 缓存分层与 SWR 规则由 Astro `/_astro/*` 与 `edgeone.json` 的 HTML 可重新验证缓存取代。

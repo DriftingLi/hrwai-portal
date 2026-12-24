@@ -46,7 +46,7 @@ for (const name of RUNTIME_INDEXES) {
   if (!raw) continue
   try {
     const parsed = JSON.parse(raw)
-    const forbiddenKeys = new Set(['apiBase', 'mediaBase', 'trainingUrl', 'icp', 'baiduVerification', 'originToken', 'origin_token'])
+    const forbiddenKeys = new Set(['apiBase', 'mediaBase', 'icp', 'baiduVerification', 'originToken', 'origin_token'])
     const seen = new Set()
     const scan = value => {
       if (!value || typeof value !== 'object' || seen.has(value)) return

@@ -8,7 +8,6 @@ describe('parseBuildEnv', () => {
     expect(() => parseBuildEnv({})).toThrow(/PORTAL_SITE_URL/)
     const env = parseBuildEnv({ ...base, PORTAL_SNAPSHOT_MODE: 'fixture' })
     expect(env.siteUrl).toBe('https://www.hrwai.cn')
-    expect(env.trainingUrl).toBe('https://training.gdyidao.cn')
     expect(env.icp).toBe('粤ICP备2026161235号-1')
     expect(env.baiduVerification).toBe('')
     expect(env.snapshotMode).toBe('fixture')
@@ -33,7 +32,6 @@ describe('parseBuildEnv', () => {
       PORTAL_SNAPSHOT_TIMEOUT_MS: '2500'
     })
     expect(env.mediaBase).toBe('https://cdn.example.com')
-    expect(env.trainingUrl).toBe('https://training.example.com')
     expect(env.icp).toBe('')
     expect(env.baiduVerification).toBe('verify-token')
     expect(env.timeoutMs).toBe(2500)

@@ -76,7 +76,7 @@ describe('buildStaticIndexes', () => {
     const indexes = buildStaticIndexes(context)
     expect(Object.keys(indexes)).toEqual(['products', 'featured-zh', 'featured-en', 'featured-ru', 'cases'])
     const serialized = JSON.stringify(indexes)
-    for (const key of ['apiBase', 'mediaBase', 'trainingUrl', 'baiduVerification', 'siteUrl', 'routes']) {
+    for (const key of ['apiBase', 'mediaBase', 'baiduVerification', 'siteUrl', 'routes']) {
       expect(serialized, key).not.toContain('"' + key + '"')
     }
     expect(indexes.products.products).toHaveLength(4)

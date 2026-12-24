@@ -1,25 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildServiceUrl, buildSiteUrl } from '../site-url'
-
-describe('buildServiceUrl', () => {
-  it('keeps the trailing slash for the root path', () => {
-    expect(buildServiceUrl('https://training.gdyidao.cn', '/')).toBe('https://training.gdyidao.cn/')
-  })
-
-  it('joins subpaths directly', () => {
-    expect(buildServiceUrl('https://training.gdyidao.cn', '/ai-assistant')).toBe(
-      'https://training.gdyidao.cn/ai-assistant'
-    )
-  })
-
-  it('normalizes a trailing slash on the base', () => {
-    expect(buildServiceUrl('https://training.gdyidao.cn/', '/x')).toBe('https://training.gdyidao.cn/x')
-  })
-
-  it('falls back to a relative path without a base', () => {
-    expect(buildServiceUrl('', '/history')).toBe('/history')
-  })
-})
+import { buildSiteUrl } from '../site-url'
 
 describe('buildSiteUrl', () => {
   it('joins the site base and path tolerating duplicate slashes', () => {

@@ -4,7 +4,7 @@
 
 运行期唯一的计算是 `edge-functions/` 里的两个写接口 Edge Functions（询盘与文章阅读量计数）和根 `middleware.ts`（根路径语言协商、依赖 query 的旧产品分类兼容跳转）。浏览器不再请求任何公开读 API；产品搜索、归档筛选与分页读取构建期生成的静态索引。
 
-内容发布由管理员在独立的 `portal-backstage` 管理后台手动触发 EdgeOne 部署 WebHook：后台批量保存/上架/下架只标记“官网待更新”，管理员点击“发布到官网/重建官网”时才消耗一次部署额度，不会自动重建。架构决策见 [ADR-0005](docs/adr/ADR-0005-astro-static-edgeone-manual-release.md)（取代 [ADR-0004](docs/adr/ADR-0004-cloudflare-workers.md)，并修订 ADR-0001 / ADR-0003）。
+内容发布由管理员在独立的 `portal-backstage` 管理后台手动触发 EdgeOne 部署 WebHook：后台批量保存/上架/下架只标记“官网待更新”，管理员点击“发布到官网/重建官网”时才消耗一次部署额度，不会自动重建。架构决策见 [ADR-0005](docs/adr/ADR-0005-astro-static-edgeone-manual-release.md)（取代 [ADR-0004](docs/adr/ADR-0004-cloudflare-workers.md)，并修订 ADR-0003）。
 
 ## 技术栈与边界
 
