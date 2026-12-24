@@ -1,0 +1,50 @@
+---
+import '../styles/portal.css'
+import SeoHead from '../components/SeoHead.astro'
+import type { PortalBuildConfig } from '../config/env'
+import { buildSeoHead, type SeoHeadInput } from '../seo/head'
+import { criticalCss } from '../styles/critical-css'
+
+interface Props {
+  /** 构建配置（站点地址、百度验证、训练站入口等） */
+  site: PortalBuildConfig
+  /** 页面 SEO 输入；PortalLayout 负责转成 head 标签与结构化数据 */
+  seo: SeoHeadInput
+  bodyClass?: string
+}
+
+const { site, seo, bodyClass } = Astro.props
+const head = buildSeoHead(seo, site.siteUrl)
+---
+<!doctype html>
+<html lang={head.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <SeoHead head={head} siteUrl={site.siteUrl} baiduVerification={site.baiduVerification} />
+    <style is:inline set:html={criticalCss}></style>
+  </head>
+  <body class={bodyClass}>
+    <div class="portal-layout">
+      <slot name="header" />
+      <main id="main-content" class="portal-main" tabindex="-1">
+        <slot />
+      </main>
+      <slot name="footer" />
+    </div>
+  </body>
+</html>
+
+<style>
+  .portal-layout {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .portal-main {
+    flex: 1;
+  }
+</style>

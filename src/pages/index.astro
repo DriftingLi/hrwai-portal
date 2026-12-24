@@ -1,0 +1,33 @@
+---
+// 根路径静态兜底占位页：Edge 中间件负责按语言 302；正式兜底与首页由 #91 / #89 接入。
+import PortalLayout from '../layouts/PortalLayout.astro'
+import { portalIdentity } from '../i18n/copy'
+import { homePaths, localeMetadata, portalLocales } from '../i18n/locale'
+import { formatDocumentTitle } from '../seo/head'
+import { buildHomePageProps } from '../snapshot/page-props'
+import { loadPortalContext } from '../snapshot/runtime'
+
+const context = await loadPortalContext()
+const home = buildHomePageProps(context, 'zh')
+const identity = portalIdentity.zh
+const seo = {
+  ...home.seo,
+  title: formatDocumentTitle('', 'zh'),
+  canonicalPath: '/',
+  alternates: undefined,
+  xDefaultPath: '/'
+}
+---
+<PortalLayout site={context.config} seo={seo}>
+  <section class="portal-shell" style="padding-block: clamp(48px, 8vw, 120px)">
+    <h1>{identity.name}</h1>
+    <p style="margin-top: 16px; color: var(--color-text-secondary)">{identity.description}</p>
+    <nav aria-label="Language" style="margin-top: 32px; display: flex; gap: 16px; flex-wrap: wrap">
+      {portalLocales.map((locale) => (
+        <a href={homePaths[locale]} lang={localeMetadata[locale].language} style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid var(--color-border); border-radius: 4px">
+          {localeMetadata[locale].name}
+        </a>
+      ))}
+    </nav>
+  </section>
+</PortalLayout>
