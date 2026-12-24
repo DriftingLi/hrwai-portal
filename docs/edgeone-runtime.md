@@ -1,0 +1,105 @@
+# EdgeOne 运行期与部署边界（#91）
+
+官网交付物保持 **Astro 纯静态**：`astro.config.mjs` 使用 `output: 'static'`，不配置适配器，构建产物 `dist/`
+只包含静态文件，不含 Node.js SSR / Nitro / Cloud Functions 入口。运行期只保留两类计算：
+
+- `edge-functions/`：两个写接口的 Edge Functions（V8 运行时，非 Node.js）；
+- 根 `middleware.ts`：根路径语言协商与 query 型旧产品筛选跳转（V8 运行时）。
+
+公开读接口、静态索引、图片/字体/媒体均直接走静态托管与 CDN，不经过任何云函数。
+
+## Edge Functions
+
+| 入口文件 | 对外路由 | 行为 |
+| --- | --- | --- |
+| `edge-functions/api/portal/inquiries.ts` | `POST /api/portal/inquiries` | 同源 JSON 询盘代理；请求体上限 16 KiB（与后端一致） |
+| `edge-functions/api/featured-content/[id]/view.ts` | `POST /api/featured-content/:id/view` | 仅正整数文章 id 的阅读量计数代理 |
+
+`edge-functions/_lib/portal-proxy.ts` 是被两个入口导入的共享内部模块；`_` 前缀目录/文件不会生成路由。
+入口同时导出命名 `onRequest` 与默认导出，便于平台识别。运行时限制：仅使用 Web 标准 API，
+不引入 Node.js 内置模块、npm 包、`process.env`、`new Headers()` 或 `Response.json()`。
+
+### 请求与响应边界
+
+- 方法与路径白名单：非 `POST` 返回 `405` + `Allow: POST`；非约定路径返回 `404`；所有响应均带 `Cache-Control: no-store`。
+- 询盘只接受同源请求：存在 `Origin` 时必须与请求 URL 同源，`Sec-Fetch-Site` 若存在必须为 `same-origin`，否则 `403`；
+  `Content-Type` 必须为 `application/json`（允许带 charset 参数），否则 `415`；
+  超过 16384 字节（含先检查 `Content-Length`、流式读取时再次计数）返回 `413`；非法 JSON / 非对象返回 `400`。
+  字段格式与限流仍由后端校验，后端的 `400`/`429` 状态与响应体原样透传。
+- 回源请求不转发任何浏览器请求头（Cookie、Authorization、自定义头、客户端伪造的 `X-Origin-Token` 一律丢弃），
+  只重建最小请求头，并用部署环境中的 `PORTAL_API_ORIGIN_TOKEN` 注入 `X-Origin-Token`。
+- `PORTAL_API_BASE` 与 `PORTAL_API_ORIGIN_TOKEN` 均从 `context.env`（EdgeOne Makers 控制台环境变量 / Secret）读取；
+  任一缺失或非法（非绝对 http(s) 地址、token 含空白/控制字符等）返回脱敏 `503`，不会回源。
+- 回源使用 `redirect: 'manual'` 与超时控制（默认 8000 ms）；上游返回的任何状态码与响应体都原样保留
+  （含 `429`，并保留 `Retry-After`），但上游缓存头会被覆盖为 `no-store`；网络失败返回脱敏 `502`，超时返回脱敏 `504`。
+- 错误响应为脱敏 JSON（`{ code, message }`），不包含上游地址、token、异常信息；处理器不写任何日志，询盘个人数据不会进入日志。
+
+### 运行期环境变量（仅 Makers 控制台 / Secret）
+
+| 变量 | 必填 | 说明 |
+| --- | --- | --- |
+| `PORTAL_API_BASE` | 是 | 回源后端基址（绝对 http(s) URL，可带路径前缀，不带尾斜杠）；运行期与构建期同名但分别配置 |
+| `PORTAL_API_ORIGIN_TOKEN` | 是（Secret） | 回源鉴权 token；仅注入到回源请求头 `X-Origin-Token`，不进入静态产物与浏览器 |
+
+未配置时两个写接口都会安全失败（503），不会把未鉴权请求发到后端。
+
+## 根中间件 `middleware.ts`
+
+`config.matcher` 是精确路径白名单，仅包含 `/` 与 3 个旧目录路径 × 3 种语言（含尾斜杠变体），不使用通配符：
+
+- `GET`/`HEAD` `/`：按 Cookie `portal_locale` → `Accept-Language` → `geo.countryCodeAlpha2` 协商语言，
+  返回 `302` 到 `/zh`、`/en` 或 `/ru`，保留查询串；响应头 `Cache-Control: private, no-store`、`Vary: Accept-Language, Cookie`。
+- `GET`/`HEAD` 上述旧目录路径且 `?category=mall-c152`（仅单个值）：返回 `301` 到对应语言的
+  `/{locale?}/products/attachments-accessories/mall-c151`，保留其余查询参数并移除 `category`。
+- 其他路径/方法直接 `next()`；无匹配时中间件不会执行。
+
+中间件不可用时，`src/pages/index.astro` 生成静态兜底 `dist/index.html`：页面内联脚本按同样的 Cookie →
+`navigator.languages` 规则在浏览器端跳转（无地区信息时默认 `en`，与 `negotiateLocale` 的无信号默认一致），
+并始终提供三语可点击链接；页面标记 `noindex, follow` 且不输出 hreflang。
+
+## `edgeone.json` 配置说明
+
+- 构建/输出：`buildCommand` 为 `npm run build:astro && node scripts/verify-astro-dist.mjs`；`installCommand` 为 `npm ci`；
+  `nodeVersion` 为 `22.17.1`；`outputDirectory` 为 `./dist`。构建后校验脚本确保 `dist/` 含
+  `index.html`、`404.html`、`sitemap.xml`、`robots.txt`、`indexes/*.json`，且不含 `server`、`cloud-functions`、
+  `functions`、`_worker.js`、`.mjs` 服务端入口等。
+- 静态重定向 `redirects`（仅路径型，不匹配 query）：
+  - 隐藏资讯分类：`/news/exam`、`/news/notice`（含尾斜杠）→ `/news`，`302`；
+  - 确定性旧产品分类（`mall-c152` 合并入 `attachments-accessories/mall-c151`，含三语前缀与尾斜杠）：
+    `/products/attachments-accessories/mall-c152`、`/products/mall-c152` → `/{locale?}/products/attachments-accessories/mall-c151`，`301`。
+  - 依赖 query 的 `?category=mall-c152` 兼容只在根中间件中处理，不写入静态 redirects。
+- 响应头 `headers`（规则互不重叠，不依赖平台对多条命中规则的先后顺序；未使用 `/*` 兜底规则以免覆盖函数响应头）：
+  - `/`：`Cache-Control: private, no-store` + `Vary: Accept-Language, Cookie`；
+  - `/api/*`：`Cache-Control: no-store`（与 Edge Functions 自身响应头一致，双重保证）；
+  - `/_astro/*`、`/fonts/site/*`：`public, max-age=31536000, immutable`（构建产物带内容哈希）；
+  - `/fonts/hero/*`、`/images/*`：`public, max-age=86400, stale-while-revalidate=604800`；
+  - HTML 页面路径（`/*.html`、`/zh`、`/en`、`/en/*`、`/ru`、`/ru/*`、`/news*`、`/products*`、`/content*`、`/cases*`、`/solutions*`）、
+    静态索引 `/indexes/*`、`/sitemap.xml`、`/robots.txt`：`public, max-age=0, must-revalidate`（可重新验证，部署后立即生效）。
+  - 所有 header key/value 满足平台限制（key 仅字母数字与 `-`，value ASCII 且 1–1000 字符），条目数 ≤ 30。
+- 边缘缓存 `caches`（沿用旧 EdgeOne 规则并替换为 Astro 产物路径）：`/_astro/*`、`/fonts/site/*` 为 31536000 秒；
+  `/fonts/hero/*`、`/images/*` 为 86400 秒；不设置全站 `/*` 缓存规则，HTML/索引按响应头与平台默认 `max-age=0` 保持新鲜。
+
+## 静态端点与页面
+
+- `src/pages/sitemap.xml.ts` → `dist/sitemap.xml`：使用与页面相同的构建快照调用 `src/seo/sitemap.ts` 生成；
+- `src/pages/robots.txt.ts` → `dist/robots.txt`：`User-agent: *` / `Allow: /` / `Sitemap: <PORTAL_SITE_URL>/sitemap.xml`；
+- `src/pages/index.astro` → `dist/index.html`：根路径静态兜底跳转页；
+- `src/pages/404.astro` → `dist/404.html`：静态 404 页（`noindex, nofollow`，三语首页与产品/资讯入口）。
+
+## 本地验证（不替代平台预览验收）
+
+```bash
+npx vitest run src/lib/edge/__tests__   # Edge 代理处理器 + 中间件 + 静态端点/配置契约单测
+npm run typecheck:astro                 # Astro/TS 类型检查（页面、测试与共享模块）
+npx tsc -p tsconfig.edge.json           # Edge Functions 入口/共享模块与根中间件的严格类型检查
+node scripts/astro-fixture.mjs build    # fixture 快照静态构建（不访问真实后端）
+node scripts/verify-astro-dist.mjs      # 检查 dist 静态产物与无服务端入口边界
+```
+
+本地没有 EdgeOne Makers 预览环境，因此 **未在本机验证** 平台侧行为：Edge Functions 实际路由/环境变量注入、
+中间件与 edgeone.json redirects/headers/caches 在边缘的生效顺序、静态 404 状态与真实用量。
+上线前需在 EdgeOne Makers 预览项目验证：两个写接口的状态透传（含 429）与 no-store、/ 的 302 与 Vary、
+旧分类 301、隐藏分类 302、HTML 重新验证头、图片/字体/哈希资源缓存头，以及 Cloud Functions 调用与 GB-s 不增加。
+
+`.env.example` 只列 `PORTAL_*` 占位；真实 `PORTAL_API_ORIGIN_TOKEN` 只配置在部署环境（Makers 控制台 / Secret），
+不要提交、不要打印到日志或放入任何 `PUBLIC_`/前端可见配置。
