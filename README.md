@@ -1,6 +1,6 @@
 # 工程车之家官网（HRWAI Portal）
 
-独立 **Astro 7 静态优先**官网，承载 `www.hrwai.cn`：三种语言（zh / en / ru）的首页、产品目录与详情、资讯归档与文章、案例与行业方案。构建期从公开 API 拉取完整数据快照，生成全部静态 HTML、查询用静态 JSON 索引与 sitemap；运行期只交付静态资产，部署在腾讯云 **EdgeOne Makers** 上，不部署 Node.js SSR 或 API Cloud Functions。
+独立 **[Astro 7](https://github.com/withastro/astro) 静态优先**官网，承载 `www.hrwai.cn`：三种语言（zh / en / ru）的首页、产品目录与详情、资讯归档与文章、案例与行业方案。构建期从公开 API 拉取完整数据快照，生成全部静态 HTML、查询用静态 JSON 索引与 sitemap；运行期只交付静态资产，部署在腾讯云 **EdgeOne Makers** 上，不部署 Node.js SSR 或 API Cloud Functions。
 
 运行期唯一的计算是 `edge-functions/` 里的两个写接口 Edge Functions（询盘与文章阅读量计数）和根 `middleware.ts`（根路径语言协商、依赖 query 的旧产品分类兼容跳转）。浏览器不再请求任何公开读 API；产品搜索、归档筛选与分页读取构建期生成的静态索引。
 
@@ -55,7 +55,6 @@ docs/               EdgeOne 运行期/部署说明与 ADR
 | `PORTAL_SNAPSHOT_MODE` | 否 | `api`（默认，生产构建从公开 API 拉取并校验）或 `fixture`（仅本地/CI 固定快照，不访问真实后端） |
 | `PORTAL_API_BASE` | api 模式必填 | 公开后端绝对 http(s) 基址；首尾空白忽略、尾斜杠归一化去除；Edge Functions 运行期也读取同名变量，但两者分别在构建/运行环境配置 |
 | `PORTAL_MEDIA_BASE` | 否 | 后端 `/static`、`/uploads` 等媒体的公开 CDN/回源基址；缺省沿用 `PORTAL_API_BASE` |
-| `PORTAL_TRAINING_URL` | 否 | 培训站入口，缺省 `https://training.gdyidao.cn` |
 | `PORTAL_ICP` | 否 | 页脚 ICP 备案号；留空使用默认值，显式设为空字符串则不输出备案信息 |
 | `PORTAL_BAIDU_VERIFICATION` | 否 | 百度站长平台验证码；留空不输出对应 meta |
 | `PORTAL_SNAPSHOT_TIMEOUT_MS` | 否 | 构建期快照请求超时毫秒，默认 8000，必须为正整数 |
@@ -147,6 +146,3 @@ npm run gen:hero-fonts
 - EdgeOne 平台侧的真实后端快照构建、Edge Functions 路由与 Secret 注入、根中间件与 `edgeone.json` 的规则生效顺序、静态 404、CDN 缓存与部署结果以 Makers 控制台、部署记录和线上实测为准，不能用本地 fixture 构建替代。
 - 生产回滚与发布状态以 EdgeOne Makers 控制台的部署记录为准；后台内容发布仍只通过管理员手动重建 WebHook 触发。
 
-## 领域词汇
-
-官网门户 / 内容精选（featured content）/ 精选内容归档页 / 阅读量的定义见 FL 主仓库 `CONTEXT.md`「门户与内容」小节；本仓库 `docs/adr/` 记录独立仓库、首屏与 Astro 静态优先 + EdgeOne 手动发布的架构决策。门户 UI 上「内容精选」板块的标题为「资讯」。
