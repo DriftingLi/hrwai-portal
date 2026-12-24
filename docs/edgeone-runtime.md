@@ -104,7 +104,7 @@
 ## 管理员手动发布与回滚边界
 
 - 内容变化只在 `portal-backstage` 标记“官网待更新”；**不会**在保存、上架、下架、发布或定时到点时自动调用构建
-  WebHook。只有全权限管理员调用 `POST /api/admin/portal/rebuild`（`expected_data_version` 乐观校验、可选
+  WebHook。只有拥有官网发布（`release`）权限的管理员可调用 `POST /api/admin/portal/rebuild`（`expected_data_version` 乐观校验、可选
   `force`、默认 10 分钟冷却）才会向 `PORTAL_DEPLOY_WEBHOOK_URL` 发起一次带超时的 POST，2xx 视为已受理；
   冷却期重复点击、无待更新且非强制、WebHook 失败/超时都不消耗新的部署。
 - 成功受理仅表示“已提交构建”，首版不轮询 EdgeOne 构建状态；构建读取触发时后端数据库最新公开数据，构建期间
