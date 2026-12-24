@@ -107,36 +107,15 @@ async function readBodyWithLimit(request: Request, maxBytes: number): Promise<Bo
     const trimmed = declared.trim()
     if (/^\d+$/.test(trimmed) && Number(trimmed) > maxBytes) return { ok: false, tooLarge: true }
   }
-  if (!request.body) return { ok: true, bytes: new Uint8Array(0) }
-  const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
   try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (!value || value.byteLength === 0) continue
-      total += value.byteLength
-      if (total > maxBytes) {
-        try {
-          await reader.cancel()
-        } catch {
-          // The request is being rejected anyway; a failed cancel must not turn into a 500.
-        }
-        return { ok: false, tooLarge: true }
-      }
-      chunks.push(value)
-    }
+    // EdgeOne Makers' Request stream is not readable via request.body in production;
+    // use the Web body mixin (the same path as request.json()) and enforce the limit here.
+    const buffer = await request.arrayBuffer()
+    if (buffer.byteLength > maxBytes) return { ok: false, tooLarge: true }
+    return { ok: true, bytes: new Uint8Array(buffer) }
   } catch {
     return { ok: false, tooLarge: false }
   }
-  const bytes = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return { ok: true, bytes }
 }
 
 function parseJsonObject(bytes: Uint8Array): Record<string, unknown> | undefined {

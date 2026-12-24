@@ -249,6 +249,22 @@ describe('POST /api/portal/inquiries edge handler', () => {
     expect(upstream.calls).toHaveLength(0)
   })
 
+  it('reads the body through the Web body mixin when the request stream is unavailable', async () => {
+    const real = inquiryRequest(VALID_BODY)
+    const streamless = {
+      url: real.url,
+      method: real.method,
+      headers: real.headers,
+      get body() { throw new Error('stream unavailable') },
+      arrayBuffer: () => real.arrayBuffer()
+    } as unknown as Request
+    const upstream = fakeFetch(() => jsonResponse('{"code":200,"data":{"sent":true}}'))
+    const response = await handleInquiry({ request: streamless, env: env() }, { fetch: upstream.fetch })
+    expect(response.status).toBe(200)
+    expect(upstream.calls).toHaveLength(1)
+    expect(upstream.calls[0]!.bodyText).toBe(VALID_BODY)
+  })
+
   it('fails safely with 503 when backend base or origin token is missing or invalid', async () => {
     const badEnvs: Array<Record<string, string | undefined>> = [
       {},
