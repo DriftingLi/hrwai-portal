@@ -1,0 +1,32 @@
+---
+// 静态 404 页：Astro 在构建期生成 dist/404.html，EdgeOne 静态托管对未命中路径返回 404。
+import PortalLayout from '../layouts/PortalLayout.astro'
+import { archivePaths, homePaths, localeMetadata, portalLocales, productCatalogPaths } from '../i18n/locale'
+import { formatDocumentTitle, type SeoHeadInput } from '../seo/head'
+import { loadPortalContext } from '../snapshot/runtime'
+
+const { config } = await loadPortalContext()
+const seo: SeoHeadInput = {
+  locale: 'zh',
+  title: formatDocumentTitle('页面不存在', 'zh'),
+  description: '您访问的页面不存在或已下架，可以返回首页或浏览产品与资讯。',
+  canonicalPath: '/404',
+  robots: 'noindex, nofollow'
+}
+---
+<PortalLayout site={config} seo={seo}>
+  <section class="portal-shell" style="padding-block: clamp(48px, 8vw, 120px)">
+    <p class="portal-eyebrow">404</p>
+    <h1>页面不存在</h1>
+    <p style="margin-top: 16px; color: var(--color-text-secondary)">您访问的页面不存在或已下架，可以返回首页或继续浏览产品与资讯。</p>
+    <nav aria-label="返回入口" style="margin-top: 32px; display: flex; gap: 16px; flex-wrap: wrap">
+      {portalLocales.map((locale) => (
+        <a href={homePaths[locale]} lang={localeMetadata[locale].language} style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid var(--color-border); border-radius: 4px">
+          {localeMetadata[locale].name}
+        </a>
+      ))}
+      <a href={productCatalogPaths.zh} style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid var(--color-border); border-radius: 4px">产品中心</a>
+      <a href={archivePaths.zh} style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 1px solid var(--color-border); border-radius: 4px">资讯</a>
+    </nav>
+  </section>
+</PortalLayout>
