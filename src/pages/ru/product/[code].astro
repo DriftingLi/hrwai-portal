@@ -1,0 +1,7 @@
+---
+import ProductDetailRoute from '../../../components/product/ProductDetailRoute.astro'
+import { productDetailStaticPaths } from '../../../components/product/static-paths'
+export async function getStaticPaths() { return productDetailStaticPaths('ru') }
+const { code } = Astro.props as { code: string }
+---
+<ProductDetailRoute locale="ru" code={code} />

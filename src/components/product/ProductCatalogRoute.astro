@@ -1,0 +1,19 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import ProductCatalogPage from './ProductCatalogPage.vue'
+import type { PortalLocale } from '../../i18n/locale'
+import type { ProductCatalogRouteParams } from '../../snapshot/page-props'
+import { loadPortalContext } from '../../snapshot/runtime'
+import { catalogRouteView } from './views'
+
+interface Props {
+  locale: PortalLocale
+  params: ProductCatalogRouteParams
+}
+const { locale, params } = Astro.props
+const ctx = await loadPortalContext()
+const { props, view } = catalogRouteView(ctx, locale, params)
+---
+<PortalLayout site={ctx.config} seo={props.seo}>
+  <ProductCatalogPage client:load {...view} />
+</PortalLayout>

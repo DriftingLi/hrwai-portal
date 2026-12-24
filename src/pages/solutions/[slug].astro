@@ -1,0 +1,7 @@
+---
+import SolutionDetailRoute from '../../components/showcase/SolutionDetailRoute.astro'
+import { solutionDetailStaticPaths } from '../../components/product/static-paths'
+export async function getStaticPaths() { return solutionDetailStaticPaths('zh') }
+const { slug } = Astro.props as { slug: string }
+---
+<SolutionDetailRoute locale="zh" slug={slug} />

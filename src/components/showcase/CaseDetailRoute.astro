@@ -1,0 +1,20 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import ShowcasePage from './ShowcasePage.vue'
+import type { PortalLocale } from '../../i18n/locale'
+import { loadPortalContext } from '../../snapshot/runtime'
+import { caseDetailRouteView } from './views'
+
+interface Props {
+  locale: PortalLocale
+  slug: string
+}
+const { locale, slug } = Astro.props
+const ctx = await loadPortalContext()
+const result = caseDetailRouteView(ctx, locale, slug)
+if (!result) throw new Error(`Unknown case slug: ${slug}`)
+const { props, view } = result
+---
+<PortalLayout site={ctx.config} seo={props.seo}>
+  <ShowcasePage client:load {...view} />
+</PortalLayout>

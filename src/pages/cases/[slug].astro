@@ -1,0 +1,7 @@
+---
+import CaseDetailRoute from '../../components/showcase/CaseDetailRoute.astro'
+import { caseDetailStaticPaths } from '../../components/product/static-paths'
+export async function getStaticPaths() { return caseDetailStaticPaths('zh') }
+const { slug } = Astro.props as { slug: string }
+---
+<CaseDetailRoute locale="zh" slug={slug} />
