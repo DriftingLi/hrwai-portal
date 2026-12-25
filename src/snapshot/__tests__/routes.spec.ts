@@ -3,6 +3,7 @@ import { parseBuildEnv } from '../../config/env'
 import { STATIC_URLS } from '../../seo/static-urls'
 import { buildSitemapEntries, renderSitemapXml, sitemapPaths } from '../../seo/sitemap'
 import { createPortalContext } from '../runtime'
+import { buildPagePropsForRoute } from '../page-props'
 import { loadFixtureSnapshot } from '../fixture'
 import { enumerateStaticRoutes } from '../routes'
 import { buildStaticIndexes } from '../indexes'
@@ -67,6 +68,37 @@ describe('sitemap data source', () => {
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(xml).toContain('<loc>https://www.hrwai.cn/?a=1&amp;b=2</loc>')
     expect(xml).toContain('<lastmod>2026-01-01</lastmod>')
+  })
+
+  it('excludes legacy product category/group aliases from sitemap while keeping canonical URLs', () => {
+    const relativePaths = sitemapPaths(snapshot).map(entry => entry.path)
+    const locs = buildSitemapEntries(snapshot, 'https://hrwai.cn').map(entry => entry.loc)
+    for (const alias of ['/products/drill-rigs', '/products/group/parts-tools', '/products/group/forklifts']) {
+      for (const path of [alias, `/en${alias}`, `/ru${alias}`]) {
+        expect(relativePaths).not.toContain(path)
+        expect(locs).not.toContain(`https://www.hrwai.cn${path}`)
+      }
+    }
+    expect(relativePaths).toEqual(expect.arrayContaining([
+      '/products', '/en/products', '/ru/products',
+      '/products/mining', '/en/products/mining', '/ru/products/mining',
+      '/products/excavators', '/products/excavators/mall-c253',
+      '/product/nte240', '/en/product/sy75c',
+      '/cases', '/cases/mining-fleet', '/en/cases',
+      '/solutions', '/solutions/mining', '/en/solutions/mining', '/ru/solutions/roads'
+    ]))
+  })
+
+  it('resolves every sitemap path to a route whose page canonical equals that path itself', async () => {
+    const context = await createPortalContext(env)
+    const routeByPath = new Map(routes.map(route => [route.path, route]))
+    for (const entry of sitemapPaths(snapshot)) {
+      const route = routeByPath.get(entry.path)
+      expect(route, entry.path).toBeDefined()
+      const props = buildPagePropsForRoute(context, route!)
+      expect(props, entry.path).toBeDefined()
+      expect(props!.seo.canonicalPath, entry.path).toBe(entry.path)
+    }
   })
 })
 

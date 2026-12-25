@@ -1,7 +1,6 @@
 import { featuredCategoryKeys } from '../content/featured'
-import { equipmentCategoryKeys } from '../catalog/equipment'
-import { productCatalogCategories, productCategoryDescendants, productGroups } from '../catalog/taxonomy'
-import { archivePaths, homePaths, portalLocales, productCatalogPaths, productCategoryPath, productGroupPath, productNodePath } from '../i18n/locale'
+import { productCatalogCategories, productCategoryDescendants } from '../catalog/taxonomy'
+import { archivePaths, homePaths, portalLocales, productCatalogPaths, productCategoryPath, productNodePath } from '../i18n/locale'
 
 export interface SitemapUrl {
   loc: string
@@ -16,13 +15,11 @@ export const STATIC_URLS: SitemapUrl[] = [
   { loc: archivePaths.en },
   { loc: archivePaths.ru },
   ...featuredCategoryKeys.map((key) => ({ loc: archivePaths.zh + '/' + key })),
-  ...portalLocales.flatMap((locale) => [
-    { loc: productCatalogPaths[locale] },
-    ...[...new Set([...equipmentCategoryKeys, ...productCatalogCategories.map(category => category.key)])]
-      .map((key) => ({ loc: productCategoryPath(locale, key) })),
-    ...productGroups.map(({ key }) => ({ loc: productGroupPath(locale, key) })),
-    ...productCatalogCategories.flatMap(({ key }) =>
-      productCategoryDescendants(key).map(node => ({ loc: productNodePath(locale, key, node.key) }))
+  ...portalLocales.flatMap((locale) => [...new Set([
+    productCatalogPaths[locale],
+    ...productCatalogCategories.map(category => productCategoryPath(locale, category.key)),
+    ...productCatalogCategories.flatMap(primary =>
+      productCategoryDescendants(primary.key).map(node => productNodePath(locale, primary.key, node.key))
     )
-  ])
+  ])].map((loc) => ({ loc })))
 ]

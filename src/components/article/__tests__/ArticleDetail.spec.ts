@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import ArticleDetail from '../ArticleDetail.vue'
 import type { FeaturedDetailView } from '../../../snapshot/derive'
 
@@ -146,5 +147,30 @@ describe('ArticleDetail', () => {
     await nextTick(); await nextTick()
     expect(document.querySelector('.lightbox-mask')).toBeFalsy()
     expect(document.activeElement).toBe(image)
+  })
+
+  it.each([{ isDocx: false }, { isDocx: true }])('hydrates SSR HTML without hydration warnings (isDocx=$isDocx)', async ({ isDocx }) => {
+    fetchMock.mockResolvedValue({ ok: false, status: 503, json: async () => ({}) })
+    const article = isDocx
+      ? makeArticle({ content_type: 'docx', docx_url: '/docs/sample.docx', docxUrl: '/docs/sample.docx' })
+      : makeArticle()
+    const props = { locale: 'zh' as const, article, isDocx, categoryLabel: '公司动态' }
+    const html = await renderToString(createSSRApp(ArticleDetail, props))
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.appendChild(container)
+
+    const warnings: string[] = []
+    const app = createSSRApp(ArticleDetail, props)
+    app.config.warnHandler = message => { warnings.push(message) }
+    try {
+      app.mount(container)
+      expect(warnings.filter(message => /hydration/i.test(message))).toEqual([])
+      expect(container.querySelector('h1.article-title')?.textContent).toBe('公司动态一')
+      expect(container.querySelector('.markdown-body') !== null).toBe(!isDocx)
+    } finally {
+      app.unmount()
+      container.remove()
+    }
   })
 })

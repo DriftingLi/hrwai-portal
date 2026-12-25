@@ -359,6 +359,98 @@
     {
       "source": "/images/*",
       "cacheTtl": 86400
+    },
+    {
+      "source": "/",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/zh",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/zh/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/en",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/en/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/ru",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/ru/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/news",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/news/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/products",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/products/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/product/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/content/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/cases",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/cases/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/solutions",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/solutions/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/404.html",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/index.html",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/baidu_verify_codeva-XN3yApWheb.html",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/indexes/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/sitemap.xml",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/robots.txt",
+      "cacheTtl": 0
     }
   ]
 }

@@ -15,6 +15,7 @@ docs/baidu_verify_codeva-XN3yApWheb.html
 # ===== 计划与临时文档（本地协作产物，不入版本库） =====
 .zcode/
 .scratch/
+.trae/
 
 # ===== WorkBuddy 工作区数据（记忆、会话产物） =====
 .workbuddy/

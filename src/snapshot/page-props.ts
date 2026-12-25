@@ -645,7 +645,7 @@ export function buildCaseDetailPageProps(ctx: PortalContext, locale: PortalLocal
       '@type': 'BreadcrumbList',
       itemListElement: [
         [labels.home, homePaths[locale]],
-        [labels.case, paths[locale]!],
+        [labels.case, storyURL(locale, 'case')],
         [title, paths[locale]!]
       ].map(([name, path], index) => ({
         '@type': 'ListItem',
@@ -755,7 +755,7 @@ export function buildSolutionDetailPageProps(ctx: PortalContext, locale: PortalL
       '@type': 'BreadcrumbList',
       itemListElement: [
         [labels.home, homePaths[locale]],
-        [labels.solution, paths[locale]!],
+        [labels.solution, storyURL(locale, 'solution')],
         [title, paths[locale]!]
       ].map(([name, path], index) => ({
         '@type': 'ListItem',

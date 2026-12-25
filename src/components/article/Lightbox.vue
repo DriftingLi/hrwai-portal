@@ -1,6 +1,5 @@
 <template>
-  <Teleport to="body">
-    <Transition name="lightbox">
+  <Transition name="lightbox">
       <div
         v-if="visible"
         ref="maskRef"
@@ -22,8 +21,7 @@
         </button>
         <span v-if="images.length > 1" class="lb-counter">{{ index + 1 }} / {{ images.length }}</span>
       </div>
-    </Transition>
-  </Teleport>
+  </Transition>
 </template>
 
 <script setup lang="ts">

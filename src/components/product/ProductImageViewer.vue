@@ -19,6 +19,7 @@
       @dblclick="onDoubleClick"
     >
       <img
+        v-if="current"
         v-show="!failed"
         ref="image"
         class="viewer-image"

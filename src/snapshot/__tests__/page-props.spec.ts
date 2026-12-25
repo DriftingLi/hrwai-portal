@@ -173,6 +173,22 @@ describe('cases/solutions page props', () => {
     const graph = JSON.parse(headOf(detail).jsonLd[0]!)['@graph'] as any[]
     expect(graph.map(item => item['@type'])).toEqual(['Article', 'BreadcrumbList', 'VideoObject'])
     expect(graph[2].thumbnailUrl).toBe('https://www.hrwai.cn/api/portal/media/asset-video-1/thumb.jpg')
+    const breadcrumb = graph.find(item => item['@type'] === 'BreadcrumbList')!
+    expect(breadcrumb.itemListElement.map((item: any) => item.item)).toEqual([
+      'https://www.hrwai.cn/zh',
+      'https://www.hrwai.cn/cases',
+      'https://www.hrwai.cn/cases/mining-fleet'
+    ])
+    for (const locale of ['en', 'ru'] as const) {
+      const localized = buildCaseDetailPageProps(ctx, locale, 'mining-fleet')!
+      const localizedGraph = JSON.parse(headOf(localized).jsonLd[0]!)['@graph'] as any[]
+      const localizedBreadcrumb = localizedGraph.find(item => item['@type'] === 'BreadcrumbList')!
+      expect(localizedBreadcrumb.itemListElement.map((item: any) => item.item)).toEqual([
+        `https://www.hrwai.cn/${locale}`,
+        `https://www.hrwai.cn/${locale}/cases`,
+        `https://www.hrwai.cn/${locale}/cases/mining-fleet`
+      ])
+    }
     expect(detail.relatedSolutions.map(item => item.code)).toContain('mining')
     expect(buildCaseDetailPageProps(ctx, 'zh', 'missing')).toBeUndefined()
     expect(buildCaseDetailPageProps(ctx, 'en', 'road-project')!.title).toBe('Kenya Road Project')
@@ -192,8 +208,27 @@ describe('cases/solutions page props', () => {
     expect(detail.relatedCases.map(item => item.data.slug)).toEqual(['mining-fleet'])
     const graph = JSON.parse(headOf(detail).jsonLd[0]!)['@graph'] as any[]
     expect(graph.map(item => item['@type'])).toEqual(['Article', 'BreadcrumbList'])
+    const breadcrumb = graph.find(item => item['@type'] === 'BreadcrumbList')!
+    expect(breadcrumb.itemListElement.map((item: any) => item.item)).toEqual([
+      'https://www.hrwai.cn/zh',
+      'https://www.hrwai.cn/solutions',
+      'https://www.hrwai.cn/solutions/mining'
+    ])
+    const en = buildSolutionDetailPageProps(ctx, 'en', 'mining')!
+    const enBreadcrumb = (JSON.parse(headOf(en).jsonLd[0]!)['@graph'] as any[]).find(item => item['@type'] === 'BreadcrumbList')!
+    expect(enBreadcrumb.itemListElement.map((item: any) => item.item)).toEqual([
+      'https://www.hrwai.cn/en',
+      'https://www.hrwai.cn/en/solutions',
+      'https://www.hrwai.cn/en/solutions/mining'
+    ])
     const ru = buildSolutionDetailPageProps(ctx, 'ru', 'roads')!
     expect(headOf(ru).canonical).toBe('https://www.hrwai.cn/ru/solutions/roads')
+    const ruBreadcrumb = (JSON.parse(headOf(ru).jsonLd[0]!)['@graph'] as any[]).find(item => item['@type'] === 'BreadcrumbList')!
+    expect(ruBreadcrumb.itemListElement.map((item: any) => item.item)).toEqual([
+      'https://www.hrwai.cn/ru',
+      'https://www.hrwai.cn/ru/solutions',
+      'https://www.hrwai.cn/ru/solutions/roads'
+    ])
     expect(buildSolutionDetailPageProps(ctx, 'zh', 'missing')).toBeUndefined()
   })
 

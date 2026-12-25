@@ -133,16 +133,60 @@ describe('edgeone.json deployment boundary', () => {
     expect(matchesSource('/product/*', '/products/excavators')).toBe(false)
   })
 
-  it('configures edge cache TTLs adapted from the old EdgeOne rules without a broad catch-all rule', () => {
-    expect(config.caches).toEqual([
+  it('configures long-lived static asset TTLs and explicit zero-TTL rules for HTML and runtime indexes', () => {
+    const longLivedRules = [
       { source: '/_astro/*', cacheTtl: 31536000 },
       { source: '/fonts/hero/*', cacheTtl: 86400 },
       { source: '/fonts/body/*', cacheTtl: 86400 },
       { source: '/images/*', cacheTtl: 86400 }
-    ])
+    ]
+    const zeroTtlSources = [
+      '/',
+      '/zh', '/zh/*', '/en', '/en/*', '/ru', '/ru/*',
+      '/news', '/news/*', '/products', '/products/*', '/product/*', '/content/*',
+      '/cases', '/cases/*', '/solutions', '/solutions/*',
+      '/404.html', '/index.html', '/baidu_verify_codeva-XN3yApWheb.html',
+      '/indexes/*', '/sitemap.xml', '/robots.txt'
+    ]
+    const bySource = new Map(config.caches.map(rule => [rule.source, rule]))
+    for (const rule of longLivedRules) {
+      expect(bySource.get(rule.source), rule.source).toEqual(rule)
+    }
+    for (const source of zeroTtlSources) {
+      expect(bySource.get(source), source).toEqual({ source, cacheTtl: 0 })
+    }
+    expect(config.caches).toHaveLength(longLivedRules.length + zeroTtlSources.length)
+    expect(bySource.has('/*')).toBe(false)
+    expect(bySource.has('/api/*')).toBe(false)
+
+    const sources = config.caches.map(rule => rule.source)
+    expect(new Set(sources).size).toBe(sources.length)
+    for (let i = 0; i < sources.length; i += 1) {
+      for (let j = i + 1; j < sources.length; j += 1) {
+        expect(sourcesOverlap(sources[i]!, sources[j]!), sources[i] + ' overlaps ' + sources[j]).toBe(false)
+      }
+    }
     for (const rule of config.caches) {
       expect(Number.isInteger(rule.cacheTtl)).toBe(true)
       expect(rule.cacheTtl).toBeGreaterThanOrEqual(0)
+    }
+
+    const env = { PORTAL_SITE_URL: 'https://www.hrwai.cn', PORTAL_SNAPSHOT_MODE: 'fixture' }
+    const routes = enumerateStaticRoutes(loadFixtureSnapshot(parseBuildEnv(env)))
+    const allPaths = [
+      ...routes.map(route => route.path),
+      ...routes.map(route => route.path + '/index.html'),
+      '/index.html',
+      '/404.html',
+      '/sitemap.xml',
+      '/robots.txt',
+      '/indexes/products.json',
+      '/'
+    ]
+    for (const path of allPaths) {
+      const matched = config.caches.filter(rule => matchesSource(rule.source, path))
+      expect(matched.map(rule => rule.source), path).toHaveLength(1)
+      expect(matched[0]!.cacheTtl, path).toBe(0)
     }
   })
 })

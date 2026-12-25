@@ -23,6 +23,15 @@ function requireFile(relativePath) {
   return readFileSync(full, 'utf8')
 }
 
+function requireLocalImage(src, context) {
+  if (!src.startsWith('/images/')) return
+  const relativePath = src.replace(/[?#].*$/, '').slice(1)
+  const full = join(dist, relativePath)
+  if (!existsSync(full) || !statSync(full).isFile()) {
+    fail(`${context}: local image not found: ${src} (expected dist/${relativePath})`)
+  }
+}
+
 if (!existsSync(dist) || !statSync(dist).isDirectory()) {
   console.error('[astro-dist] dist/ is missing; run the static Astro build first.')
   process.exit(1)
@@ -41,6 +50,7 @@ const KEY_PAGES = [
 for (const page of KEY_PAGES) requireFile(page)
 
 const RUNTIME_INDEXES = ['products', 'featured-zh', 'featured-en', 'featured-ru', 'cases']
+let productsIndex
 for (const name of RUNTIME_INDEXES) {
   const raw = requireFile(`indexes/${name}.json`)
   if (!raw) continue
@@ -57,6 +67,7 @@ for (const name of RUNTIME_INDEXES) {
       }
     }
     scan(parsed)
+    if (name === 'products') productsIndex = parsed
   } catch {
     fail(`static index is not valid JSON: dist/indexes/${name}.json`)
   }
@@ -73,6 +84,18 @@ if (existsSync(indexDir)) {
   }
 }
 
+const indexedProducts = Array.isArray(productsIndex?.products) ? productsIndex.products : []
+for (const product of indexedProducts) {
+  if (!product || typeof product !== 'object') continue
+  const context = `product ${JSON.stringify(product.id ?? '(unknown)')} in dist/indexes/products.json`
+  if (typeof product.image === 'string') requireLocalImage(product.image, context)
+  if (Array.isArray(product.images)) {
+    for (const image of product.images) {
+      if (typeof image === 'string') requireLocalImage(image, context)
+    }
+  }
+}
+
 if (indexHtml && !indexHtml.includes('portal_locale')) fail('dist/index.html is missing the static locale fallback')
 if (indexHtml && !indexHtml.includes('/zh')) fail('dist/index.html is missing the language fallback links')
 if (notFoundHtml && !/noindex/i.test(notFoundHtml)) fail('dist/404.html must be marked noindex')
@@ -81,7 +104,7 @@ if (sitemapXml && !sitemapXml.includes('<loc>http')) fail('dist/sitemap.xml has 
 if (robotsTxt && !/^User-agent: \*/m.test(robotsTxt)) fail('dist/robots.txt is missing User-agent')
 if (robotsTxt && !/^Sitemap: https?:\/\//m.test(robotsTxt)) fail('dist/robots.txt is missing an absolute Sitemap line')
 
-// Every route enumerated into the static sitemap must have its own HTML document.
+// Every route enumerated into the static sitemap must have its own HTML document with a matching canonical URL.
 let routeCount = 0
 const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match =>
   match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
@@ -104,7 +127,26 @@ for (const loc of sitemapLocs) {
   if (seenRoutes.has(routePath)) fail(`duplicate route in dist/sitemap.xml: ${routePath}`)
   seenRoutes.add(routePath)
   const rel = routePath.replace(/^\/+|\/+$/g, '') + '/index.html'
-  if (!existsSync(join(dist, rel))) fail(`sitemap route has no static HTML document: ${routePath} (expected dist/${rel})`)
+  const htmlPath = join(dist, rel)
+  if (!existsSync(htmlPath)) {
+    fail(`sitemap route has no static HTML document: ${routePath} (expected dist/${rel})`)
+    continue
+  }
+  const html = readFileSync(htmlPath, 'utf8')
+  const canonicalHrefs = []
+  for (const tagMatch of html.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = tagMatch[0]
+    const relMatch = tag.match(/(?:^|\s)rel\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+    const relValue = relMatch ? (relMatch[1] ?? relMatch[2]) : ''
+    if (!relValue.split(/\s+/).some(token => token.toLowerCase() === 'canonical')) continue
+    const hrefMatch = tag.match(/(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+    canonicalHrefs.push(hrefMatch ? (hrefMatch[1] ?? hrefMatch[2]) : '')
+  }
+  if (!canonicalHrefs.length) {
+    fail(`sitemap route is missing a canonical link: routePath=${routePath}, loc=${loc}, canonical=(none)`)
+  } else if (canonicalHrefs.some(href => href !== loc)) {
+    fail(`sitemap loc does not match canonical: routePath=${routePath}, loc=${loc}, canonical=${canonicalHrefs.map(href => JSON.stringify(href)).join(', ')}`)
+  }
 }
 
 const FORBIDDEN_TOP_LEVEL = new Set([
@@ -167,6 +209,11 @@ for (const file of files.filter(name => name.endsWith('.html'))) {
   )
   const inlineBodyFaces = /@font-face\s*\{[^}]*MiSans-(?:Regular|Demibold)/i.test(html)
   if (blockingBodyStylesheet || inlineBodyFaces) fail(`zh body fonts must be lazy-loaded, not render-blocking in dist/${file}`)
+  for (const tag of html.matchAll(/<img\b[^>]*>/gi)) {
+    const srcMatch = tag[0].match(/(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+    const src = srcMatch ? (srcMatch[1] ?? srcMatch[2]) : ''
+    requireLocalImage(src, `dist/${file} <img>`)
+  }
 }
 const htmlFiles = files.filter(name => name.endsWith('.html'))
 const loaderInExternalJs = files.filter(name => name.endsWith('.js')).some(file => readFileSync(join(dist, file), 'utf8').includes('fonts/body/misans.css'))

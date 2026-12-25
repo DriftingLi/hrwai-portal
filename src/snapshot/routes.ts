@@ -1,4 +1,4 @@
-// 从快照枚举当前官网的全部有效静态路由（与 sitemap 共用同一组可生成页面）。
+// 从快照枚举当前官网的全部有效静态路由（包含历史分类与旧分组别名页；sitemap 仅收录自身 canonical 的 URL）。
 import { equipmentCategoryKeys } from '../catalog/equipment'
 import { productCatalogCategories, productCategoryDescendants, productGroups } from '../catalog/taxonomy'
 import { featuredArticlePath, featuredCategoryKeys } from '../content/featured'

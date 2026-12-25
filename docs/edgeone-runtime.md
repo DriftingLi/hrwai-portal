@@ -74,6 +74,10 @@
   `__NUXT__` / `/_nuxt/` / `cloudflare_module` 等遗留标记出现在产物中。
   同时校验 `dist/fonts/body/misans.css` 含 MiSans Regular/Demibold 且引用的 woff2 切片齐全，
   初始 HTML 不静态链接该样式表或内联这两个字重（只允许 deferred/module 加载器引用它）。
+  此外还包含两类产物完整性校验：本地 `/images/...` 图片存在性校验（读取
+  `dist/indexes/products.json` 校验所有以 `/images/` 开头的 `image` / `images` 路径在 `dist/` 中存在，并抽取
+  HTML 中 `<img src="/images/...">` 本地地址、忽略 query/hash 后检查对应 `dist` 文件存在，缺失即失败并非零退出）；
+  以及 sitemap `<loc>` 与对应页面 `<link rel="canonical">` 的 `href` 一致性校验（不一致即失败）。
 - 静态重定向 `redirects`（仅路径型，不匹配 query）：
   - 隐藏资讯分类：`/news/exam`、`/news/notice`（含尾斜杠）→ `/news`，`302`；
   - 确定性旧产品分类（`mall-c152` 合并入 `attachments-accessories/mall-c151`，含三语前缀与尾斜杠）：
@@ -91,8 +95,12 @@
     `/index.html`、`/404.html`、`/baidu_verify_codeva-XN3yApWheb.html`）、
     静态索引 `/indexes/*`、`/sitemap.xml`、`/robots.txt`：`public, max-age=0, must-revalidate`（可重新验证，部署后立即生效）。
   - 所有 header key/value 满足平台限制（key 仅字母数字与 `-`，value ASCII 且 1–1000 字符），条目数 ≤ 30。
-- 边缘缓存 `caches`（沿用旧 EdgeOne 规则并替换为 Astro 产物路径）：`/_astro/*` 为 31536000 秒；
-  `/fonts/hero/*`、`/fonts/body/*`、`/images/*` 为 86400 秒；不设置全站 `/*` 缓存规则，HTML/索引按响应头与平台默认 `max-age=0` 保持新鲜。
+- 边缘缓存 `caches`：`/_astro/*` 为 31536000 秒，`/fonts/hero/*`、`/fonts/body/*`、`/images/*` 为 86400 秒，
+  保留这 4 条长 TTL 静态资源缓存规则。线上实测 EdgeOne CDN 会对带 `max-age=0, must-revalidate` 的 HTML/索引
+  仍返回 `EO-Cache-Status: Cache Hit`（且响应客户端 `Cache-Control: no-cache`），仅靠响应头无法避免边缘节点在
+  TTL 内直接命中旧副本；因此 `caches` 对上述全部 HTML 路径、`/indexes/*`、`/sitemap.xml`、`/robots.txt`、
+  百度验证文件以及根兜底 `/` 显式配置 `cacheTtl: 0`，禁止 TTL 内直接命中，配合原有响应头（`public, max-age=0, must-revalidate`，
+  根路径 `/` 为 `private, no-store`）每次回源重新验证。所有 `caches` 规则的 `source` 两两不重叠，且不设置宽泛的 `/*` 或 `/api/*` 缓存规则。
 
 ## 静态端点与页面
 
@@ -113,6 +121,8 @@
 - 每次受理的重建消耗一次 EdgeOne 免费部署额度（500 次）；代码推送部署与内容手动重建相互独立。
 - 生产已切换为 EdgeOne Makers 的 `main` 分支，`www.hrwai.cn` 域名 DNS 已接入；本仓库不再保留旧 Cloudflare/Nuxt 配置。生产回滚与发布状态以 EdgeOne Makers 控制台的部署记录为准。
 - 管理后台配置项（`PORTAL_DEPLOY_WEBHOOK_URL` / `PORTAL_DEPLOY_COOLDOWN_SECONDS` / `PORTAL_DEPLOY_TIMEOUT_SECONDS`）见 portal-backstage 的 `deploy/example.env` 与 README。
+- 代码与缓存配置（含 `edgeone.json`、构建校验脚本与静态图片恢复）变更在下一次正常代码部署后才生效（后台内容重建 WebHook 读取的是已部署分支代码，不会自动带上未部署的代码改动）。
+  部署后可用无参数请求与带随机 query 的请求对比 `ETag` / `Age` / `EO-Cache-Status`（确认 HTML/索引不再出现 TTL 内 `Cache Hit` 旧副本），并抽查原破图 URL 返回 `200` 进行线上复核。
 
 ## 本地验证
 
