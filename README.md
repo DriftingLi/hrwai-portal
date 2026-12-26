@@ -12,7 +12,7 @@
 - **Vue 3 islands**：导航、轮播、统计、产品搜索/筛选/图库、询盘、资讯归档、文章目录/主题/灯箱、Word 正文、案例/方案筛选与图库；组件显式导入 Vue API，不使用 Nuxt 自动导入或整页客户端路由。
 - **构建期快照**：`src/snapshot/` 负责拉取/校验/派生；生产构建从 `PORTAL_API_BASE` 的公开 API 拉取，失败即构建失败（不会发布空站）；CI 与本地 fixture 构建使用固定快照，不访问真实后端。
 - **静态索引**：`dist/indexes/` 只交付运行期查询需要的 `products.json`、`featured-zh/en/ru.json`、`cases.json`（同一份快照生成，CDN 直接提供）；站点配置不写入公开 JSON，路由清单由构建校验使用 sitemap 而非公开索引。
-- **运行期写接口**：仅 `POST /api/portal/inquiries` 与 `POST /api/featured-content/:id/view`，见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
+- **运行期写接口**：照片直传独立 Go 后台，Edge Functions 仅代理 `POST /api/portal/inquiries` 与 `POST /api/featured-content/:id/view`，见 [docs/edgeone-runtime.md](docs/edgeone-runtime.md)。
 - **测试**：Vitest（Node + happy-dom）覆盖纯业务规则、快照/路由/SEO、Vue islands 交互、Edge 代理处理器、中间件、`edgeone.json` 契约与仓库/产物边界。
 - **Node.js**：`>=22.23.4`（Astro 7.5 要求；EdgeOne Makers 构建使用预装的 `24.5.0`，见 `edgeone.json`）。
 

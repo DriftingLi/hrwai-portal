@@ -28,6 +28,9 @@
         <RichDescription v-if="rich" :doc="rich" />
         <p v-else-if="description" class="plain">{{ description }}</p>
         <button type="button" class="portal-btn" aria-haspopup="dialog" @click="contact">{{ productContact[locale] }} <ProductArrow/></button>
+        <a v-if="!productCategoryContains('parts-tools', product.category)" class="portal-text-link" :href="buybackPaths[locale] + '?trade=' + encodeURIComponent(model || name) + '#valuation'">
+          {{ { zh: '咨询以旧换新', en: 'Ask about a trade-in', ru: 'Узнать об обмене техники' }[locale] }} →
+        </a>
       </div>
     </div>
     <section v-if="detailImages.length" class="portal-shell details">
@@ -61,6 +64,8 @@ import ProductImageViewer from './ProductImageViewer.vue'
 import ProductInquiryDialog from '../inquiry/ProductInquiryDialog.vue'
 import PortalInquiryForm from '../inquiry/PortalInquiryForm.vue'
 import StorySections from '../showcase/StorySections.vue'
+import { productCategoryContains } from '../../catalog/taxonomy'
+import { buybackPaths } from '../../i18n/locale'
 import { productContact } from '../../i18n/copy'
 import type { ProductDetailView } from './views'
 

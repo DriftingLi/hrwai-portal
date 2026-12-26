@@ -1,0 +1,252 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro'
+import StoryGrid from '../showcase/StoryGrid.vue'
+import { asStory } from '../showcase/story-adapter'
+import { caseSummaries } from '../../snapshot/derive'
+import BuybackForm from './BuybackForm.vue'
+import type { PortalLocale } from '../../i18n/locale'
+import { portalPhones, portalWhatsApp } from '../site/contacts'
+import { loadPortalContext } from '../../snapshot/runtime'
+import { buildBuybackPageProps } from '../../snapshot/page-props'
+
+interface Props { locale: PortalLocale }
+const { locale } = Astro.props
+const ctx = await loadPortalContext()
+const { site, seo } = buildBuybackPageProps(ctx, locale)
+const cases = caseSummaries(ctx.snapshot).filter(item => item.data.buyback).map(asStory)
+const uploadBase = import.meta.env.DEV && site.snapshotMode === 'fixture' ? 'http://127.0.0.1:8080' : site.apiBase
+const phone = portalPhones[0]
+const t = {
+  zh: {
+    brand: '和润天下　/　回收服务', title: '二手设备回收', call: '电话咨询',
+    intro: '有闲置的叉车、挖掘机或装载机？', sub: '单台出售、整批处置，都可以先咨询。',
+    process: '回收流程', guide: '估价前，拍好这三张照片', later: '现在没有照片也可以申请回电，沟通后再补充。',
+    questions: '常见问题', action: '申请人工估价',
+    steps: [
+      ['提交意向', '填写设备类型、所在地和联系方式，批量出售只需多填一个总数。'],
+      ['电话沟通', '确认所在地区及设备是否可回收，核对照片或补充设备清单。'],
+      ['核实车况', '结合设备型号、年份、工时和维修情况评估价格，必要时再约验车。'],
+      ['商定交接', '双方确认价格后，协商付款时间、装车方式和运输费用。']
+    ],
+    photos: [
+      ['整车侧面', '拍全车身、车轮和工作装置。有破损或漏油的地方，请再补一张近照。'],
+      ['设备铭牌', '正对铭牌拍摄，避开反光，确保品牌、型号和出厂年份清晰可读。'],
+      ['仪表盘', '拍清累计工作小时数。设备无法开机时，直接说明情况即可。']
+    ],
+    faq: [
+      ['设备有故障，或者不清楚型号，可以咨询吗？', '可以。选择设备类型，在补充说明中写明已知故障。工作人员会根据实际车况确认能否回收。'],
+      ['多种设备一起出售，怎么填写？', '选择“批量处置”，按主要设备类型填写总台数。可在补充说明中列出各型号和数量，也可以等回电后提供清单。'],
+      ['能上门验车吗？运输费由谁承担？', '请先提供设备所在城市。是否上门、装运方式和费用承担需根据距离、设备重量及现场条件协商确认。']
+    ]
+  },
+  en: {
+    brand: 'HRWAI / Equipment buyback', title: 'Sell your used equipment', call: 'Call',
+    intro: 'Selling a forklift, excavator or wheel loader?', sub: 'Request a valuation for one machine or a whole fleet.',
+    process: 'How it works', guide: 'Three photos for a valuation', later: 'No photos yet? Request a call now and send them later.',
+    questions: 'Common questions', action: 'Request a valuation',
+    steps: [
+      ['Tell us about your equipment', 'Share the type, location and your contact details. For multiple machines, add the total quantity.'],
+      ['Talk to our team', 'We’ll confirm whether we can buy your equipment in your area and review any photos or equipment list with you.'],
+      ['Get a valuation', 'We consider the model, age, hours and service history. We may arrange an inspection if needed.'],
+      ['Agree on handover', 'Once we agree on a price, we’ll discuss payment timing, loading and transport costs.']
+    ],
+    photos: [
+      ['Side view', 'Include the whole machine, wheels and attachments. Take close-ups of any damage or leaks.'],
+      ['Data plate', 'Take a clear, glare-free photo showing the make, model and year of manufacture.'],
+      ['Hour meter', 'Show the total operating hours. If the machine won’t start, let us know.']
+    ],
+    faq: [
+      ['What if it’s damaged or I don’t know the model?', 'Select the equipment type and describe any faults. Our team will confirm whether we can buy it.'],
+      ['How do I sell a mixed fleet?', 'Choose “Multiple machines”, select the main type and enter the total quantity. Paste a list of models and quantities or send it after our call.'],
+      ['Can you inspect on site? Who pays for transport?', 'Tell us where the equipment is. Inspection and transport arrangements depend on distance, weight and site access. We’ll agree on costs with you.']
+    ]
+  },
+  ru: {
+    brand: 'HRWAI / Выкуп техники', title: 'Выкуп подержанной техники', call: 'Телефон',
+    intro: 'Продаёте погрузчик или экскаватор?', sub: 'Оценим одну машину или весь парк техники.',
+    process: 'Как проходит выкуп', guide: 'Три фотографии для оценки', later: 'Нет фотографий? Закажите звонок сейчас и отправьте снимки позже.',
+    questions: 'Частые вопросы', action: 'Заказать оценку',
+    steps: [
+      ['Оставьте заявку', 'Укажите тип и местонахождение техники, свои контакты и количество машин.'],
+      ['Обсудите детали', 'Мы уточним, возможен ли выкуп в вашем регионе, и обсудим фотографии или список техники.'],
+      ['Узнайте стоимость', 'При оценке мы учтём модель, год выпуска, наработку и историю ремонта. При необходимости договоримся об осмотре.'],
+      ['Согласуйте передачу', 'После согласования цены обсудим сроки оплаты, способ погрузки и расходы на перевозку.']
+    ],
+    photos: [
+      ['Вид сбоку', 'Снимите машину целиком, включая колёса и навесное оборудование. Повреждения и следы утечек снимите крупным планом.'],
+      ['Заводская табличка', 'Снимите табличку без бликов. Марка, модель и год выпуска должны быть хорошо видны.'],
+      ['Счётчик моточасов', 'Покажите общую наработку. Если машина не заводится, сообщите об этом.']
+    ],
+    faq: [
+      ['Можно ли подать заявку, если техника неисправна или модель неизвестна?', 'Да. Выберите тип техники и опишите известные неисправности. Мы уточним, возможен ли выкуп.'],
+      ['Как продать технику разных типов?', 'Выберите «Несколько машин», укажите основной тип и общее количество. Список моделей можно вставить в форму или отправить после звонка.'],
+      ['Возможен ли выезд на осмотр? Кто оплачивает перевозку?', 'Укажите город. Условия осмотра и перевозки зависят от расстояния, массы техники и доступа к площадке. Расходы согласуем с вами.']
+    ]
+  }
+}[locale]
+---
+<PortalLayout {site} {seo}>
+  <section class="hero">
+    <img src="/images/hero-warehouse-1672.webp" srcset="/images/hero-warehouse-800.webp 800w, /images/hero-warehouse-1280.webp 1280w, /images/hero-warehouse-1672.webp 1672w" sizes="100vw" fetchpriority="high" alt="" />
+    <div class="portal-shell intro">
+      <div class="copy">
+        <div class="eyebrow">{t.brand}</div>
+        <h1>{t.title}</h1>
+        <p>{t.intro}<br/>{t.sub}</p>
+        <div class="contacts">
+          <a href={phone.href}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4q0 3-5 2A19 19 0 0 1 3 8Q2 3 5 3Z"/></svg>
+            {t.call} {locale === 'zh' ? phone.local : phone.international}
+          </a>
+          <a href={portalWhatsApp.href} target="_blank" rel="noopener noreferrer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.7 16.8A9.6 9.6 0 1 1 7.2 20.3L2 22z"/>
+              <path d="M8 7h2l1.2 3-1.6 1.3a9 9 0 0 0 3.4 3.3l1.5-1.6 2.8 1.4v1.8q-.7 1.7-4 .5a11 11 0 0 1-6-6.7Q6.7 8 8 7Z" stroke-width="1.2"/>
+            </svg>
+            WhatsApp {portalWhatsApp.displayNumber}
+          </a>
+        </div>
+      </div>
+      <BuybackForm {locale} apiBase={uploadBase} client:load />
+    </div>
+  </section>
+  <section class="portal-shell block">
+    <h2>{t.process}</h2>
+    <ol>
+      {t.steps.map(([title, text], i) => <li>
+        <span>0{i+1}</span>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>)}
+    </ol>
+  </section>
+  <section id="photos">
+    <div class="portal-shell block">
+      <h2>{t.guide}</h2>
+      <p>{t.later}</p>
+      <div class="guide">
+        {t.photos.map(([title, text], i) => <article>
+          <svg width="120" height="84" viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path opacity=".35" d="M3 16V4h12m90 0h12v12m0 52v12h-12m-90 0H3V68"/>
+            {i === 0 && <g><path d="M17 57V39h37l9 9h10v9h-5m-18 0H35m-8-18V17h30l10 29M42 39V28m0 6h8M75 13v51h29M80 13v46h24"/><circle cx="27" cy="58" r="8"/><circle cx="59" cy="56" r="10"/></g>}
+            {i === 1 && <g><rect x="20" y="15" width="80" height="54" rx="4"/><path d="M30 24h1m58 0h1M30 60h1m58 0h1M39 29h23m-23 9h42m-42 8h42m-42 8h12m7 0h23"/></g>}
+            {i === 2 && <g><path d="M20 52a40 40 0 0 1 80 0M60 21v-4M31 43l-5-2m68 0-5 2M39 30l-4-4m46 4 4-4M63 48l13-15"/><circle cx="60" cy="50" r="4"/><rect x="35" y="59" width="50" height="12" rx="2"/><path d="M43 65h19m8 0h6"/></g>}
+          </svg>
+          <h3>{title}</h3><p>{text}</p>
+        </article>)}
+      </div>
+    </div>
+  </section>
+  {cases.length > 0 && (
+    <section class="portal-shell block examples">
+      <h2>{{ zh: '回收案例', en: 'Equipment buyback stories', ru: 'Примеры выкупа техники' }[locale]}</h2>
+      <StoryGrid items={cases} industries={ctx.snapshot.cases.industries} locale={locale}
+        bases={{ apiBase: site.apiBase, mediaBase: site.mediaBase }} />
+    </section>
+  )}
+  <section class="portal-shell block faq">
+    <h2>{t.questions}</h2>
+    <div>
+      {t.faq.map(([question, answer]) => (
+        <details>
+          <summary>{question}<span aria-hidden="true"></span></summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <a class="portal-btn" href="#valuation">{t.action} →</a>
+    </div>
+  </section>
+</PortalLayout>
+
+<style>
+  .hero { position: relative; isolation: isolate; background: #092e26; }
+  .hero img, .hero::before { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .hero::before { content: ''; background: linear-gradient(90deg, #031c18e6, #05251d91 49%, #06261c42); z-index: -1; }
+  .intro, .faq { display: grid; grid-template-columns: 1fr minmax(460px, 44%); gap: 5%; align-items: center; padding-block: clamp(30px, 3vw, 54px); }
+  .copy { min-width: 0; }
+  :global(html:not([lang^="zh"])) h1 { font-size: clamp(34px, 4vw, 64px); overflow-wrap: anywhere; }
+  .copy, h1 { color: white; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; letter-spacing: .09em; font-weight: 600; }
+  .eyebrow::before { content: ''; height: 3px; width: 36px; background: #69e3ae; }
+  h1 { font-size: clamp(42px, 5vw, 78px); margin: 22px 0; letter-spacing: -.025em; }
+  .copy p { font-size: clamp(17px, 1.4vw, 22px); line-height: 1.85; }
+  .contacts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; }
+  .copy a { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .copy a:hover { text-decoration: underline; }
+  .block { padding-block: clamp(44px, 5vw, 84px); }
+  h2 { font-size: clamp(26px, 3vw, 42px); }
+  ol, .guide { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 3vw, 52px); list-style: none; margin-top: 34px; }
+  li { border-top: 2px solid #a0d8bd; padding-top: 14px; }
+  li span { color: var(--color-primary-600); font-size: 24px; font-weight: 700; }
+  h3 { font-size: 21px; margin-top: 12px; }
+  .block p { color: #51635e; margin-top: 10px; line-height: 1.8; }
+  #photos { background: var(--color-primary-50); scroll-margin-top: var(--header-height); }
+  .guide { grid-template-columns: repeat(3, 1fr); }
+  article { color: var(--color-primary-700); }
+  .examples h2 { margin-bottom: 28px; }
+  .faq { grid-template-columns: 1fr 2fr; align-items: start; }
+  .faq details {
+    border: 1px solid #dce7e1;
+    border-radius: 12px;
+    --inset: clamp(14px, 1.6vw, 24px);
+  }
+  .faq details + details { margin-top: 12px; }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    list-style: none;
+    padding: 16px var(--inset);
+    font-weight: 600;
+    line-height: 1.55;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 2px; }
+  .faq summary span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-primary-50);
+    color: var(--color-primary-700);
+  }
+  .faq summary span::before, .faq summary span::after {
+    content: '';
+    grid-area: 1/1;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .faq summary span::after { transform: rotate(90deg); }
+  .faq details:hover, .faq details[open] { border-color: #94cdb2; color: var(--color-primary-700); }
+  .faq details[open] { background: #f4fbf7; }
+  .faq details[open] span { background: var(--color-primary-600); color: white; }
+  .faq details[open] span::after { transform: rotate(0); }
+  .faq details p { margin: 0; padding: 0 var(--inset) 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq summary span::after { transition: transform .18s ease; }
+    .faq details, .faq summary span { transition: background-color .18s ease, border-color .18s ease; }
+  }
+  .faq a { margin-top: 28px; }
+  @media(max-width: 900px) {
+    .intro, .faq { grid-template-columns: 1fr; gap: 24px; }
+    .intro { max-width: 620px; padding-block: 36px; }
+    .hero img { height: 475px; }
+    .hero::before { background: linear-gradient(#031c18bf, #092e26a6 260px, #092e26 475px); }
+    h1 { margin: 12px 0; }
+    .contacts { margin-top: 16px; }
+    ol { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media(max-width: 640px) {
+    .guide { grid-template-columns: 1fr; gap: 28px; }
+    article { display: grid; grid-template-columns: 23% 1fr; column-gap: 16px; }
+    article svg { grid-row: span 2; height: auto; }
+    h3 { font-size: 18px; margin-top: 0; }
+    .block p { font-size: 15px; }
+  }
+</style>

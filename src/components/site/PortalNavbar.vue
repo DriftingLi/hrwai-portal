@@ -5,7 +5,7 @@
       <PortalBrandPair :locale="locale" />
     </a>
     <nav :class="{ wide: storyMenus.length }" ref="menu" class="header-nav" :aria-label="navCopy.main" @keydown.esc="dismiss" @focusout="leaveMenu">
-      <a :href="homePath" :class="{ active: onHome && !onAbout }" :aria-current="onAbout ? undefined : 'page'">{{ navCopy.home }}</a>
+      <a :href="homePath" :class="{ active: onHome && !onAbout }" :aria-current="onHome && !onAbout ? 'page' : undefined">{{ navCopy.home }}</a>
       <div class="menu-group" @pointerenter="hover($event, 'catalog')" @pointerleave="leaveGroup">
         <a :href="catalogPath" :class="{ active: onProducts }" :aria-current="onProducts ? 'page' : undefined">{{ navCopy.products }}</a>
         <button ref="catalogToggle" class="chevron" :aria-label="navCopy.products" aria-controls="nav-products"
@@ -14,6 +14,7 @@
           <a v-for="item in categories" :key="item.key" :href="item.to" @click="open = null">{{ item.label }}</a>
         </div>
       </div>
+      <a :href="buybackPaths[locale]" :class="{ active: onBuyback }" :aria-current="onBuyback ? 'page' : undefined">{{ buybackLabel[locale] }}</a>
       <a :href="homePath + '#about'" :class="{ active: onAbout }" :aria-current="onAbout ? 'location' : undefined">{{ identity.about }}</a>
       <div v-for="group in storyMenus" :key="group.key" class="menu-group" @pointerenter="hover($event, group.key)" @pointerleave="leaveGroup">
         <a :class="{ active: normalizedPath.startsWith(group.to) }" :href="group.to">{{ group.name }}</a>
@@ -59,12 +60,13 @@
           <PortalBrandPair :locale="locale" />
         </a>
         <nav class="mobile-links" :aria-label="navCopy.main">
-          <a :href="homePath" :aria-current="onAbout ? undefined : 'page'" @click="closeDrawer">{{ navCopy.home }}</a>
+          <a :href="homePath" :aria-current="onHome && !onAbout ? 'page' : undefined" @click="closeDrawer">{{ navCopy.home }}</a>
           <details>
             <summary>{{ navCopy.products }}</summary>
             <a :href="catalogPath" @click="closeDrawer">{{ identity.products }} →</a>
             <a v-for="item in categories" :key="item.key" :href="item.to" @click="closeDrawer">{{ item.label }}</a>
           </details>
+          <a :href="buybackPaths[locale]" :aria-current="onBuyback ? 'page' : undefined" @click="closeDrawer">{{ buybackLabel[locale] }}</a>
           <a :href="homePath + '#about'" :aria-current="onAbout ? 'page' : undefined" @click="closeDrawer">{{ identity.about }}</a>
           <details v-for="g in storyMenus" :key="g.key"><summary>{{ g.name }}</summary><a :href="g.to" @click="closeDrawer">{{ g.name }} <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a><a v-for="item in g.links" :key="item.to" :href="item.to" @click="closeDrawer">{{ item.label }}</a></details>
           <a v-if="hasCases" :href="casePath" @click="closeDrawer">{{ storyLabelsLocalized.case }}</a>
@@ -107,6 +109,7 @@ import { storyLabels, storyURL, type Kind } from '../../content/showcase'
 import { portalIdentity } from '../../i18n/copy'
 import {
   archivePaths,
+  buybackPaths,
   homePaths,
   languageSwitchPath,
   localeCookie,
@@ -162,6 +165,8 @@ const languageToggle = ref<HTMLButtonElement>()
 const drawer = ref<HTMLDialogElement>()
 const burger = ref<HTMLButtonElement>()
 
+const buybackLabel = { zh: '二手回收', en: 'Sell equipment', ru: 'Выкуп техники' }
+const onBuyback = computed(() => normalizedPath.value === buybackPaths[props.locale])
 const onHome = computed(() => normalizedPath.value === '/' || normalizedPath.value === homePath.value)
 const onAbout = computed(() => ready.value && onHome.value && hash.value === '#about')
 const onProducts = computed(() => normalizedPath.value.includes('/product/') || normalizedPath.value === catalogPath.value || normalizedPath.value.startsWith(catalogPath.value + '/'))

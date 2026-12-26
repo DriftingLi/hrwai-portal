@@ -83,11 +83,13 @@ describe('edgeone.json deployment boundary', () => {
     expect(bySource.get('/')?.find(header => header.key.toLowerCase() === 'vary')?.value).toContain('Accept-Language')
     expect(cacheControl('/api/*')).toBe('no-store')
     expect(cacheControl('/_astro/*')).toBe('public, max-age=31536000, immutable')
-    expect(cacheControl('/fonts/site/*')).toBeUndefined()
-    expect(cacheControl('/fonts/hero/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
-    expect(cacheControl('/fonts/body/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    for (const path of ['/fonts/hero/font.woff2', '/fonts/body/misans.css']) {
+      const matched = config.headers.filter(rule => matchesSource(rule.source, path))
+      expect(matched.map(rule => rule.source)).toEqual(['/fonts/*'])
+      expect(cacheControl('/fonts/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
+    }
     expect(cacheControl('/images/*')).toBe('public, max-age=86400, stale-while-revalidate=604800')
-    for (const source of ['/sitemap.xml', '/robots.txt', '/indexes/*', '/zh', '/zh/*', '/en', '/en/*', '/ru', '/ru/*', '/news', '/news/*', '/products', '/products/*', '/product/*', '/content/*', '/cases', '/cases/*', '/solutions', '/solutions/*', '/404.html', '/index.html', '/baidu_verify_codeva-XN3yApWheb.html']) {
+    for (const source of ['/sitemap.xml', '/robots.txt', '/indexes/*', '/zh', '/zh/*', '/buyback', '/buyback/*', '/en', '/en/*', '/ru', '/ru/*', '/news', '/news/*', '/products', '/products/*', '/product/*', '/content/*', '/cases', '/cases/*', '/solutions', '/solutions/*', '/404.html', '/index.html', '/baidu_verify_codeva-XN3yApWheb.html']) {
       expect(cacheControl(source), source).toBe('public, max-age=0, must-revalidate')
     }
     expect(bySource.has('/*')).toBe(false)
@@ -142,7 +144,7 @@ describe('edgeone.json deployment boundary', () => {
     ]
     const zeroTtlSources = [
       '/',
-      '/zh', '/zh/*', '/en', '/en/*', '/ru', '/ru/*',
+      '/zh', '/zh/*', '/buyback', '/buyback/*', '/en', '/en/*', '/ru', '/ru/*',
       '/news', '/news/*', '/products', '/products/*', '/product/*', '/content/*',
       '/cases', '/cases/*', '/solutions', '/solutions/*',
       '/404.html', '/index.html', '/baidu_verify_codeva-XN3yApWheb.html',

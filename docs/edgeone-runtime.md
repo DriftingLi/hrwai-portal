@@ -9,6 +9,18 @@
 
 公开读接口、静态索引、图片/字体/媒体均直接走静态托管与 CDN，不经过任何云函数。
 
+## 二手设备回收
+
+三语回收页和已发布的回收案例均为静态内容。选择照片时只在本地预览和压缩，提交时通过
+`PORTAL_API_BASE` 指向的独立 Go 服务一次上传，路径为 `POST /api/portal/buyback/photos`。
+这个跨域请求不携带 Cookie 或回源密钥，不在门户注册对应函数。需先发布后台、核对
+`BUYBACK_ORIGINS` 包含官网来源，再构建官网。上传基址必须为可公开访问的独立 HTTPS API 域名。
+取得一次性凭据后，申请走既有同源询盘 POST，JSON 仅含线索和凭据，不含图片。无照片时跳过直传。
+后台保存与跟进不会触发官网重建。需在案例编辑中启用“回收页展示”，审核发布后再手动重建。
+
+本地 `npm run dev:fixture` 配合 `127.0.0.1:8080` 上的 Go 服务，开发服务器仅代理询盘，照片直接到该端口。
+Go 服务的 `BUYBACK_ORIGINS` 需包含 `http://127.0.0.1:4321`。未配置 API 的纯静态 fixture 构建隐藏上传控件。
+
 ## Edge Functions
 
 | 入口文件 | 对外路由 | 行为 |
@@ -89,8 +101,8 @@
   - `/`：`Cache-Control: private, no-store` + `Vary: Accept-Language, Cookie`；
   - `/api/*`：`Cache-Control: no-store`（与 Edge Functions 自身响应头一致，双重保证）；
   - `/_astro/*`：`public, max-age=31536000, immutable`（构建产物带内容哈希）；
-  - `/fonts/hero/*`、`/fonts/body/*`、`/images/*`：`public, max-age=86400, stale-while-revalidate=604800`（`/fonts/body/misans.css` 由中文页面首屏后注入，不阻塞渲染）；
-  - HTML 页面路径（`/zh`、`/zh/*`、`/en`、`/en/*`、`/ru`、`/ru/*`、`/news`、`/news/*`、`/products`、`/products/*`、
+  - `/fonts/*`、`/images/*`：`public, max-age=86400, stale-while-revalidate=604800`（`/fonts/body/misans.css` 由中文页面首屏后注入，不阻塞渲染）；
+  - HTML 页面路径（`/buyback`、`/buyback/*`、`/zh`、`/zh/*`、`/en`、`/en/*`、`/ru`、`/ru/*`、`/news`、`/news/*`、`/products`、`/products/*`、
     中文产品详情前缀 `/product/*`、`/content/*`、`/cases`、`/cases/*`、`/solutions`、`/solutions/*`，以及静态文件
     `/index.html`、`/404.html`、`/baidu_verify_codeva-XN3yApWheb.html`）、
     静态索引 `/indexes/*`、`/sitemap.xml`、`/robots.txt`：`public, max-age=0, must-revalidate`（可重新验证，部署后立即生效）。

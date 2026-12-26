@@ -37,6 +37,10 @@ export default defineConfig({
     format: 'directory'
   },
   vite: {
+    // Fixture development only. Production continues to use the existing Edge inquiry proxy.
+    server: process.env.PORTAL_SNAPSHOT_MODE === 'fixture' ? {
+      proxy: { '/api/portal/inquiries': 'http://127.0.0.1:8080' }
+    } : undefined,
     build: {
       // 旧 WebView 不支持 lightningcss 输出的 range 媒体查询语法；关闭 CSS 压缩保留 max-width。
       cssMinify: false

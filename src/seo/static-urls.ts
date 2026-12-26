@@ -1,6 +1,6 @@
 import { featuredCategoryKeys } from '../content/featured'
 import { productCatalogCategories, productCategoryDescendants } from '../catalog/taxonomy'
-import { archivePaths, homePaths, portalLocales, productCatalogPaths, productCategoryPath, productNodePath } from '../i18n/locale'
+import { archivePaths, buybackPaths, homePaths, portalLocales, productCatalogPaths, productCategoryPath, productNodePath } from '../i18n/locale'
 
 export interface SitemapUrl {
   loc: string
@@ -11,6 +11,7 @@ export const STATIC_URLS: SitemapUrl[] = [
   { loc: homePaths.zh },
   { loc: homePaths.en },
   { loc: homePaths.ru },
+  ...portalLocales.map(locale => ({ loc: buybackPaths[locale] })),
   { loc: archivePaths.zh },
   { loc: archivePaths.en },
   { loc: archivePaths.ru },

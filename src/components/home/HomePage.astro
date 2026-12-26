@@ -1,6 +1,7 @@
 ---
 // 三语首页（静态 Astro 页面组合）：首屏 Hero 轮播、设备分类、关于我们、统计动画、
 // 解决方案/案例展示、精选资讯轮播与留资区；所有数据来自同一份构建快照或静态配置。
+import { buybackPaths } from '../../i18n/locale'
 import type { RawIndustry } from '../../snapshot/schema'
 import type { HomePageProps } from '../../snapshot/page-props'
 import HomeHero from './HomeHero.vue'
@@ -13,9 +14,21 @@ import SectionStats from './SectionStats.vue'
 
 type Props = HomePageProps & { industries: RawIndustry[] }
 const { locale, identity, archivePath, catalogPath, counts, covers, featured, featuredCases, solutions, industries } = Astro.props as Props
+const buyback = {
+  zh: ['有闲置设备要出售？', '二手叉车与工程机械回收，单台或批量均可咨询。', '我要卖车'],
+  en: ['Have equipment to sell?', 'Request a valuation for one used machine or your entire fleet.', 'Sell equipment'],
+  ru: ['Хотите продать технику?', 'Оценим один погрузчик, строительную машину или целый парк техники.', 'Продать технику']
+}[locale]
 ---
 <HomeHero client:load locale={locale} />
 <SectionEquipment locale={locale} identity={identity} catalogPath={catalogPath} counts={counts} covers={covers} />
+<aside class="portal-shell buyback-banner">
+  <div>
+    <h2>{buyback[0]}</h2>
+    <p>{buyback[1]}</p>
+  </div>
+  <a class="portal-btn" href={buybackPaths[locale]}>{buyback[2]} <span aria-hidden="true">→</span></a>
+</aside>
 <SectionAbout locale={locale} identity={identity} />
 <SectionStats client:visible locale={locale} counts={counts} />
 <HomeStories locale={locale} solutions={solutions} featuredCases={featuredCases} industries={industries} site={Astro.props.site} />
@@ -54,3 +67,20 @@ const { locale, identity, archivePath, catalogPath, counts, covers, featured, fe
     if (silhouette instanceof HTMLTemplateElement) target.replaceWith(silhouette.content.cloneNode(true))
   }, true)
 </script>
+<style>
+  .buyback-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-block: 32px;
+    padding: clamp(24px, 4vw, 60px);
+    background: linear-gradient(90deg, #052f24f7, #063b2cd9 42%, #03251c66), url('/images/hero-warehouse-1280.webp') center 55% / cover;
+    color: white;
+    border-radius: 12px;
+  }
+  .buyback-banner h2 { color: inherit; font-size: clamp(24px, 2.3vw, 36px); margin-bottom: 8px; }
+  .buyback-banner a { background: white; color: var(--color-primary-800); }
+  .buyback-banner a:hover { background: var(--color-primary-100); }
+</style>

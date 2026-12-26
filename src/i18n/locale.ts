@@ -13,6 +13,7 @@ export const localeRedirectHeaders = {
   Vary: 'Accept-Language, Cookie'
 }
 
+export const buybackPaths: Record<PortalLocale, string> = { zh: '/buyback', en: '/en/buyback', ru: '/ru/buyback' }
 export const homePaths: Record<PortalLocale, string> = { zh: '/zh', en: '/en', ru: '/ru' }
 export const archivePaths: Record<PortalLocale, string> = { zh: '/news', en: '/en/news', ru: '/ru/news' }
 export const productCatalogPaths: Record<PortalLocale, string> = { zh: '/products', en: '/en/products', ru: '/ru/products' }
@@ -82,6 +83,7 @@ export function negotiateLocale(cookie: string | undefined, language: string | u
 
 export function languageSwitchPath(locale: PortalLocale, path: string, hash: string, productFilter?: unknown): string {
   const normalized = path.replace(/\/$/, '')
+  if (Object.values(buybackPaths).includes(normalized)) return buybackPaths[locale] + hash
   const story = normalized.match(/^\/(?:en\/|ru\/)?((?:cases|solutions)(?:\/[a-z0-9-]+)?)$/)
   if (story) return (locale === "zh" ? "" : "/" + locale) + "/" + story[1] + hash
   const product = normalized.match(/^\/(?:en\/|ru\/)?product\/([a-z0-9_-]+)$/i)

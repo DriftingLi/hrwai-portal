@@ -101,6 +101,7 @@ import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } f
 import type { PortalLocale } from '../../i18n/locale'
 import DialCodePicker from './DialCodePicker.vue'
 import { portalEmail, portalPhones, portalWhatsApp } from './contacts'
+import { sendInquiry } from './send-inquiry'
 import { INQUIRY_OPEN_EVENT } from './events'
 
 export interface InquirySource { source_type: string; source_code: string }
@@ -220,28 +221,9 @@ async function submit() {
 
   status.value = 'sending'
   try {
-    const response = await fetch('/api/portal/inquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body)
-    })
-    if (response.status === 429) {
-      status.value = 'limited'
-      return
-    }
-    if (!response.ok) {
-      status.value = 'failed'
-      return
-    }
-    let payload: { data?: { sent?: boolean } } | null = null
-    try {
-      payload = await response.json() as { data?: { sent?: boolean } }
-    } catch {
-      status.value = 'failed'
-      return
-    }
-    if (payload?.data?.sent !== true) {
-      status.value = 'failed'
+    const result = await sendInquiry(body)
+    if (result !== 'sent') {
+      status.value = result
       return
     }
     name.value = ''

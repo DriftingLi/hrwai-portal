@@ -125,6 +125,7 @@ export const showcaseContentSchema = z.object({
   industries: z.array(z.string()).nullable().optional().transform(value => value ?? []),
   related: z.array(z.string()).nullable().optional().transform(value => value ?? []),
   products: z.array(z.string()).nullable().optional().transform(value => value ?? []),
+  buyback: z.boolean().optional(),
   featured: z.boolean().optional().default(false),
   rank: z.number().optional().default(0),
   blocks: z.array(blockSchema).nullable().optional().transform(value => value ?? []),

@@ -118,16 +118,7 @@
       ]
     },
     {
-      "source": "/fonts/hero/*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
-        }
-      ]
-    },
-    {
-      "source": "/fonts/body/*",
+      "source": "/fonts/*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -155,6 +146,24 @@
     },
     {
       "source": "/zh/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/buyback",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/buyback/*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -370,6 +379,14 @@
     },
     {
       "source": "/zh/*",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/buyback",
+      "cacheTtl": 0
+    },
+    {
+      "source": "/buyback/*",
       "cacheTtl": 0
     },
     {

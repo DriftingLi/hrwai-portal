@@ -25,6 +25,7 @@ import {
   localeMetadata,
   portalLocales,
   productCatalogPaths,
+  buybackPaths,
   productCategoryPath,
   productNodePath,
   productPath,
@@ -210,6 +211,7 @@ export interface SolutionDetailPageProps extends BasePageProps {
 }
 
 export type AnyPageProps =
+  | ReturnType<typeof buildBuybackPageProps>
   | HomePageProps
   | NewsArchivePageProps
   | ArticlePageProps
@@ -277,6 +279,26 @@ function indexableSeo(locale: PortalLocale, canonicalPath: string, options: Page
 
 function absoluteStoryUrl(id: string, file: string, config: PortalBuildConfig, siteUrl: string): string {
   return toAbsoluteUrl(storyMediaUrl(id, file, { apiBase: config.apiBase, mediaBase: config.mediaBase }), siteUrl)
+}
+
+export function buildBuybackPageProps(ctx: PortalContext, locale: PortalLocale) {
+  const titles = { zh: '二手设备回收 · 叉车与工程机械估价', en: 'Sell your used equipment', ru: 'Выкуп подержанной техники' }
+  const descriptions = {
+    zh: '咨询二手叉车、挖掘机和装载机回收。单台出售或批量处置均可申请人工估价，查看设备拍照指南和回收流程。',
+    en: 'Request a valuation for a used forklift, excavator, wheel loader or a whole fleet. See which photos to prepare and how the sale works.',
+    ru: 'Закажите оценку погрузчика, экскаватора или целого парка техники. Узнайте, какие фотографии подготовить и как проходит выкуп.'
+  }
+  const seo: SeoHeadInput = {
+    locale,
+    canonicalPath: buybackPaths[locale],
+    robots: 'index,follow',
+    alternates: buybackPaths,
+    xDefaultPath: buybackPaths.zh,
+    title: formatDocumentTitle(titles[locale], locale),
+    description: descriptions[locale],
+    ogImage: '/images/hero-warehouse-1280.webp'
+  }
+  return { ...base(ctx, locale), seo }
 }
 
 export function buildHomePageProps(ctx: PortalContext, locale: PortalLocale): HomePageProps {
@@ -794,6 +816,8 @@ export function buildSolutionDetailPageProps(ctx: PortalContext, locale: PortalL
 
 export function buildPagePropsForRoute(ctx: PortalContext, route: StaticRoute): AnyPageProps | undefined {
   switch (route.kind) {
+    case 'buyback':
+      return buildBuybackPageProps(ctx, route.locale)
     case 'home':
       return buildHomePageProps(ctx, route.locale)
     case 'news-index':

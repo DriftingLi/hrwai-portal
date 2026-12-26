@@ -6,6 +6,7 @@ import { storyURL } from '../content/showcase'
 import { solutions } from '../content/solutions'
 import {
   archivePaths,
+  buybackPaths,
   homePaths,
   portalLocales,
   productCatalogPaths,
@@ -19,6 +20,7 @@ import { caseSummaries, compareFeaturedLatest } from './derive'
 import type { PortalSnapshot } from './normalize'
 
 export type StaticRoute =
+  | { kind: 'buyback'; path: string; locale: PortalLocale }
   | { kind: 'home'; path: string; locale: PortalLocale }
   | { kind: 'news-index'; path: string; locale: PortalLocale }
   | { kind: 'news-category'; path: string; locale: PortalLocale; category: string }
@@ -33,6 +35,7 @@ export type StaticRoute =
 export function enumerateStaticRoutes(snapshot: PortalSnapshot): StaticRoute[] {
   const routes: StaticRoute[] = []
   for (const locale of portalLocales) {
+    routes.push({ kind: 'buyback', path: buybackPaths[locale], locale })
     routes.push({ kind: 'home', path: homePaths[locale], locale })
   }
 
